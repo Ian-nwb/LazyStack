@@ -103,8 +103,9 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build:cli
-      # Trusted publishing (OIDC) needs npm 11.5.1 or newer.
-      - run: npm install -g npm@latest
+      # Trusted publishing (OIDC) needs npm 11.5.1 or newer. Pinned to 11: the v3.0.2 run got
+      # npm 12 from @latest and the OIDC login failed (ENEEDAUTH), while npm 11 published 3.0.1.
+      - run: npm install -g npm@11
       - name: Publish
         working-directory: packages/cli
         env:
