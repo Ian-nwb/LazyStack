@@ -5,6 +5,11 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.3] - 2026-12-06
+
+### Fixed
+- The CLI is published to npm again. 3.0.2 reached GitHub Releases and GitHub Packages, but its npm publish failed after the release workflow picked up npm 12; the workflow now pins npm 11 and can also use an `NPM_TOKEN` secret. The app is the same as 3.0.2.
+
 ## [3.0.2] - 2026-12-06
 
 ### Added

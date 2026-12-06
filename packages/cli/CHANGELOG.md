@@ -1,5 +1,9 @@
 # LazyStack CLI changelog
 
+## 3.0.3
+
+- Same as 3.0.2, which did not reach npm. Everything below is new on npm with this release.
+
 ## 3.0.2
 
 - Buffalo (Go) and Topcoat (Rust, experimental) starters, 172 frameworks in total; `import` recognizes them.
