@@ -26,6 +26,8 @@ import { spawn as spawnChild } from 'node:child_process'
 import net from 'node:net'
 import fsExtra from 'fs-extra'
 import { HOSTING_OPTIONS, HOSTING_TYPES, isHostingType } from '../src/data/hosting'
+import { applyPortMoves, collectPortUses, planMachinePortMoves } from '../src/utils/portCheck'
+import { probePorts } from '../electron/environment/ports'
 
 const app = (overrides: Partial<CartApp> = {}): CartApp => ({
   id: 'a1', folderName: 'api', role: 'backend', techId: 'ts-express', port: 3000, runMode: 'docker', routePrefix: '/', ...overrides
@@ -499,4 +501,43 @@ test('dev orchestrator: sets up Python virtualenvs and installs app dependencies
   for (const command of ["' install'", "'composer install'", "'bundle install'", "'mix deps.get'", "' pub get'"]) {
     assert.ok(DEV_ORCHESTRATOR_RUNTIME.includes(command), 'runtime installs dependencies with ' + command)
   }
+})
+
+// ---------------------------------------------------------------- ports
+
+test('busy machine ports move to the next port that is free in the blueprint and on the machine', async () => {
+  const settings: ProjectSettings = {
+    ...settingsWith([app({ port: 8000 }), app({ id: 'a2', folderName: 'web', port: 8001 })], [{ type: 'postgres', enabled: true, port: 5432 }]),
+    proxy: { type: 'nginx', httpPort: 80 }
+  }
+  // 8000, 5432 and 80 are taken on the "machine"; so are 5433 and 8080.
+  const machine = new Set([8000, 5432, 80, 5433, 8080])
+  const probe = async (ports: number[]) => new Set(ports.filter(port => machine.has(port)))
+  const { moves, stuck } = await planMachinePortMoves(settings, [8000, 5432, 80], probe)
+  assert.deepEqual(stuck, [])
+  assert.deepEqual(moves.map(move => [move.owner.owner, move.from, move.to]), [['api', 8000, 8002], ['postgres', 5432, 5434], ['nginx proxy', 80, 8081]])
+  const fixed = applyPortMoves(settings, moves)
+  assert.deepEqual(collectPortUses(fixed).map(use => use.port), [8002, 8001, 5434, 8081])
+  assert.equal(settings.apps[0].port, 8000, 'the input blueprint is not modified')
+})
+
+test('fixed extra ports are reported instead of moved', async () => {
+  const settings = settingsWith([app()], [{ type: 'rabbitmq', enabled: true, port: 5672 }])
+  const { moves, stuck } = await planMachinePortMoves(settings, [15672], async () => new Set())
+  assert.equal(moves.length, 0)
+  assert.deepEqual(stuck.map(use => use.port), [15672])
+})
+
+test('the machine probe sees a listener and does not call a free port busy', async () => {
+  const server = net.createServer()
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', () => resolve()))
+  const port = (server.address() as net.AddressInfo).port
+  try {
+    const [probe] = await probePorts([port])
+    assert.equal(probe.inUse, true)
+  } finally {
+    await new Promise(resolve => server.close(resolve))
+  }
+  const [after] = await probePorts([port])
+  assert.equal(after.inUse, false)
 })

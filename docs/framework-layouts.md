@@ -101,6 +101,8 @@ The architecture root does not turn every service into a JavaScript package. A G
 | Feathers 5 (3.0) | `src/app.*` (Koa app factory with a `messages` service), `src/index.*`, `src/app.test.*` (JavaScript variant too) |
 | Warp / Salvo (3.0) | `Cargo.toml`, `src/main.rs` (routes, server, Warp test module) |
 | Iris (3.0) | `go.mod`, `main.go` (`newApp()`), `main_test.go` (`iris/httptest`) |
+| Buffalo (3.0.2) | `go.mod`, `main.go`, `actions/app.go` (routes and handlers), `actions/app_test.go` |
+| Topcoat (3.0.2, experimental) | `Cargo.toml` (Rust 1.99+), `src/main.rs` (`view!` page, component, `/health` route, router test) |
 | aiohttp / Bottle (3.0) | `requirements.txt`, `app.py`, `tests/` (pytest-aiohttp, WebTest) |
 | Roda (3.0) | `Gemfile`, `config.ru`, `app.rb` (routing tree), `test/app_test.rb`, `Rakefile` |
 | Spring Boot, Kotlin (3.0) | `settings.gradle.kts`, `build.gradle.kts`, `src/main/kotlin/<pkg>/Application.kt`, `src/test/kotlin/`, `src/main/resources/application.properties` |

@@ -116,23 +116,84 @@ export function findReservedPortWarnings(settings: ProjectSettings): string[] {
   return warnings
 }
 
+/** Points one port owner at a new port in a mutable blueprint copy. Fixed extra ports cannot move. */
+function setOwnerPort(next: ProjectSettings, owner: PortUse, port: number): boolean {
+  if (owner.kind === 'app') {
+    const app = next.apps.find(item => item.id === owner.ownerId)
+    if (app) { app.port = port; return true }
+  } else if (owner.kind === 'database') {
+    const db = next.databases.find(item => (item.id || item.type) === owner.ownerId)
+    if (db) { db.port = port; return true }
+  } else if (owner.kind === 'admin-ui') {
+    const db = next.databases.find(item => (item.id || item.type) === owner.ownerId)
+    if (db) { db.adminUiPort = port; return true }
+  } else if (owner.kind === 'proxy') {
+    next.proxy.httpPort = port
+    return true
+  }
+  return false
+}
+
 /** Applies each conflict's suggestion to the last owner of that port. Returns a patched copy. */
 export function applyPortSuggestions(settings: ProjectSettings, conflicts = findPortConflicts(settings)): ProjectSettings {
   const next: ProjectSettings = JSON.parse(JSON.stringify(settings))
-  for (const conflict of conflicts) {
-    const owner = conflict.owners[conflict.owners.length - 1]
-    if (owner.kind === 'app') {
-      const app = next.apps.find(item => item.id === owner.ownerId)
-      if (app) app.port = conflict.suggestion
-    } else if (owner.kind === 'database') {
-      const db = next.databases.find(item => (item.id || item.type) === owner.ownerId)
-      if (db) db.port = conflict.suggestion
-    } else if (owner.kind === 'admin-ui') {
-      const db = next.databases.find(item => (item.id || item.type) === owner.ownerId)
-      if (db) db.adminUiPort = conflict.suggestion
-    } else if (owner.kind === 'proxy') {
-      next.proxy.httpPort = conflict.suggestion
+  for (const conflict of conflicts) setOwnerPort(next, conflict.owners[conflict.owners.length - 1], conflict.suggestion)
+  return next
+}
+
+export interface PortMove {
+  owner: PortUse
+  from: number
+  to: number
+}
+
+/** Where to start looking for a replacement: the next port up, or 8080 for a privileged proxy port. */
+function replacementStart(use: PortUse): number {
+  if (use.port < 1024) return use.kind === 'proxy' ? 8080 : 1024
+  return use.port + 1
+}
+
+/**
+ * Plans a move for every blueprint port that is busy on this machine. Each replacement is the
+ * next port that the blueprint does not use and that `probe` reports free. Fixed extra ports
+ * (e.g. the RabbitMQ management UI) are set in the image and are returned in `stuck` instead.
+ * `probe` receives candidate ports and returns the ones in use.
+ */
+export async function planMachinePortMoves(
+  settings: ProjectSettings,
+  busy: Iterable<number>,
+  probe: (ports: number[]) => Promise<Set<number>>
+): Promise<{ moves: PortMove[]; stuck: PortUse[] }> {
+  const busyPorts = new Set(busy)
+  const uses = collectPortUses(settings)
+  const taken = new Set([...uses.map(use => use.port), ...busyPorts])
+  const moves: PortMove[] = []
+  const stuck: PortUse[] = []
+  for (const use of uses.filter(item => busyPorts.has(item.port))) {
+    if (use.kind === 'database-extra') { stuck.push(use); continue }
+    let candidate = replacementStart(use)
+    let found: number | undefined
+    while (found === undefined && candidate < 65535) {
+      const batch: number[] = []
+      while (batch.length < 10 && candidate < 65535) {
+        if (!taken.has(candidate)) batch.push(candidate)
+        candidate++
+      }
+      if (batch.length === 0) break
+      const inUse = await probe(batch)
+      found = batch.find(port => !inUse.has(port))
+      batch.forEach(port => { if (inUse.has(port)) taken.add(port) })
     }
+    if (found === undefined) { stuck.push(use); continue }
+    taken.add(found)
+    moves.push({ owner: use, from: use.port, to: found })
   }
+  return { moves, stuck }
+}
+
+/** Applies planned moves to a copy of the blueprint. */
+export function applyPortMoves(settings: ProjectSettings, moves: PortMove[]): ProjectSettings {
+  const next: ProjectSettings = JSON.parse(JSON.stringify(settings))
+  for (const move of moves) setOwnerPort(next, move.owner, move.to)
   return next
 }

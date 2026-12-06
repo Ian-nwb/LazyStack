@@ -2,7 +2,16 @@ import React, { useState } from 'react'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { ProjectSettings } from '../types'
 import { validateFolderName, validatePath } from '../utils/pathValidation'
-import { applyPortSuggestions, collectPortUses, describePortConflict, findPortConflicts, findReservedPortWarnings } from '../utils/portCheck'
+import { applyPortMoves, applyPortSuggestions, collectPortUses, describePortConflict, findPortConflicts, findReservedPortWarnings, planMachinePortMoves } from '../utils/portCheck'
+
+type PortProbe = { port: number; inUse: boolean; process?: string }
+
+/** Asks the Electron main process (or the Vite dev middleware) which of these ports are in use on this machine. */
+async function probeMachinePorts(ports: number[]): Promise<PortProbe[]> {
+  return window.electronAPI?.checkPorts
+    ? window.electronAPI.checkPorts(ports)
+    : (await fetch('/api/ports', { method: 'POST', body: JSON.stringify(ports) })).json()
+}
 
 interface ValidationBannerProps {
   settings: ProjectSettings
@@ -16,6 +25,7 @@ interface ValidationBannerProps {
 export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, onGenerate, generateLabel, onApplyPortFixes }) => {
   const [machineWarnings, setMachineWarnings] = useState<string[]>([])
   const [probing, setProbing] = useState(false)
+  const [busyPorts, setBusyPorts] = useState<number[]>([])
   const errors: string[] = []
   const warnings: string[] = []
 
@@ -62,12 +72,34 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
     try {
       const uses = collectPortUses(settings)
       const ports = uses.map(use => use.port)
-      const probes: Array<{ port: number; inUse: boolean; process?: string }> = window.electronAPI?.checkPorts
-        ? await window.electronAPI.checkPorts(ports)
-        : await (await fetch('/api/ports', { method: 'POST', body: JSON.stringify(ports) })).json()
+      const probes = await probeMachinePorts(ports)
       const busy = probes.filter(probe => probe.inUse)
+      setBusyPorts(busy.map(probe => probe.port))
       setMachineWarnings(busy.map(probe => `Port ${probe.port} (${uses.filter(use => use.port === probe.port).map(use => use.owner).join(', ')}) is already in use on this machine${probe.process ? ` by ${probe.process}` : ''}.`))
       if (busy.length === 0) setMachineWarnings(['All blueprint ports are free on this machine.'])
+    } catch {
+      setBusyPorts([])
+      setMachineWarnings(['Could not check ports on this machine.'])
+    } finally {
+      setProbing(false)
+    }
+  }
+
+  // Busy ports found by the last check that the blueprint still uses.
+  const stillBusy = busyPorts.filter(port => collectPortUses(settings).some(use => use.port === port))
+
+  const useFreePorts = async () => {
+    if (!onApplyPortFixes) return
+    setProbing(true)
+    try {
+      const probe = async (ports: number[]) => new Set((await probeMachinePorts(ports)).filter(item => item.inUse).map(item => item.port))
+      const { moves, stuck } = await planMachinePortMoves(settings, stillBusy, probe)
+      if (moves.length) onApplyPortFixes(applyPortMoves(settings, moves))
+      setBusyPorts(stuck.map(use => use.port))
+      setMachineWarnings([
+        ...moves.map(move => `Moved ${move.owner.owner} from ${move.from} to ${move.to}.`),
+        ...stuck.map(use => `Port ${use.port} (${use.owner}) is fixed by its image; free it on this machine instead.`)
+      ])
     } catch {
       setMachineWarnings(['Could not check ports on this machine.'])
     } finally {
@@ -110,6 +142,16 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
             className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-200 hover:bg-surface-800 transition cursor-pointer"
           >
             Auto-fix ports
+          </button>
+        )}
+        {stillBusy.length > 0 && portConflicts.length === 0 && onApplyPortFixes && (
+          <button
+            onClick={useFreePorts}
+            disabled={probing}
+            className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-200 hover:bg-surface-800 transition cursor-pointer disabled:opacity-60"
+            title="Move ports that are busy on this machine to the next free ones"
+          >
+            Use free ports
           </button>
         )}
         <button

@@ -1,5 +1,15 @@
 # LazyStack CLI changelog
 
+## 3.0.2
+
+- Buffalo (Go) and Topcoat (Rust, experimental) starters, 172 frameworks in total; `import` recognizes them.
+- `lazystack ports --fix` and `lazystack scaffold --fix-ports` move ports that are busy on this machine to free ones.
+- Fix: ports below 1024 (such as the proxy's port 80) were reported busy on Linux when nothing was listening.
+
+## 3.0.1
+
+- The desktop app's framework picker has a Mobile filter.
+
 ## 3.0.0
 
 - 28 new frameworks (170 total): Strapi, Payload, Directus, Laravel + Inertia, Laravel + Livewire, CodeIgniter, CakePHP, Jakarta EE (WildFly), Vaadin, Vert.x, Spring Boot (Kotlin), Android (Jetpack Compose), Compose Multiplatform desktop, Nitro, hapi, Feathers, Ember.js, Quart, Falcon, aiohttp, Bottle, Beego, Iris, Loco, Warp, Salvo, Hanami and Roda. `import` recognizes them.

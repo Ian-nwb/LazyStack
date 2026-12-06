@@ -5,7 +5,7 @@ import { createInterface } from 'readline/promises'
 import { scaffoldProject } from '../../electron/scaffolding/generator'
 import { probePorts } from '../../electron/environment/ports'
 import { MONITORED_BINARIES, ensureUserPathsInEnv } from '../../electron/environment/auditor'
-import { collectPortUses, describePortConflict, findPortConflicts, findReservedPortWarnings } from '../utils/portCheck'
+import { PortMove, applyPortMoves, collectPortUses, describePortConflict, findPortConflicts, findReservedPortWarnings, planMachinePortMoves } from '../utils/portCheck'
 import { planScaffold } from '../../electron/scaffolding/plan'
 import { createDatabaseCredentials } from '../../electron/scaffolding/templates/meta'
 import { buildPlanTree, renderPlanTreeText } from '../utils/planTree'
@@ -78,6 +78,11 @@ OPTIONS FOR 'scaffold':
   --dry-run             Preview the blueprint without writing files
   --force               Allow updating files in an existing target directory
   --skip-port-check     Do not probe this machine for ports that are already in use
+  --fix-ports           Move ports that are busy on this machine to free ones before generating
+
+OPTIONS FOR 'ports':
+  --config, -c <file>   Blueprint to check
+  --fix                 Move ports that are busy on this machine to free ones and save the blueprint
 
 OPTIONS FOR 'import':
   --dir, -d <dir>       Existing project folder (default: current working directory)
@@ -192,8 +197,8 @@ async function readBlueprint(fileArg: string | undefined): Promise<{ settings?: 
   }
 }
 
-/** Warns about blueprint ports that something on this machine already listens on. Returns true when any are busy. */
-async function reportMachinePorts(settings: ProjectSettings): Promise<boolean> {
+/** Warns about blueprint ports that something on this machine already listens on. Returns the busy ports. */
+async function reportMachinePorts(settings: ProjectSettings, fixHint?: string): Promise<number[]> {
   const uses = collectPortUses(settings)
   const probes = await probePorts(uses.map(use => use.port))
   const busy = probes.filter(probe => probe.inUse)
@@ -201,7 +206,17 @@ async function reportMachinePorts(settings: ProjectSettings): Promise<boolean> {
     const owners = uses.filter(use => use.port === probe.port).map(use => use.owner).join(', ')
     console.warn(`Warning: port ${probe.port} (${owners}) is already in use on this machine${probe.process ? ` by ${probe.process}` : ''}.`)
   }
-  return busy.length > 0
+  if (busy.length && fixHint) console.warn(fixHint)
+  return busy.map(probe => probe.port)
+}
+
+/** Moves every busy blueprint port to a port that is free on this machine and prints each move. */
+async function fixMachinePorts(settings: ProjectSettings, busy: number[]): Promise<{ settings: ProjectSettings; moves: PortMove[] }> {
+  const probe = async (ports: number[]) => new Set((await probePorts(ports)).filter(item => item.inUse).map(item => item.port))
+  const { moves, stuck } = await planMachinePortMoves(settings, busy, probe)
+  for (const move of moves) console.log(`Moved ${move.owner.owner}: ${move.from} -> ${move.to}`)
+  for (const use of stuck) console.warn(`Cannot move port ${use.port} (${use.owner}): it is fixed by the image. Free it on this machine instead.`)
+  return { settings: applyPortMoves(settings, moves), moves }
 }
 
 function validateBlueprint(settings: ProjectSettings): string[] {
@@ -438,15 +453,26 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
   }
 
   if (command === 'ports') {
-    const { settings } = await readBlueprint(parseConfigArg(args))
+    const { settings, file } = await readBlueprint(parseConfigArg(args))
     const errors = validateBlueprint(settings!)
     if (errors.length) { console.error(`Cannot check an invalid blueprint:\n${errors.map(error => `  - ${error}`).join('\n')}`); process.exit(1) }
     const conflicts = findPortConflicts(settings!)
     for (const conflict of conflicts) console.error(`Conflict: ${describePortConflict(conflict)}`)
     for (const warning of findReservedPortWarnings(settings!)) console.warn(`Warning: ${warning}`)
-    const busy = await reportMachinePorts(settings!)
+    const fix = args.includes('--fix')
+    const busy = await reportMachinePorts(settings!, fix ? undefined : 'Run again with --fix to move them to free ports.')
     if (conflicts.length) process.exit(1)
-    if (!busy) console.log('No port conflicts found.')
+    if (!busy.length) { console.log('No port conflicts found.'); return }
+    if (fix) {
+      const raw = JSON.parse(await fs.readFile(file!, 'utf8'))
+      const { settings: fixed, moves } = await fixMachinePorts(settings!, busy)
+      if (moves.length) {
+        const { meta } = splitBlueprint(raw)
+        const out = { ...Object.fromEntries(Object.entries(meta).filter(([, value]) => value !== undefined)), ...fixed }
+        await fs.writeFile(file!, `${JSON.stringify(out, null, 2)}\n`)
+        console.log(`Updated ${file}.`)
+      }
+    }
     return
   }
 
@@ -623,6 +649,7 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
     let dryRun = false
     let force = false
     let skipPortCheck = false
+    let fixPorts = false
 
     for (let i = 1; i < args.length; i++) {
       if ((args[i] === '--config' || args[i] === '-c') && args[i + 1]) {
@@ -643,6 +670,8 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
         force = true
       } else if (args[i] === '--skip-port-check') {
         skipPortCheck = true
+      } else if (args[i] === '--fix-ports') {
+        fixPorts = true
       }
     }
 
@@ -703,7 +732,10 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
       process.exit(1)
     }
 
-    if (!skipPortCheck) await reportMachinePorts(settings)
+    if (!skipPortCheck) {
+      const busy = await reportMachinePorts(settings, fixPorts ? undefined : 'Tip: add --fix-ports to move them to free ports before generating.')
+      if (fixPorts && busy.length) settings = (await fixMachinePorts(settings, busy)).settings
+    }
     console.log(`Scaffolding '${settings.projectName}' into ${settings.parentDir}...`)
     const result = await scaffoldProject(settings)
 

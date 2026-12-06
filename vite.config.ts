@@ -12,6 +12,16 @@ const __dirname = path.dirname(__filename)
 export default defineConfig({
   plugins: [
     react(),
+    // Content-Security-Policy for the packaged app only: the dev server needs inline scripts for HMR.
+    // Inline styles stay allowed (startup screen, React style props); icons come from the Devicon CDN.
+    {
+      name: 'lazystack-csp',
+      apply: 'build',
+      transformIndexHtml: (html: string) => html.replace(
+        '<meta charset="UTF-8" />',
+        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.jsdelivr.net; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />`
+      )
+    },
     electron([
       {
         entry: 'electron/main.ts',

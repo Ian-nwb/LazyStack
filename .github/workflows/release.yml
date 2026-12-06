@@ -43,7 +43,16 @@ jobs:
         shell: bash
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: npx electron-builder ${{ matrix.args }} --publish never
+          # Windows code signing: add a WIN_CSC_LINK secret (the .pfx file, base64-encoded) and
+          # WIN_CSC_KEY_PASSWORD. Without them the .exe is built unsigned, as before.
+          SIGN_LINK: ${{ secrets.WIN_CSC_LINK }}
+          SIGN_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ] && [ -n "$SIGN_LINK" ]; then
+            export WIN_CSC_LINK="$SIGN_LINK" WIN_CSC_KEY_PASSWORD="$SIGN_PASSWORD"
+            echo "Signing the Windows build."
+          fi
+          npx electron-builder ${{ matrix.args }} --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.os }}

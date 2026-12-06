@@ -42,6 +42,14 @@ function createWindow() {
     },
   })
 
+  // The window only ever shows the bundled app: block navigation away from it and new windows.
+  // Release links go through the 'open-release-page' handler, which only opens GitHub release URLs.
+  win.webContents.on('will-navigate', (event, target) => {
+    if (target !== win?.webContents.getURL()) event.preventDefault()
+  })
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+
   if (url) {
     win.loadURL(url)
   } else {

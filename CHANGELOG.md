@@ -5,6 +5,18 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.2] - 2026-12-06
+
+### Added
+- **Buffalo (Go)** and **Topcoat (Rust)**, 172 frameworks in total. Topcoat is the full-stack Rust framework from the Tokio team: server-rendered `view!` pages with browser reactivity and no WebAssembly. It is early-stage, so it is marked experimental and needs Rust 1.99 or newer. `lazystack import` recognizes both.
+- **Busy ports can be moved for you.** After **Check ports**, the desktop app offers **Use free ports**; the CLI has `lazystack ports --fix` (rewrites the blueprint) and `lazystack scaffold --fix-ports`. Each busy port moves to the next port that is free both in the blueprint and on the machine; a privileged proxy port moves to 8080 and up.
+
+### Fixed
+- Port 80 and other ports below 1024 were reported as in use on Linux whenever the app ran as a normal user, because the check could not bind them. It now asks whether anything is actually listening.
+
+### Security
+- The packaged desktop app has a Content-Security-Policy (its own scripts only, inline styles, icons from the Devicon CDN), blocks navigation away from the app and new windows, and refuses permission requests such as camera or notifications.
+
 ## [3.0.1] - 2026-11-28
 
 ### Changed

@@ -2363,6 +2363,33 @@ export const TECH_CATALOG: TechItem[] = [
     ]
   },
   {
+    id: 'go-buffalo',
+    name: 'Go (Buffalo)',
+    language: 'Go',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 3000,
+    description: 'Rails-inspired Go web framework: a router with handlers in actions/, render helpers and an httptest test.',
+    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+    requires: [
+      { binary: 'go', label: 'Go 1.24+', installHint: 'https://go.dev/dl/' }
+    ]
+  },
+  {
+    id: 'rust-topcoat',
+    name: 'Rust (Topcoat)',
+    language: 'Rust',
+    category: 'fullstack',
+    role: 'fullstack',
+    defaultPort: 3000,
+    description: 'Full-stack Rust framework from the Tokio team: server-rendered view! templates with browser reactivity and no wasm. Early-stage.',
+    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    experimental: true,
+    requires: [
+      { binary: 'cargo', label: 'Rust 1.99+ (cargo)', installHint: 'https://rustup.rs' }
+    ]
+  },
+  {
     id: 'python-aiohttp',
     name: 'Python (aiohttp)',
     language: 'Python',

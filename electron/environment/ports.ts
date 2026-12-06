@@ -11,16 +11,34 @@ export interface PortProbe {
   process?: string
 }
 
+/** True when a TCP connection to the port on this machine succeeds, i.e. something is listening. */
+function acceptsConnections(port: number, host: string): Promise<boolean> {
+  return new Promise(resolve => {
+    const socket = net.connect({ port, host })
+    const done = (open: boolean) => { socket.destroy(); resolve(open) }
+    socket.setTimeout(800, () => done(false))
+    socket.once('connect', () => done(true))
+    socket.once('error', () => done(false))
+  })
+}
+
 /** True when something already listens on the port, on either loopback or all interfaces. */
 function isPortBusy(port: number): Promise<boolean> {
-  const tryBind = (host: string) => new Promise<boolean>(resolve => {
+  type Bind = 'free' | 'busy' | 'denied'
+  const tryBind = (host: string) => new Promise<Bind>(resolve => {
     const server = net.createServer()
-    server.once('error', (error: NodeJS.ErrnoException) => resolve(error.code === 'EADDRINUSE' || error.code === 'EACCES'))
-    server.once('listening', () => server.close(() => resolve(false)))
+    server.once('error', (error: NodeJS.ErrnoException) => resolve(error.code === 'EACCES' ? 'denied' : error.code === 'EADDRINUSE' ? 'busy' : 'free'))
+    server.once('listening', () => server.close(() => resolve('free')))
     server.listen({ port, host, exclusive: true })
   })
   // Sequential on purpose: loopback and wildcard binds of the same port would collide with each other.
-  return tryBind('127.0.0.1').then(busy => busy || tryBind('0.0.0.0'))
+  return tryBind('127.0.0.1').then(async first => {
+    const result = first === 'free' ? await tryBind('0.0.0.0') : first
+    if (result !== 'denied') return result === 'busy'
+    // Privileged port (below 1024 on Linux, or a policy block): an unprivileged process may not
+    // bind it even when it is free, and Docker publishes it as root anyway. Ask whether anything answers.
+    return (await acceptsConnections(port, '127.0.0.1')) || acceptsConnections(port, '::1')
+  })
 }
 
 /** Best effort lookup of the process listening on a port; undefined when no tool can tell. */
