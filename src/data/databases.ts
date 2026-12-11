@@ -392,6 +392,35 @@ export const DATABASE_CATALOG: DatabaseOption[] = [
     badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40'
   },
   {
+    id: 'firebase-emulator',
+    name: 'Firebase Emulator Suite (local)',
+    defaultPort: 4000,
+    category: 'baas',
+    description: 'Firebase Auth, Firestore and Cloud Storage emulators with the Emulator UI on :4000. Runs offline under a demo- project, so no Google account is needed. Apps get FIRESTORE_EMULATOR_HOST and friends, which the Firebase SDKs pick up.',
+    isHeavyMemory: true,
+    healthcheckCmd: 'wget -q -O /dev/null http://127.0.0.1:4000/',
+    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+  },
+  {
+    id: 'supabase-local',
+    name: 'Supabase (local, via CLI)',
+    defaultPort: 54321,
+    category: 'baas',
+    description: 'The full Supabase stack on your machine through the Supabase CLI: Postgres, Auth, REST, Realtime, Storage and Studio on :54323. LazyStack writes supabase/config.toml and starts it with the dev command; apps get SUPABASE_URL and the local keys.',
+    cliManaged: true,
+    isHeavyMemory: true,
+    sdkPackages: {
+      npm: '@supabase/supabase-js',
+      pip: 'supabase',
+      go: 'github.com/supabase-community/supabase-go',
+      nuget: 'Supabase',
+      composer: 'supabase/supabase-php'
+    },
+    envVars: ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY'],
+    docsUrl: 'https://supabase.com/docs/guides/local-development',
+    badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+  },
+  {
     id: 'supabase',
     name: 'Supabase (Postgres + Auth + Realtime)',
     defaultPort: 0,

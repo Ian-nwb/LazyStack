@@ -41,7 +41,14 @@ export const DATABASE_EXTRA_PORTS: Partial<Record<DatabaseType, Array<{ port: nu
   cockroachdb: [{ port: 8180, label: 'console' }],
   mailpit: [{ port: 8025, label: 'web inbox' }],
   'otel-lgtm': [{ port: 4317, label: 'OTLP gRPC' }, { port: 3300, label: 'Grafana' }],
-  temporal: [{ port: 8233, label: 'web UI' }]
+  temporal: [{ port: 8233, label: 'web UI' }],
+  'supabase-local': [
+    { port: 54322, label: 'Postgres' }, { port: 54323, label: 'Studio' }, { port: 54324, label: 'mail' }, { port: 54327, label: 'analytics' }
+  ],
+  'firebase-emulator': [
+    { port: 4400, label: 'hub' }, { port: 4500, label: 'logging' }, { port: 9099, label: 'Auth' },
+    { port: 8280, label: 'Firestore' }, { port: 9150, label: 'Firestore WebSocket' }, { port: 9199, label: 'Storage' }
+  ]
 }
 
 const databaseLabel = (db: ProjectSettings['databases'][number]) => db.customName || db.type

@@ -6,6 +6,7 @@ export interface StackPreset {
   tagline: string
   icon: string
   badgeColor: string
+  /** Connections name their target by folder name; instantiatePresetApps turns that into an app id. */
   apps: Omit<CartApp, 'id'>[]
   databases: SelectedDatabase[]
   proxy: ProxyConfig
@@ -151,5 +152,76 @@ export const STACK_PRESETS: StackPreset[] = [
     proxy: { type: 'nginx', httpPort: 80 }
   },
 
+  {
+    id: 'laravel-go',
+    name: 'Laravel + Go Services',
+    tagline: 'Laravel application backed by a Go (Gin) service, with Postgres and Nginx',
+    icon: '🐘',
+    badgeColor: 'border-red-500/40 bg-red-500/10 text-red-300',
+    apps: [
+      {
+        folderName: 'web',
+        role: 'fullstack',
+        techId: 'fullstack-laravel',
+        port: 8000,
+        runMode: 'docker',
+        routePrefix: '/',
+        connections: [{ targetAppId: 'go-service', envVar: 'GO_SERVICE_URL', protocol: 'http' }]
+      },
+      {
+        folderName: 'go-service',
+        role: 'backend',
+        techId: 'go-gin',
+        port: 8080,
+        runMode: 'docker',
+        routePrefix: '/api'
+      }
+    ],
+    databases: [
+      { type: 'postgres', enabled: true, port: 5432 }
+    ],
+    proxy: { type: 'nginx', httpPort: 80 }
+  },
+  {
+    id: 'laravel-rust',
+    name: 'Laravel + Rust Services',
+    tagline: 'Laravel application backed by a Rust (Axum) service, with Postgres and Nginx',
+    icon: '🐘',
+    badgeColor: 'border-orange-500/40 bg-orange-500/10 text-orange-300',
+    apps: [
+      {
+        folderName: 'web',
+        role: 'fullstack',
+        techId: 'fullstack-laravel',
+        port: 8000,
+        runMode: 'docker',
+        routePrefix: '/',
+        connections: [{ targetAppId: 'rust-service', envVar: 'RUST_SERVICE_URL', protocol: 'http' }]
+      },
+      {
+        folderName: 'rust-service',
+        role: 'backend',
+        techId: 'rust-axum',
+        port: 8080,
+        runMode: 'docker',
+        routePrefix: '/api'
+      }
+    ],
+    databases: [
+      { type: 'postgres', enabled: true, port: 5432 }
+    ],
+    proxy: { type: 'nginx', httpPort: 80 }
+  },
+
   // ─── Cloud & BaaS Presets ──────────────────────────────────────────
 ]
+
+/** Gives a preset's apps ids and points their connections (written with target folder names) at those ids. */
+export function instantiatePresetApps(preset: StackPreset, makeId: (index: number) => string): CartApp[] {
+  const ids = new Map(preset.apps.map((app, index) => [app.folderName, makeId(index)]))
+  return preset.apps.map(app => ({
+    ...app,
+    id: ids.get(app.folderName)!,
+    ...(app.connections ? { connections: app.connections.map(connection => ({ ...connection, targetAppId: ids.get(connection.targetAppId) ?? connection.targetAppId })) } : {})
+  }))
+}

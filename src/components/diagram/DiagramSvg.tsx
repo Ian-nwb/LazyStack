@@ -33,6 +33,7 @@ const TONE: Record<TopologyNodeKind, { stroke: string; dash?: string; fill: stri
   'db-container': { stroke: '#71717a', fill: '#141416' },
   'sqlite-file': { stroke: '#71717a', dash: '5 3', fill: '#141416' },
   'cloud-service': { stroke: '#a1a1aa', dash: '2 3', fill: '#141416' },
+  'cli-stack': { stroke: '#71717a', dash: '5 3', fill: '#141416' },
   'admin-ui': { stroke: '#52525b', fill: '#101012' },
   'swagger-ui': { stroke: '#52525b', fill: '#101012' }
 }

@@ -13,6 +13,7 @@ function nodeCaption(node: TopologyNode, view: 'service' | 'network'): string {
       case 'gateway': return `${node.label} · :${node.hostPort}`
       case 'sqlite-file': return `${node.label} · local file`
       case 'cloud-service': return `${node.label} · managed external`
+      case 'cli-stack': return `${node.label} · local CLI stack :${node.hostPort}`
       default: return `${node.label} · ${node.detail}${port}`
     }
   }
@@ -21,6 +22,7 @@ function nodeCaption(node: TopologyNode, view: 'service' | 'network'): string {
     case 'host-app': return `${node.label} · host process :${node.hostPort}`
     case 'sqlite-file': return `${node.label} · SQLite file`
     case 'cloud-service': return `${node.label} · managed external`
+    case 'cli-stack': return `${node.label} · local CLI stack :${node.hostPort}`
     case 'gateway': return `${node.label} · host :${node.hostPort}`
     default: {
       const container = node.serviceName && node.containerPort ? `${node.serviceName}:${node.containerPort}` : node.label
@@ -93,7 +95,7 @@ export function renderArchitectureMarkdown(settings: ProjectSettings, topology =
   })
   const databases = enabledDbs.map(db => {
     const node = topology.nodes.find(item => item.database === db)
-    const where = node?.kind === 'cloud-service' ? 'managed external service' : node?.kind === 'sqlite-file' ? 'local file' : `container ${node?.serviceName}`
+    const where = node?.kind === 'cloud-service' ? 'managed external service' : node?.kind === 'cli-stack' ? 'local CLI stack' : node?.kind === 'sqlite-file' ? 'local file' : `container ${node?.serviceName}`
     return `- ${db.customName || db.type} (${db.type}; ${db.assignedAppId && db.assignedAppId !== 'global' ? `service ${byId.get(db.assignedAppId)?.folderName || db.assignedAppId}` : 'shared'}; ${where}${db.port ? `; port ${db.port}` : ''})`
   })
   const published = topology.nodes

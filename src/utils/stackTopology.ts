@@ -13,7 +13,7 @@ import { getRoutePrefix, resolveServiceConnectionUrl } from './serviceConnection
 
 export type TopologyNodeKind =
   | 'browser' | 'gateway' | 'host-app' | 'app-container'
-  | 'db-container' | 'sqlite-file' | 'cloud-service' | 'admin-ui' | 'swagger-ui'
+  | 'db-container' | 'sqlite-file' | 'cloud-service' | 'cli-stack' | 'admin-ui' | 'swagger-ui'
 
 export type TopologyEdgeKind =
   | 'published-port'   // a client reaches a published host port
@@ -107,7 +107,8 @@ const DB_CONTAINER_PORTS: Record<string, { port: number; extra?: number[] }> = {
   keycloak: { port: 8080 }, mailpit: { port: 1025, extra: [8025] }, localstack: { port: 4566 },
   'otel-lgtm': { port: 4318, extra: [4317] }, ollama: { port: 11434 }, typesense: { port: 8108 },
   elasticsearch: { port: 9200 }, 'dynamodb-local': { port: 8000 }, seaweedfs: { port: 8333 },
-  temporal: { port: 7233, extra: [8233] }
+  temporal: { port: 7233, extra: [8233] },
+  'firebase-emulator': { port: 4000, extra: [4400, 4500, 9099, 8280, 9150, 9199] }
 }
 
 export function getComposeProjectName(projectName: string): string {
@@ -128,7 +129,7 @@ export function buildStackTopology(settings: ProjectSettings): StackTopology {
   const dockerApps = settings.apps.filter(app => app.runMode === 'docker' && !isHostOnlyTech(app.techId))
   const isContainerDb = (db: SelectedDatabase) => {
     const definition = catalogOf(db)
-    return db.type !== 'sqlite' && (!definition?.isCloud || Boolean(definition.imageTag))
+    return db.type !== 'sqlite' && !definition?.cliManaged && (!definition?.isCloud || Boolean(definition.imageTag))
   }
   const dbContainers = enabledDbs.filter(isContainerDb).map(db => ({ db, serviceName: nameOf(db) }))
   const isDockerApp = (app: CartApp) => dockerApps.includes(app)
@@ -163,6 +164,8 @@ export function buildStackTopology(settings: ProjectSettings): StackTopology {
         id: dbNodeId(db), kind: 'db-container', label, detail: db.type, zone: 'docker', serviceName: nameOf(db),
         containerPort: ports?.port ?? db.port, hostPort: db.port, extraPorts: ports?.extra, database: db, ownerAppId: owner
       })
+    } else if (definition?.cliManaged) {
+      nodes.push({ id: dbNodeId(db), kind: 'cli-stack', label, detail: db.type, zone: 'host', hostPort: db.port, database: db, ownerAppId: owner })
     } else {
       nodes.push({ id: dbNodeId(db), kind: 'cloud-service', label, detail: db.type, zone: 'external', database: db, ownerAppId: owner })
     }
@@ -238,6 +241,12 @@ export function buildStackTopology(settings: ProjectSettings): StackTopology {
     for (const db of getAppDatabases(settings, app, { includeCloud: true, includeSqlite: true })) {
       if (isContainerDb(db)) continue
       if (catalogOf(db)?.isCloud && !isScopedToApp(app, db)) continue
+      if (catalogOf(db)?.cliManaged) {
+        // The CLI publishes the stack on the host, so containers reach it through the host gateway.
+        if (docker) needsHostGateway.add(app.id)
+        edges.push({ from: appNodeId(app), to: dbNodeId(db), kind: 'db-connection', label: 'SDK', via: docker ? 'host-gateway' : 'localhost', url: `${docker ? 'host.docker.internal' : 'localhost'}:${db.port}` })
+        continue
+      }
       edges.push({ from: appNodeId(app), to: dbNodeId(db), kind: 'db-connection', label: db.type === 'sqlite' ? 'file' : 'SDK' })
     }
 

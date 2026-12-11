@@ -52,8 +52,8 @@ const LOCAL: Record<string, (port: number) => string> = {
   'crystal-kemal': () => 'shards install\ncrystal run src/server.cr'
 }
 
-export function localRunCommand(techId: string, port: number, starterProfile?: string): string {
-  const v3Run = v3ReadmeRunCommand(techId, port)
+export function localRunCommand(techId: string, port: number, starterProfile?: string, folderName = ''): string {
+  const v3Run = v3ReadmeRunCommand(techId, port, folderName)
   if (v3Run) return v3Run
   const v2Run = v2ReadmeRunCommand(techId, port)
   if (v2Run) return v2Run

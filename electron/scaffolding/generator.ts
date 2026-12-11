@@ -225,7 +225,7 @@ export async function scaffoldProject(inputSettings: ProjectSettings, options: S
 
     // 2. Plan every directory and file, then replay the plan through the writer so create,
     //    augment and dry-run modes all share one source of truth.
-    const plan = planScaffold(settings, createDatabaseCredentials(settings, () => crypto.randomBytes(16).toString('hex')), { existingAppDirs })
+    const plan = planScaffold(settings, createDatabaseCredentials(settings, () => crypto.randomBytes(16).toString('hex')), { existingAppDirs, randomSecret: bytes => crypto.randomBytes(bytes).toString('base64') })
     for (const dir of plan.dirs) await out.ensureDir(path.join(targetDir, dir))
     for (const [relPath, file] of Object.entries(plan.files)) {
       const fullPath = path.join(targetDir, relPath)

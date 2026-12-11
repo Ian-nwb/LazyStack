@@ -1749,7 +1749,7 @@ const title = "${folderName}";
   "type": "project",
   "require": {
     "php": "^8.2",
-    "laravel/framework": "^11.0"
+    "laravel/framework": "^12.0"
   },
   "autoload": {
     "psr-4": { "App\\\\": "app/" }
@@ -1774,7 +1774,7 @@ use Illuminate\\Support\\Facades\\Route;
 Route::get('/', function () {
     return response()->json([
         'service' => '${folderName}',
-        'framework' => 'Laravel 11',
+        'framework' => 'Laravel 12',
         'status' => 'online',
         'php' => phpversion()
     ]);
@@ -1881,6 +1881,7 @@ use Illuminate\\Foundation\\Configuration\\Middleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
+        web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
@@ -1908,14 +1909,14 @@ if (file_exists(__DIR__.'/../vendor/autoload.php')) {
     header('Content-Type: application/json');
     echo json_encode([
         'service' => '${folderName}',
-        'framework' => 'Laravel 11',
+        'framework' => 'Laravel 12',
         'status' => 'online',
         'hint' => 'Run composer install to load vendor dependencies'
     ]);
 }
 `
     files['.gitignore'] = `/vendor\n.env\n.env.backup\n/storage/*.key\n`
-    files['README.md'] = `# ${folderName} (Laravel 11)\n\n### Run in Development\n\`\`\`bash\ncomposer install\nphp artisan key:generate\nphp artisan serve --port ${port}\n\`\`\`\n`
+    files['README.md'] = `# ${folderName} (Laravel 12)\n\n### Run in Development\n\`\`\`bash\ncomposer install\nphp artisan key:generate\nphp artisan serve --port ${port}\n\`\`\`\n`
     return files
   }
 

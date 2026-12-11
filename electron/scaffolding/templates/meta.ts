@@ -1,6 +1,7 @@
 import { ProjectSettings } from '../../../src/types'
 import { DATABASE_CATALOG, isPostgresFamily } from '../../../src/data/databases'
-import { keycloakRealm, keycloakRealmJson } from './devServices'
+import { firebaseEmulatorFiles, keycloakRealm, keycloakRealmJson } from './devServices'
+import { supabaseLocalFiles } from './supabaseLocal'
 import { v2DevCommand } from './native/v2'
 import { v3DevCommand } from './native/v3'
 import { localRunCommand } from './runCommands'
@@ -45,7 +46,7 @@ export function generateMetaFiles(settings: ProjectSettings, credentials: Record
   const activeDbs = settings.databases.filter(d => d.enabled)
   const paths = resolveStructurePaths(settings)
   const useUnifiedWorkspace = settings.useUnifiedWorkspace !== false
-  const nativeRunCommand = (app: ProjectSettings['apps'][number]) => localRunCommand(app.techId, app.port, app.starterProfile)
+  const nativeRunCommand = (app: ProjectSettings['apps'][number]) => localRunCommand(app.techId, app.port, app.starterProfile, app.folderName)
   const jsApps = settings.apps.filter(app => {
     const language = TECH_CATALOG.find(tech => tech.id === app.techId)?.language || ''
     return /^(JS \/ TS|JavaScript|TypeScript|Node\.js)$/.test(language)
@@ -55,6 +56,12 @@ export function generateMetaFiles(settings: ProjectSettings, credentials: Record
   if (activeDbs.some(db => db.type === 'keycloak')) {
     files[`${paths.infraDir}/keycloak/${keycloakRealm(settings.projectName)}-realm.json`] = keycloakRealmJson(settings)
   }
+  if (activeDbs.some(db => db.type === 'firebase-emulator')) {
+    for (const [file, content] of Object.entries(firebaseEmulatorFiles(settings))) files[`${paths.infraDir}/firebase/${file}`] = content
+  }
+  // The Supabase CLI reads supabase/ in the folder it runs from: the project root.
+  const supabaseLocal = activeDbs.find(db => db.type === 'supabase-local')
+  if (supabaseLocal) Object.assign(files, supabaseLocalFiles(settings, supabaseLocal))
   const prismaStudioDbs = activeDbs.filter(db => db.adminUi === 'prisma-studio')
 
   // 1. Root .env and .env.example
@@ -71,7 +78,7 @@ export function generateMetaFiles(settings: ProjectSettings, credentials: Record
   // Only generate local credentials for self-hosted databases
   const selfHostedDbs = activeDbs.filter(d => {
     const def = DATABASE_CATALOG.find(c => c.id === d.type)
-    return !def?.isCloud && d.type !== 'sqlite'
+    return !def?.isCloud && !def?.cliManaged && d.type !== 'sqlite'
   })
 
   selfHostedDbs.forEach((db, idx) => {
@@ -145,7 +152,7 @@ mongo_data/
     const isWin = hostPlatform === 'win32'
     const pyBin = isWin ? '.venv\\\\Scripts\\\\python.exe' : '.venv/bin/python'
     const uvicornBin = isWin ? '.venv\\\\Scripts\\\\uvicorn.exe' : '.venv/bin/uvicorn'
-    const v3Dev = v3DevCommand(app.techId, app.port, pyBin)
+    const v3Dev = v3DevCommand(app.techId, app.port, pyBin, app.folderName)
     if (v3Dev) return v3Dev
     const v2Dev = v2DevCommand(app.techId, app.port, pyBin)
     if (v2Dev) return v2Dev
@@ -265,6 +272,7 @@ mongo_data/
   files[`${paths.scriptsDir}/dev-orchestrator.mjs`] = renderDevOrchestrator({
     project: settings.projectName,
     compose: selfHostedDbs.length > 0 && infraServices.length > 0 ? { file: `${paths.infraDir}/docker-compose.yml`, services: infraServices } : null,
+    cliInfra: supabaseLocal ? [{ label: 'Supabase', cmd: 'npx --yes supabase start', stop: 'npx supabase stop' }] : [],
     services: settings.apps.map(app => ({
       name: app.folderName,
       role: app.role,
@@ -386,6 +394,7 @@ echo "All automated healthchecks completed."
       'docker:up': `docker compose --env-file .env -f ${paths.infraDir}/docker-compose.yml up -d`,
       'docker:down': `docker compose --env-file .env -f ${paths.infraDir}/docker-compose.yml down`,
       'docker:logs': `docker compose -f ${paths.infraDir}/docker-compose.yml logs -f`,
+      ...(supabaseLocal ? { 'supabase:start': 'npx --yes supabase start', 'supabase:stop': 'npx supabase stop', 'supabase:status': 'npx supabase status' } : {}),
       'health': './tests/healthcheck.sh',
       ...(settings.apps.some(app => (app.testingTools || []).some(id => ['jest', 'vitest', 'mocha', 'ava', 'node-test'].includes(id))) ? { test: 'npm run test --workspaces --if-present' } : {}),
       ...(settings.apps.some(app => (app.testingTools || []).includes('playwright') || (app.testingTools || []).includes('cypress')) ? { 'test:e2e': 'npm run test:e2e --workspaces --if-present' } : {}),
@@ -1303,6 +1312,7 @@ ${activeDbs.map(d => {
   if (def?.isCloud && d.type !== 'pocketbase') {
     return `| \`${def?.name || d.type}\` | Cloud / BaaS | Managed | Cloud API | External |`
   }
+  if (def?.cliManaged) return `| \`${d.type}\` | ${def.name} | \`${d.port}\` | Its CLI (npx supabase start) | Host |`
   return `| \`${d.type}\` | Database | \`${d.port}\` | Docker Container | Internal |`
 }).join('\n')}
 

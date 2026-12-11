@@ -50,7 +50,7 @@ export function serviceViewColumns(topology: StackTopology, settings: ProjectSet
   }
   const byOwner = (kinds: TopologyNode['kind'][]) => topology.nodes.filter(node => kinds.includes(node.kind))
     .sort((a, b) => ownerOrder(settings, a) - ownerOrder(settings, b)).map(node => node.id)
-  const data = byOwner(['db-container', 'sqlite-file', 'cloud-service'])
+  const data = byOwner(['db-container', 'sqlite-file', 'cli-stack', 'cloud-service'])
   const tools = byOwner(['admin-ui', 'swagger-ui'])
   if (data.length) columns.push({ title: 'Data services', ids: data })
   if (tools.length) columns.push({ title: 'Developer tools', ids: tools })
@@ -63,7 +63,7 @@ export const serviceViewEdges = (topology: StackTopology): TopologyEdge[] => top
 export function networkViewColumns(topology: StackTopology): DiagramColumn[] {
   const pick = (...kinds: TopologyNode['kind'][]) => topology.nodes.filter(node => kinds.includes(node.kind)).map(node => node.id)
   const candidates: DiagramColumn[] = [
-    { title: 'Host', zone: 'host', ids: [...pick('browser'), ...pick('host-app'), ...pick('sqlite-file')] },
+    { title: 'Host', zone: 'host', ids: [...pick('browser'), ...pick('host-app'), ...pick('sqlite-file'), ...pick('cli-stack')] },
     { title: 'Gateway', zone: 'docker', ids: pick('gateway') },
     { title: 'Applications', zone: 'docker', ids: pick('app-container') },
     { title: 'Data and tooling', zone: 'docker', ids: pick('db-container', 'admin-ui', 'swagger-ui') },
@@ -92,6 +92,7 @@ export function serviceNodeLines(topology: StackTopology, settings: ProjectSetti
       case 'db-container': return [node.label, `${node.detail} · ${scopeOf(settings, node)}`, 'container service']
       case 'sqlite-file': return [node.label, `sqlite · ${scopeOf(settings, node)}`, 'local file database']
       case 'cloud-service': return [node.label, `${node.detail} · ${scopeOf(settings, node)}`, 'managed external service']
+      case 'cli-stack': return [node.label, `${node.detail} · ${scopeOf(settings, node)}`, `local CLI stack · :${node.hostPort}`]
       case 'admin-ui': return [node.label, node.detail, `127.0.0.1 :${node.hostPort}`]
       case 'swagger-ui': return [node.label, 'OpenAPI viewer', `127.0.0.1 :${node.hostPort}`]
     }
@@ -108,6 +109,7 @@ export function networkNodeLines(settings: ProjectSettings) {
       case 'host-app': return [node.label, 'host process', `localhost :${node.hostPort}`]
       case 'sqlite-file': return [node.label, 'SQLite file', 'shared volume or local file']
       case 'cloud-service': return [node.label, 'managed external service', node.detail]
+      case 'cli-stack': return [node.label, 'started by its CLI', `localhost :${node.hostPort}`]
       default: return [node.label, `${node.serviceName}:${node.containerPort}`, published]
     }
   }

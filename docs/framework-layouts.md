@@ -105,6 +105,10 @@ The architecture root does not turn every service into a JavaScript package. A G
 | Topcoat (3.0.2, experimental) | `Cargo.toml` (Rust 1.99+), `src/main.rs` (`view!` page, component, `/health` route, router test) |
 | aiohttp / Bottle (3.0) | `requirements.txt`, `app.py`, `tests/` (pytest-aiohttp, WebTest) |
 | Roda (3.0) | `Gemfile`, `config.ru`, `app.rb` (routing tree), `test/app_test.rb`, `Rakefile` |
+| LoopBack 4 (3.0.4) | `package.json`, `tsconfig.json` (decorators), `src/application.ts` (booted `RestApplication`), `src/controllers/status.controller.ts`, `src/index.ts`, `src/__tests__/` (testlab acceptance test, run from `dist/`) |
+| Phalcon 5 (3.0.4) | `composer.json` (`ext-phalcon`), `app/bootstrap.php` (`Micro` app and routes), `public/index.php`, `tests/HealthTest.php`; image from `phalconphp/cphalcon` |
+| Encore.ts (3.0.4) | `encore.app.json`, `<service>/encore.service.json` (Bun runtime), `<service>/app.ts` (routes), `<service>/index.ts` (`@encore.dev/sdk` server), `<service>/app.test.ts`, `infra.config.json` (self-hosted runtime config); image built with `encore build dist` |
+| Robyn (3.0.4) | `requirements.txt`, `app.py`, `tests/test_app.py` (boots the server and calls `/health`); dev mode is `python -m robyn app.py --dev` |
 | Spring Boot, Kotlin (3.0) | `settings.gradle.kts`, `build.gradle.kts`, `src/main/kotlin/<pkg>/Application.kt`, `src/test/kotlin/`, `src/main/resources/application.properties` |
 
 Desktop, mobile, browser-extension and hosted apps (GPUI, Slint, Bevy, Dioxus, JavaFX, Swing, Electron, Tauri, Flutter, SwiftUI, WXT, Anvil, Apps Script) always run on the host and never get a Docker service.

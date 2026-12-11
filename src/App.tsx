@@ -15,7 +15,7 @@ import type { ScaffoldChanges } from '../electron/scaffolding/writer'
 import type { ImportResult } from '../electron/project/importer'
 import { ProjectSettings, CartApp, SelectedDatabase, ProxyConfig, FolderStructureConfig } from './types'
 import { Layers, Database, Globe, Eye, FolderOpen, ExternalLink, Copy, Check, CheckCircle2, AlertCircle, Loader2, Wrench, Terminal, Package, Play, Square } from 'lucide-react'
-import { StackPreset } from './data/presets'
+import { StackPreset, instantiatePresetApps } from './data/presets'
 import { joinPaths } from './utils/pathValidation'
 import { getDefaultStructureConfig, normalizeStructureConfig } from './data/structurePresets'
 import { getDatabaseAdminUiCommandName, getDatabaseAdminUiOption } from './data/databaseAdminUis'
@@ -362,10 +362,7 @@ export const App: React.FC = () => {
 
   const handleApplyPreset = (preset: StackPreset) => {
     setProjectName(preset.id)
-    setApps(preset.apps.map(a => ({
-      ...a,
-      id: `app_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`
-    })))
+    setApps(instantiatePresetApps(preset, () => `app_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`))
     setDatabases(preset.databases)
     setProxy(preset.proxy)
   }

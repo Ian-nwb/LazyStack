@@ -9,7 +9,8 @@
 import type { DatabaseType, ProjectSettings, SelectedDatabase } from '../../../src/types'
 
 export const DEV_SERVICE_TYPES = [
-  'keycloak', 'mailpit', 'localstack', 'otel-lgtm', 'ollama', 'typesense', 'elasticsearch', 'dynamodb-local', 'seaweedfs', 'temporal'
+  'keycloak', 'mailpit', 'localstack', 'otel-lgtm', 'ollama', 'typesense', 'elasticsearch', 'dynamodb-local', 'seaweedfs', 'temporal',
+  'firebase-emulator'
 ] as const satisfies readonly DatabaseType[]
 export type DevServiceType = (typeof DEV_SERVICE_TYPES)[number]
 
@@ -17,6 +18,17 @@ export const isDevService = (type: DatabaseType): type is DevServiceType => (DEV
 
 /** Keycloak realm name for a project: lowercase, URL-safe. */
 export const keycloakRealm = (projectName: string) => projectName.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'lazystack'
+
+/**
+ * Firebase Emulator Suite ports. They are published unchanged because the Emulator UI and the SDKs
+ * reach each emulator on the port the hub reports; Firestore avoids 8080/8180, which apps and
+ * CockroachDB's console use.
+ */
+export const FIREBASE_EMULATOR_PORTS = { ui: 4000, hub: 4400, logging: 4500, auth: 9099, firestore: 8280, firestoreWs: 9150, storage: 9199 } as const
+
+/** `demo-` project ids run fully offline in the emulators; ids are 6-30 lowercase characters. */
+export const firebaseDemoProjectId = (projectName: string) =>
+  `demo-${projectName.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '') || 'lazystack'}`.slice(0, 30).replace(/-+$/, '')
 
 /** A bash-only HTTP probe for images without curl or wget. */
 const bashHttpProbe = (port: number, path: string) =>
@@ -90,6 +102,15 @@ export function devServiceCompose(type: DevServiceType, db: SelectedDatabase, sN
         `    ports:\n      - "${portVar(8333)}:8333"\n` +
         `    volumes:\n      - ${sName}_data:/data\n` +
         healthcheck('["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz || exit 1"]', 30, '10s')
+    case 'firebase-emulator': {
+      const p = FIREBASE_EMULATOR_PORTS
+      return `    build:\n      context: ./firebase\n` +
+        `    ports:\n      - "${portVar(p.ui)}:${p.ui}"\n` +
+        [p.hub, p.logging, p.auth, p.firestore, p.firestoreWs, p.storage].map(port => `      - "${port}:${port}"\n`).join('') +
+        `    volumes:\n      - ${sName}_data:/firebase/state\n` +
+        // The Emulator UI is the last to come up.
+        healthcheck(`["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:${p.ui}/ || exit 1"]`, 30, '20s')
+    }
     case 'temporal':
       return `    image: temporalio/temporal:latest\n` +
         `    command: ["server", "start-dev", "--ip", "0.0.0.0", "--ui-port", "8233"]\n` +
@@ -140,6 +161,20 @@ export function devServiceEnv(type: DevServiceType, ctx: DevServiceEnvContext): 
       return [['S3_ENDPOINT', base], ['AWS_REGION', 'us-east-1'], ['AWS_ACCESS_KEY_ID', 'lazystack'], ['AWS_SECRET_ACCESS_KEY', 'lazystack-secret']]
     case 'temporal':
       return [['TEMPORAL_ADDRESS', `${ctx.host}:${ctx.port}`], ['TEMPORAL_NAMESPACE', 'default']]
+    case 'firebase-emulator': {
+      // The Admin SDKs switch to the emulators when these variables are set.
+      const p = FIREBASE_EMULATOR_PORTS
+      const projectId = firebaseDemoProjectId(ctx.projectName)
+      return [
+        ['FIREBASE_PROJECT_ID', projectId],
+        ['GCLOUD_PROJECT', projectId],
+        ['FIRESTORE_EMULATOR_HOST', `${ctx.host}:${p.firestore}`],
+        ['FIREBASE_AUTH_EMULATOR_HOST', `${ctx.host}:${p.auth}`],
+        ['FIREBASE_STORAGE_EMULATOR_HOST', `${ctx.host}:${p.storage}`],
+        ['FIREBASE_STORAGE_BUCKET', `${projectId}.appspot.com`],
+        ['FIREBASE_EMULATOR_UI_URL', `http://localhost:${ctx.hostPort}`]
+      ]
+    }
   }
   return []
 }
@@ -172,4 +207,47 @@ export function keycloakRealmJson(settings: ProjectSettings): string {
       credentials: [{ type: 'password', value: 'dev', temporary: false }]
     }]
   }, null, 2) + '\n'
+}
+
+/**
+ * infra/firebase: an image with the Firebase CLI and Java (Firestore's emulator is a JVM app), the
+ * emulator config and open development rules. Data persists in a volume: it is imported on start
+ * when an export exists and exported on shutdown.
+ */
+export function firebaseEmulatorFiles(settings: ProjectSettings): Record<string, string> {
+  const p = FIREBASE_EMULATOR_PORTS
+  const projectId = firebaseDemoProjectId(settings.projectName)
+  const at = (port: number) => ({ host: '0.0.0.0', port })
+  return {
+    'Dockerfile': `FROM node:22-alpine
+RUN apk add --no-cache openjdk25-jre-headless
+RUN npm install -g firebase-tools@15 --no-audit --no-fund
+WORKDIR /firebase
+COPY firebase.json .firebaserc firestore.rules storage.rules ./
+# Download the emulator binaries at build time, not on every start.
+RUN firebase setup:emulators:firestore && firebase setup:emulators:storage && firebase setup:emulators:ui
+EXPOSE ${p.ui} ${p.hub} ${p.logging} ${p.auth} ${p.firestore} ${p.firestoreWs} ${p.storage}
+# The export replaces its directory, so it lives below the volume's mount point, not at it.
+CMD ["sh", "-c", "if [ -f state/export/firebase-export-metadata.json ]; then set -- --import=state/export; fi; exec firebase emulators:start --project ${projectId} --export-on-exit=state/export \\"$@\\""]
+`,
+    '.dockerignore': 'state\n',
+    'firebase.json': JSON.stringify({
+      emulators: {
+        singleProjectMode: true,
+        auth: at(p.auth),
+        firestore: { ...at(p.firestore), websocketPort: p.firestoreWs },
+        storage: at(p.storage),
+        hub: at(p.hub),
+        logging: at(p.logging),
+        ui: { enabled: true, ...at(p.ui) }
+      },
+      firestore: { rules: 'firestore.rules' },
+      storage: { rules: 'storage.rules' }
+    }, null, 2) + '\n',
+    '.firebaserc': JSON.stringify({ projects: { default: projectId } }, null, 2) + '\n',
+    // Open rules for local development only; write real rules before deploying.
+    'firestore.rules': "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if true;\n    }\n  }\n}\n",
+    'storage.rules': "rules_version = '2';\nservice firebase.storage {\n  match /b/{bucket}/o {\n    match /{allPaths=**} {\n      allow read, write: if true;\n    }\n  }\n}\n",
+    'README.md': `# Firebase Emulator Suite\n\nAuth, Firestore and Cloud Storage emulators for local development, under the offline project \`${projectId}\` (\`demo-\` projects need no Google account).\n\n- Emulator UI: http://localhost:${p.ui}\n- Firestore: localhost:${p.firestore} · Auth: localhost:${p.auth} · Storage: localhost:${p.storage}\n\nConnected apps get \`FIRESTORE_EMULATOR_HOST\`, \`FIREBASE_AUTH_EMULATOR_HOST\` and \`FIREBASE_STORAGE_EMULATOR_HOST\`, which the Firebase Admin SDKs use automatically. Data is exported to the volume on shutdown and imported on the next start.\n\n\`firestore.rules\` and \`storage.rules\` allow everything: replace them before deploying.\n`
+  }
 }

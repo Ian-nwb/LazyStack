@@ -595,7 +595,7 @@ export const TECH_CATALOG: TechItem[] = [
   },
   {
     id: 'fullstack-laravel',
-    name: 'PHP (Laravel 11)',
+    name: 'PHP (Laravel 12)',
     language: 'PHP',
     category: 'fullstack',
     role: 'fullstack',
@@ -2083,12 +2083,12 @@ export const TECH_CATALOG: TechItem[] = [
   },
   {
     id: 'python-falcon',
-    name: 'Python (Falcon)',
+    name: 'Python (Falcon ASGI)',
     language: 'Python',
     category: 'backend',
     role: 'backend',
     defaultPort: 8000,
-    description: 'Minimal, fast ASGI framework for REST APIs and microservices: resource classes, no magic, served by Uvicorn.',
+    description: 'Falcon on ASGI for async REST APIs and microservices: resource classes with async responders, no magic, served by Uvicorn.',
     badgeColor: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
     requires: [
       { binary: 'python3', label: 'Python 3.10+', installHint: 'https://www.python.org/downloads/' }
@@ -2441,6 +2441,61 @@ export const TECH_CATALOG: TechItem[] = [
     requires: [
       { binary: 'java', label: 'JDK 21+', installHint: 'https://adoptium.net' },
       { binary: 'gradle', label: 'Gradle 8.10+', installHint: 'https://gradle.org/install/' }
+    ]
+  },
+  {
+    id: 'ts-loopback',
+    name: 'LoopBack 4',
+    language: 'TypeScript',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 3000,
+    description: 'Enterprise Node.js API framework from IBM: decorated controllers, dependency injection, OpenAPI out of the box and a testlab acceptance test.',
+    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
+  },
+  {
+    id: 'php-phalcon',
+    name: 'PHP (Phalcon)',
+    language: 'PHP',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'High-performance PHP framework delivered as a C extension: a Micro app, PHPUnit test and the official cphalcon image.',
+    badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+    requires: [
+      { binary: 'php', label: 'PHP 8.2+ with the phalcon extension', installHint: 'https://docs.phalcon.io/latest/installation/ (pecl install phalcon)' },
+      { binary: 'composer', label: 'Composer', installHint: 'https://getcomposer.org/download/' }
+    ]
+  },
+  {
+    id: 'ts-encore',
+    name: 'Encore.ts',
+    language: 'TypeScript',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Encore 2 app with a TypeScript service on Bun and @encore.dev/sdk: a Bun test, `encore exec` for local runs with tracing, and a Docker image built with `encore build dist`.',
+    badgeColor: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40',
+    requires: [
+      { binary: 'bun', label: 'Bun Runtime', installHint: 'https://bun.sh' },
+      { binary: 'encore', label: 'Encore CLI 2 (glibc 2.38+ on Linux)', installHint: 'curl -L https://encore.dev/install.sh | bash' }
+    ]
+  },
+  {
+    id: 'python-robyn',
+    name: 'Python (Robyn)',
+    language: 'Python',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'High-performance async Python web framework on a multithreaded Rust runtime, with a dev mode that reloads on change.',
+    badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+    requires: [
+      { binary: 'python3', label: 'Python 3.10+', installHint: 'https://www.python.org/downloads/' }
     ]
   }
 ]

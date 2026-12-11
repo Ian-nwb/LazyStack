@@ -13,8 +13,9 @@ import { DATABASE_CATALOG, isPostgresFamily, isRedisFamily } from '../../src/dat
 import { generateCloudServiceFiles, generateCloudEnvVars } from './templates/cloudServices'
 import { resolveStructurePaths, resolvePresetScaffoldDirs } from '../../src/data/structurePresets'
 import { TESTING_TOOLS } from '../../src/data/testingTools'
-import { resolveServiceConnectionUrl } from '../../src/utils/serviceConnections'
+import { publicEnvPrefix, resolveServiceConnectionUrl } from '../../src/utils/serviceConnections'
 import { getNativeEnvironmentDefaults } from '../../src/utils/nativeEnvironment'
+import { supabaseLocalEnv } from './templates/supabaseLocal'
 import { isHostOnlyTech } from '../../src/data/frameworks'
 import { getAppDatabases, getServiceOwnedDatabases } from '../../src/utils/databaseScope'
 
@@ -39,6 +40,8 @@ export interface ScaffoldPlan {
 export interface PlanOptions {
   /** Project-relative app folders that already exist; their contents are never planned. */
   existingAppDirs?: ReadonlySet<string>
+  /** Random secret of `bytes` bytes, base64-encoded. The generator passes a crypto-backed one; previews get a placeholder. */
+  randomSecret?: (bytes: number) => string
 }
 
 // The planner is pure and also runs in the renderer, so it avoids node:path.
@@ -220,6 +223,11 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
     const nativeEnv = getNativeEnvironmentDefaults(app.techId)
     let appEnv = `PORT=${app.port}\nAPP_NAME=${app.folderName}\n${nativeEnv}`
     let appEnvExample = `PORT=${app.port}\nAPP_NAME=${app.folderName}\n${nativeEnv}`
+    if (app.techId === 'fullstack-laravel') {
+      // The web middleware encrypts cookies with APP_KEY; file sessions and cache need no tables.
+      appEnv += `APP_KEY=base64:${options.randomSecret ? options.randomSecret(32) : 'replace_me'}\nSESSION_DRIVER=file\nCACHE_STORE=file\n`
+      appEnvExample += 'APP_KEY=\nSESSION_DRIVER=file\nCACHE_STORE=file\n'
+    }
     if (app.techId === 'python-fastapi' && app.starterProfile === 'api-service') {
       appEnv += 'API_TOKEN=local-dev-token-change-me\n'
       appEnvExample += 'API_TOKEN=replace_with_random_secret\n'
@@ -238,6 +246,15 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
         const port = app.runMode === 'docker' ? containerPort : db.port
         let connectionUrl = ''
         let exampleUrl = ''
+        if (db.type === 'supabase-local') {
+          // The CLI publishes the stack on the host; containers reach it through the host gateway.
+          const lines = supabaseLocalEnv(app.runMode === 'docker' ? 'host.docker.internal' : 'localhost', db.port || 54321, publicEnvPrefix(app))
+            .filter(([name]) => !appEnv.split('\n').some(line => line.startsWith(`${name}=`)))
+            .map(([name, value]) => `${name}=${value}\n`).join('')
+          appEnv += lines
+          appEnvExample += lines
+          return
+        }
         if (isDevService(db.type)) {
           // Developer services expose several well-known variables instead of one URL.
           const lines = devServiceEnv(db.type, { host, port, hostPort: db.port, appFolder: app.folderName, projectName: settings.projectName })
@@ -333,6 +350,10 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
     // Services (not UI-only apps) get a connect/publish/subscribe example for each cache or broker they use.
     if (app.role === 'backend' || app.role === 'worker' || app.role === 'fullstack') {
       applyBrokerClients(starterFiles, [...new Set(appDbs.map(db => (db.type === 'dragonfly' ? 'redis' : db.type)).filter(isBrokerType))], (app.flavor || 'typescript') === 'typescript')
+    }
+    // A Laravel app reports each connected service's /health at GET /api/services.
+    if (app.techId === 'fullstack-laravel' && starterFiles['routes/api.php'] && app.connections?.length) {
+      starterFiles['routes/api.php'] += laravelServicesRoute(app.connections.map(connection => connection.envVar))
     }
     for (const [fileName, fileContent] of Object.entries(starterFiles)) {
       const filePath = path.join(appDir, fileName)
@@ -475,4 +496,20 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
   }
 
   return { dirs: [...dirs], files, diskCopies }
+}
+
+/** Laravel route that calls GET /health on every connected service, with only PHP's stream functions. */
+function laravelServicesRoute(envVars: string[]): string {
+  return `
+// Connected services (LazyStack): each base URL comes from .env.
+Route::get('/services', function () {
+    $services = [];
+    foreach (${JSON.stringify(envVars).replace(/"/g, "'")} as $variable) {
+        $url = rtrim((string) env($variable), '/');
+        $body = $url === '' ? false : @file_get_contents($url . '/health', false, stream_context_create(['http' => ['timeout' => 2]]));
+        $services[$variable] = $body === false ? ['status' => 'unreachable', 'url' => $url] : (json_decode($body, true) ?? ['status' => 'invalid response']);
+    }
+    return response()->json($services);
+});
+`
 }

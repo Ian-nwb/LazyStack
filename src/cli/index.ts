@@ -14,7 +14,7 @@ import { importProject } from '../../electron/project/importer'
 import { upgradeProject, UpgradeAction } from '../../electron/project/upgrade'
 import { TECH_CATALOG, isHostOnlyTech } from '../data/frameworks'
 import { DATABASE_CATALOG } from '../data/databases'
-import { STACK_PRESETS, StackPreset } from '../data/presets'
+import { STACK_PRESETS, StackPreset, instantiatePresetApps } from '../data/presets'
 import { ARCHITECTURE_PRESETS, normalizeStructureConfig } from '../data/structurePresets'
 import { ProjectSettings, CartApp } from '../types'
 import { TESTING_TOOLS } from '../data/testingTools'
@@ -160,10 +160,7 @@ function getPresetByName(name: string): StackPreset | undefined {
 
 function buildSettingsFromPreset(preset: StackPreset, projectName: string, parentDir: string): ProjectSettings {
   const resolvedParent = path.resolve(parentDir)
-  const apps: CartApp[] = preset.apps.map((a, idx) => ({
-    ...a,
-    id: `app_${idx + 1}_${Date.now()}`
-  }))
+  const apps: CartApp[] = instantiatePresetApps(preset, idx => `app_${idx + 1}_${Date.now()}`)
 
   return {
     projectName,

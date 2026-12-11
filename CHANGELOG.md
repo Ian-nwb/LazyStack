@@ -5,6 +5,23 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.4] - 2026-12-12
+
+### Added
+- **LoopBack 4, Encore.ts, Phalcon and Robyn**, 176 frameworks in total. LoopBack 4 is a booted `RestApplication` with a decorated controller and a testlab acceptance test. Phalcon is a `Micro` app with a PHPUnit test; its image is the official `phalconphp/cphalcon` one, which has the C extension built in. Robyn is an async Python service on Robyn's Rust runtime, with a test that boots the server and `python -m robyn app.py --dev` for live reload. Encore.ts is an Encore 2 app with one TypeScript service on Bun and `@encore.dev/sdk`: `encore exec` runs it locally, and its image is built with `encore build dist` and runs with a generated self-hosted `infra.config.json`. The Encore CLI needs glibc 2.38 or newer on Linux. `lazystack import` recognizes all four.
+- **Laravel + Go and Laravel + Rust stack presets** (`laravel-go`, `laravel-rust`): Laravel at `/`, a Gin or Axum service at `/api`, Postgres and Nginx. Laravel gets `GO_SERVICE_URL` / `RUST_SERVICE_URL` and a `GET /api/services` route that calls each connected service's `/health`. Preset connections now name their target by folder name.
+- **Local Supabase (Supabase CLI).** A Self-hosted option that writes `supabase/config.toml` and `seed.sql` at the project root. The dev orchestrator runs `npx supabase start` after the Compose services. Apps get `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_DB_URL`. Containers reach the stack through `host.docker.internal`. Browser apps get only the URL and anon key, also under their bundler's public prefix (`VITE_`, `NEXT_PUBLIC_`, ...). `lazystack import` detects `supabase/config.toml`.
+- **Firebase Emulator Suite.** A Compose service built from `infra/firebase` (Auth, Firestore, Storage and the Emulator UI on :4000) under an offline `demo-` project. Data is exported to a volume on shutdown and imported on the next start. Apps get `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST` and `FIREBASE_STORAGE_EMULATOR_HOST`, which the Firebase Admin SDKs pick up.
+
+### Changed
+- Python (Falcon) is now listed as Python (Falcon ASGI); the starter already used `falcon.asgi`.
+- Laravel apps (the plain starter and Livewire) call connected services from the server, so their connection variables now hold the in-network address (`http://go-service:8080`) without a browser prefix, like a backend's.
+
+### Fixed
+- The Laravel starter could not be installed: Composer blocks every Laravel 11 release over security advisories. It now uses Laravel 12.
+- The Laravel Docker image never ran `composer install`, so the container exited on start. It now installs dependencies in a Composer stage, includes the Postgres and MySQL PDO drivers, and stops on Ctrl+C like a terminal.
+- Laravel's `routes/web.php` was written but not registered, so `/` returned 404. Generated `.env` files now carry a random `APP_KEY` and use file sessions and cache, which need no database tables.
+
 ## [3.0.3] - 2026-12-06
 
 ### Fixed

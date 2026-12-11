@@ -3,7 +3,8 @@
  *
  * The file is a JSON config followed by a fixed, dependency-free runtime:
  *  1. starts the databases and other infrastructure in Docker and waits for their healthchecks
- *     (app containers and the gateway are not started: in dev the apps run on the host),
+ *     (app containers and the gateway are not started: in dev the apps run on the host), then any
+ *     CLI-managed stack such as Supabase,
  *  2. runs first-boot migrations (Django, Laravel, Prisma),
  *  3. starts the apps on the host in dependency order: an app waits until the apps it connects to
  *     answer their health check (HTTP path, or the port accepting connections),
@@ -32,6 +33,8 @@ export interface DevOrchestratorConfig {
   project: string
   /** Infrastructure services to start with Compose; null when the stack has none. */
   compose: { file: string; services: string[] } | null
+  /** Stacks a CLI starts and health-checks itself (Supabase), run from the project root after Compose. */
+  cliInfra?: Array<{ label: string; cmd: string; stop: string }>
   services: DevServiceConfig[]
 }
 
@@ -79,7 +82,11 @@ const localEnv = loadEnv(resolve(rootDir, '.env'), Object.assign({}, process.env
 const say = message => console.log('[orchestrator] ' + message);
 
 // ── 1. Infrastructure ─────────────────────────────────────────────────────
-const infra = { state: CONFIG.compose ? 'starting' : 'none', detail: CONFIG.compose ? CONFIG.compose.services.join(', ') : '' };
+const cliInfra = CONFIG.cliInfra || [];
+const infra = {
+  state: CONFIG.compose || cliInfra.length ? 'starting' : 'none',
+  detail: (CONFIG.compose ? CONFIG.compose.services : []).concat(cliInfra.map(item => item.label)).join(', ')
+};
 
 function startInfrastructure() {
   if (!CONFIG.compose) return Promise.resolve();
@@ -99,6 +106,28 @@ function startInfrastructure() {
       done();
     });
   });
+}
+
+// Stacks whose own CLI starts them and waits until they are ready (for example: supabase start).
+function startCliInfrastructure() {
+  let chain = Promise.resolve();
+  for (const item of cliInfra) {
+    chain = chain.then(() => new Promise(done => {
+      say('Starting ' + item.label + ' (' + item.cmd + ')...');
+      const child = spawn(item.cmd, { cwd: rootDir, stdio: 'inherit', shell: true });
+      child.on('close', code => {
+        if (code === 0) { if (infra.state !== 'failed') infra.state = 'healthy'; say(item.label + ' is running.\n'); }
+        else { infra.state = 'failed'; infra.detail = item.label + ' exited with code ' + code; say(item.label + ' exited with code ' + code + '; starting the apps anyway.\n'); }
+        done();
+      });
+      child.on('error', error => {
+        infra.state = 'failed'; infra.detail = error.message;
+        say('Could not start ' + item.label + ' (' + error.message + '); starting the apps anyway.\n');
+        done();
+      });
+    }));
+  }
+  return chain;
 }
 
 // ── 2. Python virtualenvs ─────────────────────────────────────────────────
@@ -479,6 +508,7 @@ async function shutdown(reason) {
   leaveDashboard();
   console.log('\n' + C.bold + '[orchestrator] Stopping all apps (' + reason + ')...' + C.reset);
   if (CONFIG.compose) console.log(C.dim + '[orchestrator] Databases keep running; stop them with: docker compose -f ' + CONFIG.compose.file + ' stop' + C.reset);
+  for (const item of cliInfra) console.log(C.dim + '[orchestrator] ' + item.label + ' keeps running; stop it with: ' + item.stop + C.reset);
   await Promise.all(services.map(stop));
   process.exit(0);
 }
@@ -490,6 +520,7 @@ process.on('uncaughtException', error => { leaveDashboard(); console.error('[orc
 async function main() {
   console.log(C.bold + 'LazyStack dev · ' + CONFIG.project + C.reset);
   await startInfrastructure();
+  await startCliInfrastructure();
   preparePythonEnvs();
   prepareDependencies();
   runMigrations();

@@ -77,7 +77,7 @@ export const BlueprintInspector: React.FC<BlueprintInspectorProps> = ({
     // Volumes
     activeDatabases.forEach((d, idx) => {
       const def = DATABASE_CATALOG.find(c => c.id === d.type)
-      if (def?.isCloud && d.type !== 'pocketbase') return
+      if ((def?.isCloud && d.type !== 'pocketbase') || def?.cliManaged) return
       if (d.type !== 'sqlite') {
         const sName = getDbServiceName(d, idx)
         yaml += `  ${sName}_data:\n`
@@ -93,6 +93,8 @@ export const BlueprintInspector: React.FC<BlueprintInspectorProps> = ({
 
       if (def?.isCloud && d.type !== 'pocketbase') {
         yaml += `  # ${d.customName || def?.name || d.type}: Managed Cloud Service (no local container needed)\n`
+      } else if (def?.cliManaged) {
+        yaml += `  # ${d.customName || def.name}: started by its own CLI (npx supabase start), not by Compose\n`
       } else if (d.type === 'sqlite') {
         yaml += `  # ${sName} (SQLite): Local/Shared file storage\n`
       } else if (d.type === 'pocketbase') {
@@ -104,7 +106,7 @@ export const BlueprintInspector: React.FC<BlueprintInspectorProps> = ({
         yaml += `    volumes:\n      - ${sName}_data:/pb_data\n\n`
       } else {
         yaml += `  ${sName}:\n`
-        yaml += `    image: ${def?.imageTag}\n`
+        yaml += def?.imageTag ? `    image: ${def.imageTag}\n` : `    build: ./${d.type === 'firebase-emulator' ? 'firebase' : sName}\n`
         yaml += `    restart: unless-stopped\n`
         yaml += `    ports:\n      - "${d.port}:${def?.defaultPort}"\n`
         yaml += `    networks:\n      - lazystack_net\n`
@@ -130,7 +132,7 @@ export const BlueprintInspector: React.FC<BlueprintInspectorProps> = ({
       // Microservice DB dependencies
       const relevantDbs = activeDatabases.filter(d => {
         const def = DATABASE_CATALOG.find(c => c.id === d.type)
-        if (d.type === 'sqlite' || (def?.isCloud && d.type !== 'pocketbase')) return false
+        if (d.type === 'sqlite' || def?.cliManaged || (def?.isCloud && d.type !== 'pocketbase')) return false
         if (paths.databaseIsolation === 'service-isolated') {
           return d.assignedAppId === a.id || d.assignedAppId === 'global' || !d.assignedAppId
         }

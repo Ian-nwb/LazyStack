@@ -29,14 +29,14 @@
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 3.0.3.** Adds Buffalo (Go) and Topcoat (Rust), 172 frameworks in total, and moves ports that are busy on your machine to free ones. 3.0 brought 28 new frameworks, including Strapi, Payload, Directus, Laravel with Inertia or Livewire, CodeIgniter, CakePHP, Jakarta EE, Vaadin, Vert.x, Spring Boot in Kotlin and Android with Jetpack Compose, each built and booted before release; real JavaScript variants for Express, Next.js, Nuxt, Remix and more; and a startup screen with a black-and-white look across the app. 2.1.0 added the `lazystack dev` dashboard, `lazystack upgrade` and the [hosting planner](#hosting-planner). See the [changelog](CHANGELOG.md).
+**Current version: 3.0.4.** Adds LoopBack 4, Encore.ts, Phalcon and Robyn (176 frameworks), Laravel + Go and Laravel + Rust stack presets, and local Supabase and Firebase that run offline: the Supabase CLI stack and the Firebase Emulator Suite. 3.0.2 added Buffalo (Go) and Topcoat (Rust) and moves ports that are busy on your machine to free ones. 3.0 brought 28 new frameworks, including Strapi, Payload, Directus, Laravel with Inertia or Livewire, CodeIgniter, CakePHP, Jakarta EE, Vaadin, Vert.x, Spring Boot in Kotlin and Android with Jetpack Compose, each built and booted before release; real JavaScript variants for Express, Next.js, Nuxt, Remix and more; and a startup screen with a black-and-white look across the app. 2.1.0 added the `lazystack dev` dashboard, `lazystack upgrade` and the [hosting planner](#hosting-planner). See the [changelog](CHANGELOG.md).
 
 ## Download
 
 | Platform | Package |
 | --- | --- |
-| Linux x64 | [`LazyStack-3.0.3.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v3.0.3/LazyStack-3.0.3.AppImage) |
-| Windows x64 | [`LazyStack.3.0.3.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v3.0.3/LazyStack.3.0.3.exe) (portable) |
+| Linux x64 | [`LazyStack-3.0.4.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v3.0.4/LazyStack-3.0.4.AppImage) |
+| Windows x64 | [`LazyStack.3.0.4.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v3.0.4/LazyStack.3.0.4.exe) (portable) |
 | macOS |package not yet available (sponsor me a Macbook for app signature) |
 
 The CLI is on npm: `npx lazystack --help`.
@@ -49,6 +49,7 @@ To run the projects LazyStack generates you need Docker with Compose, plus the t
 - **Framework-native starters.** Each app gets what its own initializer would create (`create-expo-app`, `nest new`, `django-admin startproject`, `mix phx.new`, `dx new`, `dotnet new maui`, start.spring.io, and so on), with a passing test, a `.gitignore` and a README.
 - **45 databases and services.** PostgreSQL (plus TimescaleDB and pgvector), MySQL, MongoDB, Redis, Dragonfly, Kafka, NATS, CockroachDB, ClickHouse, Qdrant, Elasticsearch, Typesense and more run in Compose with generated credentials and healthchecks; Supabase, Firebase, Neon, Turso and other cloud providers get SDK clients and environment variables. Optional admin UIs: Adminer, pgAdmin, Prisma Studio, phpMyAdmin, Mongo Express, Redis Commander, Kafka UI, NATS NUI.
 - **Developer services.** Keycloak (a realm with one OIDC client per app and a `dev`/`dev` user), Mailpit (catch-all SMTP with a web inbox), LocalStack and DynamoDB Local (AWS), Grafana LGTM (OpenTelemetry traces, logs and metrics), Ollama (local LLMs), SeaweedFS (S3) and Temporal (durable workflows), each wired into connected apps through well-known variables such as `OIDC_ISSUER_URL`, `SMTP_URL`, `AWS_ENDPOINT_URL` and `OTEL_EXPORTER_OTLP_ENDPOINT`.
+- **Supabase and Firebase on your machine.** Pick them under Self-hosted to develop offline. Local Supabase runs through the Supabase CLI (Postgres, Auth, REST, Realtime, Storage and Studio); LazyStack writes `supabase/config.toml`, starts it with `npm run dev` and gives apps `SUPABASE_URL` and the local keys. The Firebase Emulator Suite (Auth, Firestore, Storage and the Emulator UI) runs in Compose under a `demo-` project, keeps its data in a volume, and sets `FIRESTORE_EMULATOR_HOST` and friends so the Firebase SDKs use it. The hosted Supabase and Firebase options are still under Cloud.
 - **15 architecture layouts.** Standard monorepo, microservices, modular monolith, Polyglot, event-driven, serverless, DDD, hexagonal, clean architecture, CQRS, JAMstack and edge, mobile and cross-platform, data platform, AI/ML, or your own folder structure. The Blueprint shows the exact resulting tree.
 - **Port-conflict check.** Duplicate ports (including fixed extras such as RabbitMQ's management UI) block scaffolding; a live banner offers Auto-fix, and `lazystack ports` also reports ports already in use on your machine.
 - **Service connections.** Wire apps together with URLs, environment variable names, health checks and startup order.
@@ -110,18 +111,18 @@ Based on Flavio Copes's [Where to host your app](https://flaviocopes.com/where-t
 
 ## Supported frameworks, databases and tools
 
-LazyStack ships **172 frameworks** in 35 languages, **45 databases and services**, 32 testing tools, 15 architecture layouts, 5 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
+LazyStack ships **176 frameworks** in 35 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 7 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
 
-### Frameworks (172)
+### Frameworks (176)
 
 | Language | Frameworks and app types |
 | --- | --- |
-| JavaScript / TypeScript | Vanilla Node.js (http) (backend), Deno 2.0 (Native Server / Oak) (backend), Deno (Fresh Framework) (full-stack), Bun (ElysiaJS) (backend), Express (backend), Fastify (backend), NestJS (backend), Hono (backend), Next.js (App Router) (full-stack), Nuxt 3 (Vue Fullstack) (full-stack), Remix / React Router v7 (full-stack), SvelteKit (full-stack), Astro (Content & Islands) (full-stack), React 19 + Vite (frontend), React + MUI (Material UI) (frontend), Vue.js 3 + Vite (frontend), Angular 18+ (frontend), SolidJS + Vite (frontend), Qwik + Qwik City (frontend), Inferno (React-Compatible) (frontend), Ionic (Capacitor Mobile) (desktop/mobile), Capacitor (Web to Native) (desktop/mobile), Electron Desktop Client (desktop/mobile), React Native (Expo) (desktop/mobile), Google Apps Script (worker), AssemblyScript (Wasm) (worker), TanStack Start (React) (full-stack), SolidStart (full-stack), Lit (Web Components) (frontend), Quasar (Vite) (frontend), Svelte + Vite (frontend), Preact + Vite (frontend), Gatsby (frontend), Vike (React) (frontend), RedwoodJS (full-stack), Blitz.js (full-stack), Meteor (full-stack), Next.js + tRPC (full-stack), AdonisJS (backend), Koa (backend), Bun (Bun.serve) (backend), Eleventy (static site), Docusaurus (static site), VitePress (static site), Alpine.js + Vite (frontend), React + Tailwind + shadcn/ui (frontend), Astro Starlight (Docs) (static site), Cloudflare Workers (Hono) (backend), Browser Extension (WXT) (desktop/mobile), Nitro (UnJS) (backend), hapi (backend), Directus (headless CMS) (backend), Ember.js (Octane) (frontend), Strapi 5 (headless CMS) (backend), Payload 3 (headless CMS) (full-stack), Feathers 5 (backend) |
-| Python | Vanilla Python (WSGI) (backend), Python (FastAPI) (backend), Python (Django) (full-stack), Python (Flask) (backend), Reflex (Python Full-Stack UI) (full-stack), NiceGUI (Python Web UI) (full-stack), Anvil (Hosted Python Full-Stack) (full-stack), Python (Litestar) (backend), Python (Sanic) (backend), Python (Starlette) (backend), Python (Tornado) (backend), Python (Pyramid) (backend), Python (Streamlit) (full-stack), Python (Gradio) (full-stack), Python (Django Ninja) (backend), Python (Plotly Dash) (full-stack), Python (FastHTML) (full-stack), MkDocs Material (static site), Python (Quart) (backend), Python (Falcon) (backend), Python (aiohttp) (backend), Python (Bottle) (backend) |
+| JavaScript / TypeScript | Vanilla Node.js (http) (backend), Deno 2.0 (Native Server / Oak) (backend), Deno (Fresh Framework) (full-stack), Bun (ElysiaJS) (backend), Express (backend), Fastify (backend), NestJS (backend), Hono (backend), Next.js (App Router) (full-stack), Nuxt 3 (Vue Fullstack) (full-stack), Remix / React Router v7 (full-stack), SvelteKit (full-stack), Astro (Content & Islands) (full-stack), React 19 + Vite (frontend), React + MUI (Material UI) (frontend), Vue.js 3 + Vite (frontend), Angular 18+ (frontend), SolidJS + Vite (frontend), Qwik + Qwik City (frontend), Inferno (React-Compatible) (frontend), Ionic (Capacitor Mobile) (desktop/mobile), Capacitor (Web to Native) (desktop/mobile), Electron Desktop Client (desktop/mobile), React Native (Expo) (desktop/mobile), Google Apps Script (worker), AssemblyScript (Wasm) (worker), TanStack Start (React) (full-stack), SolidStart (full-stack), Lit (Web Components) (frontend), Quasar (Vite) (frontend), Svelte + Vite (frontend), Preact + Vite (frontend), Gatsby (frontend), Vike (React) (frontend), RedwoodJS (full-stack), Blitz.js (full-stack), Meteor (full-stack), Next.js + tRPC (full-stack), AdonisJS (backend), Koa (backend), Bun (Bun.serve) (backend), Eleventy (static site), Docusaurus (static site), VitePress (static site), Alpine.js + Vite (frontend), React + Tailwind + shadcn/ui (frontend), Astro Starlight (Docs) (static site), Cloudflare Workers (Hono) (backend), Browser Extension (WXT) (desktop/mobile), Nitro (UnJS) (backend), hapi (backend), Directus (headless CMS) (backend), Ember.js (Octane) (frontend), Strapi 5 (headless CMS) (backend), Payload 3 (headless CMS) (full-stack), Feathers 5 (backend), LoopBack 4 (backend), Encore.ts (backend) |
+| Python | Vanilla Python (WSGI) (backend), Python (FastAPI) (backend), Python (Django) (full-stack), Python (Flask) (backend), Reflex (Python Full-Stack UI) (full-stack), NiceGUI (Python Web UI) (full-stack), Anvil (Hosted Python Full-Stack) (full-stack), Python (Litestar) (backend), Python (Sanic) (backend), Python (Starlette) (backend), Python (Tornado) (backend), Python (Pyramid) (backend), Python (Streamlit) (full-stack), Python (Gradio) (full-stack), Python (Django Ninja) (backend), Python (Plotly Dash) (full-stack), Python (FastHTML) (full-stack), MkDocs Material (static site), Python (Quart) (backend), Python (Falcon ASGI) (backend), Python (aiohttp) (backend), Python (Bottle) (backend), Python (Robyn) (backend) |
 | Rust | Rust (Actix-Web) (backend), Rust (Axum) (backend), Rust (GPUI Desktop) (desktop/mobile), Rust (Dioxus) (frontend), Rust (Slint Desktop) (desktop/mobile), Rust (Bevy Game Engine) (desktop/mobile), Rust (Yew WebAssembly) (frontend), Rust (Leptos WebAssembly) (frontend), Tauri Desktop App (Rust + Web) (desktop/mobile), Rust (Poem OpenAPI) (backend), Rust (Rocket) (backend), Rust (Loco) (backend), Rust (Warp) (backend), Rust (Salvo) (backend), Rust (Topcoat) (full-stack, experimental) |
 | Go | Vanilla Go (net/http) (backend), Go (Gin) (backend), Go (Fiber) (backend), Go (Echo) (backend), Go (Chi Router) (backend), Go (Goravel) (backend), Hugo (static site), Go (templ + HTMX) (full-stack), Go (Beego) (backend), Go (Iris) (backend), Go (Buffalo) (backend) |
 | Java | Vanilla Java (JDK HttpServer) (backend), Java (Spring Boot 3) (backend), Java (JavaFX Desktop) (desktop/mobile), Java (Swing Desktop) (desktop/mobile), Java (Quarkus) (backend), Java (Micronaut) (backend), Java (Javalin) (backend), Java (Eclipse Vert.x) (backend), Java (Jakarta EE / WildFly) (backend), Java (Vaadin Flow) (full-stack) |
-| PHP | Vanilla PHP (backend), PHP (Laravel 11) (full-stack), PHP (Symfony 7) (full-stack), PHP (Slim 4) (backend), WordPress (full-stack), PHP (CodeIgniter 4) (backend), PHP (CakePHP 5) (full-stack), Laravel + Inertia (React) (full-stack), Laravel + Livewire (full-stack) |
+| PHP | Vanilla PHP (backend), PHP (Laravel 12) (full-stack), PHP (Symfony 7) (full-stack), PHP (Slim 4) (backend), WordPress (full-stack), PHP (CodeIgniter 4) (backend), PHP (CakePHP 5) (full-stack), Laravel + Inertia (React) (full-stack), Laravel + Livewire (full-stack), PHP (Phalcon) (backend) |
 | Dart | Dart (Flutter Web & Multiplatform) (desktop/mobile), Dart (Shelf) (backend), Dart (Serverpod) (backend), Dart (Jaspr) (full-stack), Dart (Dart Frog) (backend) |
 | Kotlin | Kotlin/JS Browser Frontend (frontend), Kotlin (Ktor / Spring Boot) (backend), Compose Multiplatform (Desktop) (desktop/mobile), Android (Jetpack Compose) (desktop/mobile), Kotlin (Spring Boot) (backend) |
 | Ruby | Ruby (Ruby on Rails 7/8) (full-stack), Jekyll (static site), Ruby (Sinatra) (backend), Ruby (Hanami 2) (backend), Ruby (Roda) (backend) |
@@ -152,7 +153,7 @@ LazyStack ships **172 frameworks** in 35 languages, **45 databases and services*
 | V | V (veb) (backend) |
 | Zig | Zig (HTTP / Zap) (backend) |
 
-### Databases, brokers and cloud services (45)
+### Databases, brokers and cloud services (47)
 
 Self-hosted ones run in Docker Compose with a healthcheck and generated credentials; cloud ones get an SDK client file and environment variables.
 
@@ -174,7 +175,7 @@ Self-hosted ones run in Docker Compose with a healthcheck and generated credenti
 | Observability (OpenTelemetry) | Grafana LGTM (OpenTelemetry) |
 | Local AI | Ollama (Local LLMs) |
 | Workflows and durable jobs | Temporal (Durable Workflows) |
-| Backend as a service (SDK client + env vars) | Supabase (Postgres + Auth + Realtime), Firebase (Firestore + Auth + Storage), Appwrite (Open-Source BaaS), Convex (Reactive Backend), Pocketbase (Single-Binary BaaS) |
+| Backend as a service (SDK client + env vars) | Firebase Emulator Suite (local), Supabase (local, via CLI), Supabase (Postgres + Auth + Realtime), Firebase (Firestore + Auth + Storage), Appwrite (Open-Source BaaS), Convex (Reactive Backend), Pocketbase (Single-Binary BaaS) |
 | Managed cloud databases (SDK client + env vars) | PlanetScale (Serverless MySQL), Neon (Serverless Postgres), Turso (Edge SQLite / libSQL), Upstash (Serverless Redis + Kafka) |
 
 ### Database admin UIs
@@ -226,7 +227,7 @@ Self-hosted ones run in Docker Compose with a healthcheck and generated credenti
 | Mobile & Cross-Platform Monorepo | Mobile, web and desktop apps with shared packages |
 | Custom Structure | Your own directory contract |
 
-### Stack presets (5)
+### Stack presets (7)
 
 One-click starting points, also available as `lazystack scaffold --preset <id>`.
 
@@ -237,6 +238,8 @@ One-click starting points, also available as `lazystack scaffold --preset <id>`.
 | Modern MERN Stack | `modern-mern` | React TypeScript frontend with Express & MongoDB |
 | Go Echo + Vue 3 | `go-vue` | Ultra-fast Go microservice with Vue 3 and Postgres |
 | Rust Axum High-Perf | `rust-axum` | Type-safe memory-efficient Rust server with SolidJS & Valkey |
+| Laravel + Go Services | `laravel-go` | Laravel application backed by a Go (Gin) service, with Postgres and Nginx |
+| Laravel + Rust Services | `laravel-rust` | Laravel application backed by a Rust (Axum) service, with Postgres and Nginx |
 
 ### Reverse proxies and deployment
 

@@ -245,7 +245,8 @@ export function resolveGeneratedFiles(type: HostingType, settings: ProjectSettin
       case 'proxy': if (settings.proxy?.type && settings.proxy.type !== 'none') add(kind, `${infra}/${settings.proxy.type}/`); break
       case 'deploy-ssh': add(kind, '.github/workflows/deploy.yml'); break
       case 'cloud-clients':
-        if (settings.databases.some(db => db.enabled && ['baas', 'cloud-db'].includes(category(db) || ''))) add(kind, `${paths.packagesDir.replace(/^\/+|\/+$/g, '')}/cloud/`)
+        // Only hosted services and local Supabase get SDK client files; the Firebase emulator does not.
+        if (settings.databases.some(db => db.enabled && db.type !== 'firebase-emulator' && ['baas', 'cloud-db'].includes(category(db) || ''))) add(kind, `${paths.packagesDir.replace(/^\/+|\/+$/g, '')}/cloud/`)
         break
     }
   }
@@ -265,7 +266,10 @@ export function planHosting(settings: ProjectSettings): HostingPlan {
 
   const hosted = apps.filter(item => item.suggestion.type !== null)
   const serverApps = hosted.filter(item => item.suggestion.type !== 'static' && item.suggestion.type !== 'baas')
-  const composeServices = settings.databases.filter(db => db.enabled && db.type !== 'sqlite' && !DATABASE_CATALOG.find(item => item.id === db.type)?.isCloud)
+  const composeServices = settings.databases.filter(db => {
+    const definition = DATABASE_CATALOG.find(item => item.id === db.type)
+    return db.enabled && db.type !== 'sqlite' && !definition?.isCloud && !definition?.cliManaged
+  })
 
   const notes: string[] = []
   if (hosted.length && hosted.every(item => item.effective === 'local')) {

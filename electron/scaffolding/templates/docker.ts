@@ -1132,13 +1132,26 @@ CMD ["npm", "start"]
   }
   if (techId === 'fullstack-laravel') {
     return {
-      dockerfile: `FROM php:8.3-cli-alpine
+      // vendor/ is not in the build context, so install it in a Composer stage. The runtime gets the
+      // PDO drivers for the Postgres/MySQL connection LazyStack writes into .env.
+      dockerfile: `FROM composer:2 AS vendor
 WORKDIR /app
 COPY . .
+RUN composer install --no-interaction --no-progress --prefer-dist --no-dev --optimize-autoloader
+
+FROM php:8.4-cli-alpine
+RUN apk add --no-cache libpq \\
+  && apk add --no-cache --virtual .build-deps postgresql-dev \\
+  && docker-php-ext-install pdo_mysql pdo_pgsql \\
+  && apk del .build-deps
+WORKDIR /app
+COPY --from=vendor /app /app
+ENV PORT=${port}
 EXPOSE ${port}
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=${port}"]
+STOPSIGNAL SIGINT
 `,
-      dockerignore: `vendor\n.git\n`
+      dockerignore: `vendor\n.env\n.git\n`
     }
   }
 

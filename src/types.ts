@@ -143,6 +143,8 @@ export type DatabaseType =
   | 'dynamodb-local'
   | 'seaweedfs'
   | 'temporal'
+  | 'firebase-emulator'
+  | 'supabase-local'
   // Cloud & BaaS providers
   | 'supabase'
   | 'firebase'
@@ -169,6 +171,8 @@ export interface DatabaseOption {
   healthcheckCmd?: string
   /** True for managed cloud services that don't need Docker containers */
   isCloud?: boolean
+  /** Runs locally through its own CLI (which manages its containers), not as a Compose service. */
+  cliManaged?: boolean
   /** SDK packages per ecosystem — keys: npm, pip, go, cargo, nuget, composer, etc. */
   sdkPackages?: Record<string, string>
   /** Required environment variables for this service */

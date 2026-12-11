@@ -1,25 +1,33 @@
 import { CartApp, ProxyConfig, ServiceConnection } from '../types'
 
-export function getDefaultConnectionEnvVar(source: CartApp, target: CartApp): string {
-  const targetName = target.folderName.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')
-  // Mobile clients only see variables with their bundler's public prefix.
-  if (source.techId === 'react-native-expo') return `EXPO_PUBLIC_${targetName}_API_URL`
-  if (source.techId === 'capacitor-app' || source.techId === 'ionic-framework') return `VITE_${targetName}_API_URL`
-  if (source.role === 'frontend' || source.role === 'fullstack' || source.role === 'static-site') {
-    const publicPrefix = source.techId.includes('nextjs')
-      ? 'NEXT_PUBLIC'
-      : source.techId.includes('svelte') || source.techId.includes('astro')
-        ? 'PUBLIC'
-        : source.techId.includes('angular')
-          ? 'NG_APP'
-          : 'VITE'
-    return `${publicPrefix}_${targetName}_API_URL`
-  }
-  return `${targetName}_API_URL`
-}
-
 /** Mobile apps whose code runs on the device/WebView rather than in a server process. */
 const CLIENT_SIDE_APPS = new Set(['react-native-expo', 'capacitor-app', 'ionic-framework'])
+
+/**
+ * Full-stack apps that render on the server and call other services from there (PHP), so they
+ * need the in-network address and an unprefixed variable name, like a backend.
+ */
+const SERVER_RENDERED_APPS = new Set(['fullstack-laravel', 'php-laravel-livewire'])
+const callsFromBrowser = (app: CartApp) =>
+  !SERVER_RENDERED_APPS.has(app.techId) && (app.role === 'frontend' || app.role === 'fullstack' || app.role === 'static-site')
+
+/** Prefix the app's bundler exposes to browser code (`VITE`, `NEXT_PUBLIC`, ...), or null for server-side apps. */
+export function publicEnvPrefix(app: CartApp): string | null {
+  if (app.techId === 'react-native-expo') return 'EXPO_PUBLIC'
+  if (app.techId === 'capacitor-app' || app.techId === 'ionic-framework') return 'VITE'
+  if (!callsFromBrowser(app)) return null
+  if (app.techId.includes('nextjs')) return 'NEXT_PUBLIC'
+  if (app.techId.includes('svelte') || app.techId.includes('astro')) return 'PUBLIC'
+  if (app.techId.includes('angular')) return 'NG_APP'
+  return 'VITE'
+}
+
+export function getDefaultConnectionEnvVar(source: CartApp, target: CartApp): string {
+  const targetName = target.folderName.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '')
+  // Browser and mobile clients only see variables with their bundler's public prefix.
+  const prefix = publicEnvPrefix(source)
+  return prefix ? `${prefix}_${targetName}_API_URL` : `${targetName}_API_URL`
+}
 
 export function resolveServiceConnectionUrl(
   source: CartApp,
@@ -31,7 +39,7 @@ export function resolveServiceConnectionUrl(
 
   const scheme = connection.protocol
   // Browser and WebView clients call the API from the user's device, so they need a host-reachable URL.
-  if (source.role === 'frontend' || source.role === 'fullstack' || source.role === 'static-site' || CLIENT_SIDE_APPS.has(source.techId)) {
+  if (callsFromBrowser(source) || CLIENT_SIDE_APPS.has(source.techId)) {
     const route = proxy.type !== 'none' && proxy.httpPort > 0
       ? (target.routePrefix && target.routePrefix !== '/' ? `/${target.routePrefix.replace(/^\/+|\/+$/g, '')}` : '')
       : ''

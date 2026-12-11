@@ -53,6 +53,8 @@ const NPM_RULES: Rule[] = [
   [/"vike"/, 'vike'],
   [/"@quasar\/app-vite"|"quasar"/, 'quasar-vite'],
   [/"@adonisjs\/core"/, 'ts-adonis'],
+  [/"@loopback\/core"/, 'ts-loopback'],
+  [/"@encore\.dev\/sdk"|"encore\.dev"/, 'ts-encore'],
   [/"koa"/, 'ts-koa'],
   [/"@types\/bun"/, 'bun-native'],
   [/"payload"/, 'node-payload'],
@@ -132,6 +134,7 @@ const PY_RULES: Rule[] = [
   [/^\s*quart\b/im, 'python-quart'],
   [/^\s*aiohttp\b/im, 'python-aiohttp'],
   [/^\s*bottle\b/im, 'python-bottle'],
+  [/^\s*robyn\b/im, 'python-robyn'],
   [/^\s*falcon\b/im, 'python-falcon'],
   [/^\s*sanic\b/im, 'python-sanic'],
   [/^\s*tornado\b/im, 'python-tornado'],
@@ -204,6 +207,8 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   const has = (name: string) => entries.includes(name)
   const file = (name: string) => read(path.join(dir, name))
 
+  // An Encore app keeps its services in subfolders; the app root is the unit LazyStack manages.
+  if (has('encore.app.json')) return { techId: 'ts-encore', confidence: 'high', evidence: 'encore.app.json' }
   if (has('redwood.toml')) return { techId: 'redwoodjs', confidence: 'high', evidence: 'redwood.toml' }
   if (has('setup.sh') && /serverpod create/.test(await file('setup.sh'))) return { techId: 'dart-serverpod', confidence: 'medium', evidence: 'setup.sh creates a Serverpod project' }
   if (has('.meteor')) return { techId: 'meteor', confidence: 'high', evidence: '.meteor/ directory' }
@@ -255,6 +260,7 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
     if (/laravel\/framework/.test(composer) && /livewire\/livewire/.test(composer)) return { techId: 'php-laravel-livewire', confidence: 'high', evidence: 'composer requires Laravel and Livewire' }
     if (/laravel\/framework/.test(composer)) return { techId: 'fullstack-laravel', confidence: 'high', evidence: 'composer requires laravel/framework' }
     if (/symfony\/framework-bundle/.test(composer)) return { techId: 'php-symfony', confidence: 'high', evidence: 'composer requires symfony/framework-bundle' }
+    if (/"ext-phalcon"|phalcon\/(cphalcon|incubator)/.test(composer)) return { techId: 'php-phalcon', confidence: 'high', evidence: 'composer requires the phalcon extension' }
     if (/slim\/slim/.test(composer)) return { techId: 'php-slim', confidence: 'high', evidence: 'composer requires slim/slim' }
     if (/codeigniter4\/framework/.test(composer)) return { techId: 'php-codeigniter', confidence: 'high', evidence: 'composer requires codeigniter4/framework' }
     if (/cakephp\/(app|cakephp)/.test(composer)) return { techId: 'php-cakephp', confidence: 'high', evidence: 'composer requires CakePHP' }
@@ -311,7 +317,7 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   return null
 }
 
-const MANIFESTS = /^(package\.json|Cargo\.toml|go\.mod|manage\.py|rxconfig\.py|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle(\.kts)?|Main\.java|build\.sbt|deps\.edn|project\.clj|composer\.json|Gemfile|mix\.exs|.+\.csproj|deno\.jsonc?|pubspec\.yaml|Package\.swift|dune-project|Project\.toml|rebar\.config|shard\.yml|.+\.nimble|main\.nim|.+\.cabal|build\.zig|CMakeLists\.txt|plumber\.R|appsscript\.json|redwood\.toml|setup\.sh|gleam\.toml|v\.mod|hugo\.(toml|ya?ml|json)|\.meteor|app\.R|cpanfile|.+\.fsproj|mkdocs\.yml|wp-content)$/
+const MANIFESTS = /^(encore\.app\.json|package\.json|Cargo\.toml|go\.mod|manage\.py|rxconfig\.py|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle(\.kts)?|Main\.java|build\.sbt|deps\.edn|project\.clj|composer\.json|Gemfile|mix\.exs|.+\.csproj|deno\.jsonc?|pubspec\.yaml|Package\.swift|dune-project|Project\.toml|rebar\.config|shard\.yml|.+\.nimble|main\.nim|.+\.cabal|build\.zig|CMakeLists\.txt|plumber\.R|appsscript\.json|redwood\.toml|setup\.sh|gleam\.toml|v\.mod|hugo\.(toml|ya?ml|json)|\.meteor|app\.R|cpanfile|.+\.fsproj|mkdocs\.yml|wp-content)$/
 
 async function containsInTree(dir: string, pattern: RegExp, depth: number): Promise<boolean> {
   if (depth < 0 || !(await fs.pathExists(dir))) return false
@@ -493,6 +499,12 @@ export async function importProject(projectDir: string): Promise<ImportResult> {
     if (!type) continue
     const def = DATABASE_CATALOG.find(entry => entry.id === type)
     databases.push({ id: `imported-${service.name}`, type, enabled: true, port: service.ports[0] || def?.defaultPort || 0, customName: service.name, assignedAppId: 'global' })
+  }
+  // A Supabase CLI project keeps its config in supabase/config.toml at the root.
+  const supabaseConfig = await read(path.join(root, 'supabase', 'config.toml'))
+  if (supabaseConfig) {
+    const apiPort = Number(/^\[api\][^[]*?^port\s*=\s*(\d+)/m.exec(supabaseConfig)?.[1]) || 54321
+    databases.push({ id: 'imported-supabase', type: 'supabase-local', enabled: true, port: apiPort, assignedAppId: 'global' })
   }
 
   const appRelPaths = detected.filter(item => item.path !== '.').map(item => item.path)

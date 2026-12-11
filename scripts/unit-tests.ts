@@ -16,7 +16,7 @@ import { scaffoldProject } from '../electron/scaffolding/generator'
 import { getDbServiceName } from '../src/utils/stackTopology'
 import { DATABASE_CATALOG } from '../src/data/databases'
 import { TECH_CATALOG } from '../src/data/frameworks'
-import { STACK_PRESETS } from '../src/data/presets'
+import { STACK_PRESETS, instantiatePresetApps } from '../src/data/presets'
 import type { CartApp, HostingType, ProjectSettings, SelectedDatabase } from '../src/types'
 import { planHosting, resolveGeneratedFiles, suggestHosting } from '../src/utils/hostingPlanner'
 import { renderHostingMarkdown } from '../src/utils/hostingDoc'
@@ -28,6 +28,9 @@ import fsExtra from 'fs-extra'
 import { HOSTING_OPTIONS, HOSTING_TYPES, isHostingType } from '../src/data/hosting'
 import { applyPortMoves, collectPortUses, planMachinePortMoves } from '../src/utils/portCheck'
 import { probePorts } from '../electron/environment/ports'
+import { planScaffold } from '../electron/scaffolding/plan'
+import { createDatabaseCredentials } from '../electron/scaffolding/templates/meta'
+import { SUPABASE_LOCAL_KEYS } from '../electron/scaffolding/templates/supabaseLocal'
 
 const app = (overrides: Partial<CartApp> = {}): CartApp => ({
   id: 'a1', folderName: 'api', role: 'backend', techId: 'ts-express', port: 3000, runMode: 'docker', routePrefix: '/', ...overrides
@@ -99,7 +102,7 @@ test('reg query PATH output is parsed and %VAR% expanded case-insensitively', ()
 // ---------------------------------------------------------------- generator invariants
 
 test('Compose service names and ${VAR} names are interpolation-safe for every service', () => {
-  for (const db of DATABASE_CATALOG.filter(item => !item.isCloud && item.defaultPort > 0)) {
+  for (const db of DATABASE_CATALOG.filter(item => !item.isCloud && !item.cliManaged && item.defaultPort > 0)) {
     const settings = settingsWith([app({ folderName: 'my-api' })], [{ type: db.id, enabled: true, port: db.defaultPort, assignedAppId: 'a1' }])
     const service = getDbServiceName(settings.databases[0], 0, settings.apps)
     assert.match(service, /^[A-Za-z0-9_]+$/, `${db.id}: service name ${service}`)
@@ -107,7 +110,8 @@ test('Compose service names and ${VAR} names are interpolation-safe for every se
     for (const [, name] of yaml.matchAll(/\$\{([^}:]+)(:-[^}]*)?\}/g)) {
       assert.match(name, /^[A-Z0-9_]+$/, `${db.id}: variable \${${name}}`)
     }
-    assert.match(yaml, new RegExp(`\\n  ${service}:\\n    image: `), `${db.id}: compose service with an image`)
+    // Most services pull an image; the Firebase emulators are built from infra/firebase.
+    assert.match(yaml, new RegExp(`\\n  ${service}:\\n    (image: |build:\\n      context: )`), `${db.id}: compose service with an image or build context`)
     if (isDevService(db.id)) assert.match(yaml, /healthcheck:/, `${db.id}: dev service has a healthcheck`)
   }
 })
@@ -147,7 +151,7 @@ test('every catalog framework scaffolds in a dry run', async () => {
 
 test('every stack preset scaffolds in a dry run', async () => {
   for (const preset of STACK_PRESETS) {
-    const settings: ProjectSettings = { ...settingsWith(preset.apps.map((item, index) => ({ id: `p${index}`, ...item }) as CartApp), preset.databases as SelectedDatabase[]) }
+    const settings: ProjectSettings = { ...settingsWith(instantiatePresetApps(preset, index => `p${index}`), preset.databases as SelectedDatabase[]) }
     const result = await scaffoldProject(settings, { dryRun: true })
     assert.ok(result.success, `${preset.id}: ${result.error}`)
   }
@@ -380,7 +384,7 @@ test('dev orchestrator: runtime has no template placeholders and every preset ge
   const work = await fsExtra.mkdtemp(path.join(os.tmpdir(), 'lazystack-orch-'))
   try {
     for (const preset of STACK_PRESETS) {
-      const settings: ProjectSettings = { ...settingsWith(preset.apps.map((item, index) => ({ id: `p${index}`, ...item }) as CartApp), preset.databases as SelectedDatabase[]) }
+      const settings: ProjectSettings = { ...settingsWith(instantiatePresetApps(preset, index => `p${index}`), preset.databases as SelectedDatabase[]) }
       const result = await scaffoldProject({ ...settings, projectName: preset.id, parentDir: work, targetDir: path.join(work, preset.id) })
       assert.ok(result.success, result.error)
       const file = path.join(work, preset.id, 'scripts/dev-orchestrator.mjs')
@@ -540,4 +544,60 @@ test('the machine probe sees a listener and does not call a free port busy', asy
   }
   const [after] = await probePorts([port])
   assert.equal(after.inUse, false)
+})
+
+// ---------------------------------------------------------------- 3.0.4: presets, Laravel, local BaaS
+
+const planOf = (settings: ProjectSettings) => planScaffold(settings, createDatabaseCredentials(settings), { randomSecret: () => 'c2VjcmV0' })
+const fileText = (plan: ReturnType<typeof planScaffold>, suffix: string) => {
+  const entry = Object.entries(plan.files).find(([file]) => file.endsWith(suffix))
+  assert.ok(entry, `planned file ${suffix}`)
+  return String((entry[1] as { content?: unknown }).content ?? '')
+}
+
+test('preset connections are rewritten from folder names to the new app ids', () => {
+  const preset = STACK_PRESETS.find(item => item.id === 'laravel-go')!
+  const apps = instantiatePresetApps(preset, index => `id-${index}`)
+  assert.deepEqual(apps.map(item => item.id), ['id-0', 'id-1'])
+  assert.equal(apps[0].connections?.[0].targetAppId, 'id-1')
+  assert.equal(preset.apps[0].connections?.[0].targetAppId, 'go-service', 'the preset itself is not modified')
+})
+
+test('Laravel calls connected services from the server, with a GET /api/services route', () => {
+  const preset = STACK_PRESETS.find(item => item.id === 'laravel-rust')!
+  const settings = { ...settingsWith(instantiatePresetApps(preset, index => `p${index}`), preset.databases), proxy: preset.proxy }
+  const plan = planOf(settings)
+  assert.match(fileText(plan, 'web/.env'), /^RUST_SERVICE_URL=http:\/\/rust-service:8080$/m)
+  assert.match(fileText(plan, 'web/.env'), /^APP_KEY=base64:c2VjcmV0$/m)
+  assert.match(fileText(plan, 'web/routes/api.php'), /Route::get\('\/services'[\s\S]*'RUST_SERVICE_URL'/)
+  assert.match(fileText(plan, 'web/bootstrap/app.php'), /web: __DIR__\.'\/\.\.\/routes\/web\.php'/)
+})
+
+test('local Supabase runs through its CLI: no Compose service, keys server-side only', () => {
+  const settings = settingsWith(
+    [app(), app({ id: 'a2', folderName: 'web', role: 'frontend', techId: 'react-vite', port: 5173, runMode: 'host' })],
+    [{ type: 'supabase-local', enabled: true, port: 54321 }]
+  )
+  assert.doesNotMatch(generateDockerCompose(settings), /supabase/)
+  assert.match(generateDockerCompose(settings), /extra_hosts:\n\s+- "host\.docker\.internal:host-gateway"/)
+  const plan = planOf(settings)
+  const api = fileText(plan, 'api/.env')
+  assert.match(api, /^SUPABASE_URL=http:\/\/host\.docker\.internal:54321$/m)
+  assert.ok(api.includes(`SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_LOCAL_KEYS.serviceRole}`))
+  const web = fileText(plan, 'web/.env')
+  assert.match(web, /^VITE_SUPABASE_URL=http:\/\/localhost:54321$/m)
+  assert.doesNotMatch(web, /SERVICE_ROLE|SUPABASE_DB_URL/)
+  assert.match(fileText(plan, 'supabase/config.toml'), /^project_id = "unit-test"$/m)
+  assert.match(fileText(plan, 'scripts/dev-orchestrator.mjs'), /"cmd": "npx --yes supabase start"/)
+})
+
+test('the Firebase emulator is built from infra/firebase and wires the SDK emulator variables', () => {
+  const settings = settingsWith([app()], [{ type: 'firebase-emulator', enabled: true, port: 4000 }])
+  assert.match(generateDockerCompose(settings), /firebase_emulator:\n    build:\n      context: \.\/firebase/)
+  const plan = planOf(settings)
+  const env = fileText(plan, 'api/.env')
+  assert.match(env, /^FIRESTORE_EMULATOR_HOST=firebase_emulator:8280$/m)
+  assert.match(env, /^FIREBASE_PROJECT_ID=demo-unit-test$/m)
+  assert.match(fileText(plan, 'firebase/firebase.json'), /"singleProjectMode": true/)
+  assert.match(fileText(plan, 'firebase/Dockerfile'), /--export-on-exit=state\/export/)
 })
