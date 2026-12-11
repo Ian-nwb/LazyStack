@@ -5,11 +5,6 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.5] - 2026-12-12
-
-### Fixed
-- The Vike starter could not install: vike-react 0.6.34 and later require Vike 0.5, while the starter uses Vike 0.4. It now pins vike-react 0.6.33, the last release for Vike 0.4, with Vike ^0.4.271.
-
 ## [3.0.4] - 2026-12-12
 
 ### Added
@@ -25,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The Laravel starter could not be installed: Composer blocks every Laravel 11 release over security advisories. It now uses Laravel 12.
 - The Laravel Docker image never ran `composer install`, so the container exited on start. It now installs dependencies in a Composer stage, includes the Postgres and MySQL PDO drivers, and stops on Ctrl+C like a terminal.
+- The Vike starter could not install: vike-react 0.6.34 and later require Vike 0.5, while the starter uses Vike 0.4. It now pins vike-react 0.6.33, the last release for Vike 0.4, with Vike ^0.4.271.
 - Laravel's `routes/web.php` was written but not registered, so `/` returned 404. Generated `.env` files now carry a random `APP_KEY` and use file sessions and cache, which need no database tables.
 
 ## [3.0.3] - 2026-12-06

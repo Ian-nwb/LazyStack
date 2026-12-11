@@ -1,15 +1,12 @@
 # LazyStack CLI changelog
 
-## 3.0.5
-
-- Fix: the Vike starter installs again (vike-react 0.6.33 with Vike 0.4).
-
 ## 3.0.4
 
 - LoopBack 4, Encore.ts, Phalcon and Robyn starters, 176 frameworks in total; `import` recognizes them.
 - `laravel-go` and `laravel-rust` presets: `scaffold --preset laravel-go`.
 - Local Supabase (Supabase CLI, `supabase-local`) and the Firebase Emulator Suite (`firebase-emulator`) as self-hosted services; `lazystack dev` starts both.
 - Fix: the Laravel starter installs again (Laravel 12) and its Docker image runs.
+- Fix: the Vike starter installs again (vike-react 0.6.33 with Vike 0.4).
 
 ## 3.0.3
 
