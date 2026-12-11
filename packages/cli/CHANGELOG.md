@@ -1,5 +1,9 @@
 # LazyStack CLI changelog
 
+## 3.0.5
+
+- Fix: the Vike starter installs again (vike-react 0.6.33 with Vike 0.4).
+
 ## 3.0.4
 
 - LoopBack 4, Encore.ts, Phalcon and Robyn starters, 176 frameworks in total; `import` recognizes them.

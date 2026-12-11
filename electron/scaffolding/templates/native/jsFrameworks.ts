@@ -200,7 +200,7 @@ function vike(c: NativeContext): Files {
         preview: `vike preview --host 0.0.0.0 --port ${port}`,
         start: `vike preview --host 0.0.0.0 --port ${port}`
       },
-      dependencies: { react: '^19.0.0', 'react-dom': '^19.0.0', vike: '^0.4.220', 'vike-react': '^0.6.0' },
+      dependencies: { react: '^19.0.0', 'react-dom': '^19.0.0', vike: '^0.4.271', 'vike-react': '0.6.33' },
       devDependencies: { '@vitejs/plugin-react': '^4.3.0', vite: '^6.0.0' }
     })),
     'vite.config.js': `import react from '@vitejs/plugin-react';\nimport vike from 'vike/plugin';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [vike(), react()],\n  server: { host: '0.0.0.0', port: ${port} },\n  preview: { host: '0.0.0.0', port: ${port}, allowedHosts: true }\n});\n`,
