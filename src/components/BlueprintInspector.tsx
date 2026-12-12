@@ -8,6 +8,7 @@ import { resolveServiceConnectionUrl } from '../utils/serviceConnections'
 import { PlanTree } from './PlanTree'
 import { HostingPlanner } from './HostingPlanner'
 import { BlueprintMarkdownExport, ServiceDiagram, NetworkTopologyDiagram } from './BlueprintDiagrams'
+import { useI18n } from '../i18n'
 
 interface BlueprintInspectorProps {
   settings: ProjectSettings
@@ -22,6 +23,7 @@ export const BlueprintInspector: React.FC<BlueprintInspectorProps> = ({
   onUpdateStructure,
   onUpdateApp
 }) => {
+  const { t } = useI18n()
   const [activeTab, setActiveTab] = useState<'structure' | 'tree' | 'compose' | 'terraform' | 'k8s' | 'cicd' | 'ports' | 'services' | 'topology' | 'env' | 'hosting'>('structure')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -606,7 +608,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
             title="Import configuration from lazystack.json"
           >
             <Upload className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Import</span>
+            <span>{t.importBlueprint}</span>
           </button>
           <button
             onClick={handleExportBlueprint}
@@ -614,7 +616,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
             title="Save configuration as lazystack.json"
           >
             <Download className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Export</span>
+            <span>{t.exportBlueprint}</span>
           </button>
           <span className="text-xs text-zinc-400 font-mono hidden sm:inline">
             Contract Root: <span className="text-white font-bold">{projectName}/</span>

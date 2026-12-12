@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, AlertCircle, RefreshCw, Download, ShieldAlert } from 'lucide-react'
 import { BinaryAudit } from '../../electron/environment/auditor'
+import { useI18n } from '../i18n'
 
 export const EnvironmentAuditor: React.FC = () => {
+  const { t } = useI18n()
   const [audits, setAudits] = useState<BinaryAudit[]>([])
   const [loading, setLoading] = useState(false)
   const [installingId, setInstallingId] = useState<string | null>(null)
@@ -73,13 +75,13 @@ export const EnvironmentAuditor: React.FC = () => {
       <div className="px-3 sm:px-6 py-3 sm:py-4 gap-3 flex-wrap border-b border-surface-700 bg-surface-900 flex items-center justify-between shrink-0">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Host Environment Diagnostics</h2>
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">{t.hostAuditTitle}</h2>
             <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs font-mono font-medium border border-zinc-700">
-              {installedCount} of {audits.length} Available
+              {t.hostAuditAvailable(installedCount, audits.length)}
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Audit installed compilers (NASM, GCC, Zig), runtimes, and Docker availability on host machine.
+            {t.hostAuditDesc}
           </p>
         </div>
 
@@ -89,7 +91,7 @@ export const EnvironmentAuditor: React.FC = () => {
           className="px-3.5 py-2 bg-surface-850 hover:bg-surface-800 text-zinc-200 rounded-lg border border-surface-700 transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-zinc-400 ${loading ? 'animate-spin' : ''}`} />
-          Re-Audit Host
+          {t.reAuditHost}
         </button>
       </div>
 

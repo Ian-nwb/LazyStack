@@ -6,6 +6,7 @@ import { STACK_PRESETS, StackPreset } from '../data/presets'
 import { validateFolderName } from '../utils/pathValidation'
 import { getTechIconUrl } from '../utils/techIcons'
 import { ServiceOptionsPanel } from './ServiceOptionsPanel'
+import { useI18n } from '../i18n'
 
 interface CartBuilderProps {
   apps: CartApp[]
@@ -16,6 +17,7 @@ interface CartBuilderProps {
 }
 
 export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databases, structureConfig, onApplyPreset }) => {
+  const { t } = useI18n()
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -211,13 +213,13 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
       <div className="px-3 sm:px-6 py-3 sm:py-4 gap-3 flex-wrap flex items-center justify-between border-b border-surface-700 bg-surface-900">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Application Services</h2>
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">{t.appServices}</h2>
             <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs font-mono font-medium border border-zinc-700">
-              {apps.length} in stack
+              {t.inStack(apps.length)}
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Add multiple frontends, backends, or workers. LazyStack checks prerequisites (npm, bun, composer, etc.) per framework.
+            {t.appServicesDesc}
           </p>
         </div>
 
@@ -226,7 +228,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
           className="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 font-bold rounded-lg text-xs flex items-center gap-2 transition active:scale-95 shadow-sm cursor-pointer"
         >
           <Plus className="w-4 h-4 text-zinc-950" />
-          Add Service / Framework
+          {t.addServiceBtn}
         </button>
       </div>
 
@@ -234,7 +236,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
       {onApplyPreset && (
         <div className="px-6 py-2.5 bg-surface-950 border-b border-surface-700/60 flex items-center gap-2 overflow-x-auto shrink-0 scrollbar-none">
           <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5 shrink-0">
-            <Sparkles className="w-3.5 h-3.5 text-zinc-300" /> Presets:
+            <Sparkles className="w-3.5 h-3.5 text-zinc-300" /> {t.presetsLabel}
           </span>
           {STACK_PRESETS.map(preset => (
             <button
@@ -281,16 +283,16 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
             <div className="w-10 h-10 rounded-lg bg-surface-850 flex items-center justify-center text-zinc-300 mb-3 border border-surface-700 shadow-sm">
               <Server className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-100 dark:text-zinc-200">Stack is empty</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-100 dark:text-zinc-200">{t.stackEmpty}</h3>
             <p className="text-xs text-zinc-400 max-w-sm mt-1.5 leading-relaxed">
-              Select languages and frameworks to begin scaffolding your custom monorepo.
+              {t.stackEmptyDesc}
             </p>
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="mt-4 px-4 py-2 rounded-lg bg-surface-850 hover:bg-surface-800 text-zinc-100 text-xs font-bold transition border border-surface-700 cursor-pointer shadow-sm flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5 text-zinc-100" />
-              Browse Technologies
+              {t.browseTechs}
             </button>
           </div>
         ) : (
@@ -414,7 +416,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                   <div className="md:col-span-3 flex items-center gap-3">
                     {/* Role Picker */}
                     <div className="flex-1">
-                      <label className="block text-[10px] font-semibold text-zinc-400 uppercase mb-1">Role</label>
+                      <label className="block text-[10px] font-semibold text-zinc-400 uppercase mb-1">{t.roleLabel}</label>
                       <select
                         value={app.role}
                         onChange={(e) => handleUpdate(app.id, { role: e.target.value as AppRole })}
@@ -432,7 +434,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
 
                     {/* Run Mode toggle */}
                     <div className="flex-1">
-                      <label className="block text-[10px] font-semibold text-zinc-400 uppercase mb-1">Run Mode</label>
+                      <label className="block text-[10px] font-semibold text-zinc-400 uppercase mb-1">{t.runModeLabel}</label>
                       <div className="flex bg-surface-950 p-0.5 rounded border border-surface-650">
                         {!isHostOnlyTech(app.techId) && <button
                           onClick={() => handleUpdate(app.id, { runMode: 'docker' })}
@@ -581,10 +583,10 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
               <div>
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
                   <Code2 className="w-4 h-4 text-zinc-300" />
-                  Select Technology / Framework
+                  {t.selectTechModalTitle}
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Choose from available technologies. Prerequisites (npm, bun, composer, cargo, etc.) are validated in real-time.
+                  {t.selectTechModalDesc}
                 </p>
               </div>
               <button
@@ -603,7 +605,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search Echo, Chi, Nuxt, SvelteKit, Bun..."
+                  placeholder={t.searchTechPlaceholder}
                   className="w-full bg-surface-900 border border-surface-700 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-300 font-mono"
                   autoFocus
                 />
@@ -611,7 +613,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
 
               {/* Language Flavor Selector (TypeScript vs JavaScript) */}
               <div className="flex items-center gap-2 bg-surface-900 px-3 py-1 rounded-lg border border-surface-700 text-xs">
-                <span className="text-zinc-400 font-mono text-[11px]">Dialect:</span>
+                <span className="text-zinc-400 font-mono text-[11px]">{t.dialectLabel}</span>
                 <div className="flex bg-surface-950 p-0.5 rounded border border-surface-700 font-mono">
                   <button
                     onClick={() => setSelectedFlavor('typescript')}

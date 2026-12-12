@@ -3,6 +3,7 @@ import { Database, AlertTriangle, HardDrive, ShieldCheck, Cloud, Server, Externa
 import { SelectedDatabase, DatabaseType, CartApp, DatabaseAdminUi } from '../types'
 import { DATABASE_CATALOG, MESSAGING_CATEGORIES, isPostgresFamily } from '../data/databases'
 import { getDatabaseAdminUiCommandName, getDatabaseAdminUiOption, getDatabaseAdminUiOptions } from '../data/databaseAdminUis'
+import { useI18n } from '../i18n'
 
 interface DatabasePickerProps {
   databases: SelectedDatabase[]
@@ -15,6 +16,7 @@ type FilterTab = 'all' | 'self-hosted' | 'messaging' | 'cloud'
 const isMessaging = (category: string) => (MESSAGING_CATEGORIES as readonly string[]).includes(category)
 
 export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDatabases, apps }) => {
+  const { t } = useI18n()
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all')
 
   const getNextFreePort = (basePort: number) => {
@@ -124,19 +126,19 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
       <div className="px-3 sm:px-6 py-3 sm:py-4 gap-3 flex-wrap border-b border-surface-700 bg-surface-900 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Database Infrastructure</h2>
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">{t.dbInfra}</h2>
             <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs font-mono font-medium border border-zinc-700">
-              {enabledInstances.length} active {enabledInstances.length === 1 ? 'instance' : 'instances'}
+              {t.activeInstances(enabledInstances.length)}
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Configure self-hosted container databases (multiple instances supported per microservice) or connect managed cloud services.
+            {t.dbInfraDesc}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="text-xs text-zinc-400 bg-surface-950 px-3 py-1.5 rounded-lg border border-surface-700 flex items-center gap-1.5 font-mono">
-            <ShieldCheck className="w-3.5 h-3.5 text-zinc-300" /> Auto Healthchecks
+            <ShieldCheck className="w-3.5 h-3.5 text-zinc-300" /> {t.autoHealthchecks}
           </span>
         </div>
       </div>
@@ -151,7 +153,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
               : 'text-zinc-400 hover:text-white hover:bg-surface-800'
           }`}
         >
-          All
+          {t.filterAll}
           <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
             activeFilter === 'all'
               ? 'bg-zinc-300/80 text-zinc-950 border-zinc-400/60 font-bold'
@@ -173,7 +175,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
           }`}
         >
           <Server className="w-3.5 h-3.5" />
-          Self-Hosted
+          {t.filterSelfHosted}
           <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
             activeFilter === 'self-hosted'
               ? 'bg-zinc-300/80 text-zinc-950 border-zinc-400/60 font-bold'
@@ -195,7 +197,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
           }`}
         >
           <Box className="w-3.5 h-3.5" />
-          Messaging & caching
+          {t.filterMessaging}
           <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
             activeFilter === 'messaging'
               ? 'bg-zinc-300/80 text-zinc-950 border-zinc-400/60 font-bold'
@@ -217,7 +219,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
           }`}
         >
           <Cloud className="w-3.5 h-3.5" />
-          Cloud & BaaS
+          {t.filterCloud}
           <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
             activeFilter === 'cloud'
               ? 'bg-zinc-300/80 text-zinc-950 border-zinc-400/60 font-bold'

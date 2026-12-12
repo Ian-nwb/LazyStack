@@ -1,6 +1,7 @@
 import React from 'react'
 import { Globe, Check, Server, Monitor, ArrowRight } from 'lucide-react'
 import { ProxyConfig, ProxyType, CartApp } from '../types'
+import { useI18n } from '../i18n'
 
 interface ProxyConfiguratorProps {
   proxy: ProxyConfig
@@ -15,6 +16,7 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
   apps,
   setApps
 }) => {
+  const { t } = useI18n()
   const updateRoutePrefix = (appId: string, prefix: string) => {
     setApps(apps.map(a => a.id === appId ? { ...a, routePrefix: prefix } : a))
   }
@@ -25,13 +27,13 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
       <div className="px-3 sm:px-6 py-3 sm:py-4 gap-3 flex-wrap border-b border-surface-700 bg-surface-900 flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">Reverse Proxy & Gateway Routing</h2>
+            <h2 className="text-sm font-bold text-white uppercase tracking-wider">{t.proxyTitle}</h2>
             <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs font-mono font-medium border border-zinc-700 uppercase">
               {proxy.type}
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Configure unified reverse proxy entrypoints in the selected gateway's native config directory.
+            {t.proxyDesc}
           </p>
         </div>
       </div>
@@ -40,7 +42,7 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
         {/* Proxy Type Selection Cards */}
         <div>
           <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-2">
-            Select Gateway Server
+            {t.selectGateway}
           </label>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
             {[
@@ -115,8 +117,8 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
         {proxy.type !== 'none' && (
           <div className="bg-surface-900 border border-surface-700 rounded-xl p-4 flex items-center justify-between">
             <div>
-              <h4 className="text-xs font-bold text-white">Proxy Gateway Port</h4>
-              <p className="text-[11px] text-zinc-400">Host port where the proxy listens (e.g. http://localhost:80)</p>
+              <h4 className="text-xs font-bold text-white">{t.proxyPortTitle}</h4>
+              <p className="text-[11px] text-zinc-400">{t.proxyPortDesc}</p>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-mono text-zinc-400">Port:</span>
