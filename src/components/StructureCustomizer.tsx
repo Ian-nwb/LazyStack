@@ -4,6 +4,7 @@ import { AppRole, ArchitecturePreset, CartApp, FolderStructureConfig, ProjectSet
 import { ARCHITECTURE_PRESETS, getDefaultStructureConfig, getRoleFolders, resolveStructurePaths } from '../data/structurePresets'
 import { validateFolderName, validateRelativeProjectPath } from '../utils/pathValidation'
 import { PlanTree } from './PlanTree'
+import { useI18n, ARCH_PRESET_ZH } from '../i18n'
 
 const APP_ROLES: AppRole[] = ['frontend', 'backend', 'fullstack', 'worker', 'desktop-mobile', 'static-site', 'other']
 
@@ -24,6 +25,7 @@ interface StructureCustomizerProps {
 }
 
 export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settings, onUpdateStructure }) => {
+  const { lang } = useI18n()
   const currentConfig: FolderStructureConfig = settings.structureConfig || getDefaultStructureConfig()
   const [newFolderName, setNewFolderName] = useState('')
   const [folderError, setFolderError] = useState('')
@@ -118,10 +120,10 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
               <FolderTree className="w-4 h-4 text-zinc-300" />
-              Architecture & Directory Structure Layout
+              {lang === 'zh' ? '架构与目录结构布局' : 'Architecture & Directory Structure Layout'}
             </h3>
             <span className="text-[10px] px-2 py-0.5 rounded font-mono bg-zinc-800 text-zinc-300 border border-zinc-700">
-              {currentConfig.isCustom ? 'Custom Overrides Active' : 'Preset Enforced'}
+              {currentConfig.isCustom ? (lang === 'zh' ? '自定义覆盖已启用' : 'Custom Overrides Active') : (lang === 'zh' ? '预设规范' : 'Preset Enforced')}
             </span>
           </div>
 
@@ -141,11 +143,13 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            {currentConfig.isCustom ? 'Custom Mode On' : 'Customize Paths'}
+            {currentConfig.isCustom ? (lang === 'zh' ? '自定义模式已开启' : 'Custom Mode On') : (lang === 'zh' ? '自定义路径' : 'Customize Paths')}
           </button>
         </div>
         <p className="text-xs text-zinc-400">
-          Choose a battle-tested folder contract (Monorepo, Microservices, DDD, Hexagonal) or customize every root path to your team's specifications.
+          {lang === 'zh'
+            ? '选择经过实战检验的目录契约（Monorepo、微服务、DDD、六边形架构），或按团队规范自定义每个根路径。'
+            : "Choose a battle-tested folder contract (Monorepo, Microservices, DDD, Hexagonal) or customize every root path to your team's specifications."}
         </p>
       </div>
 
@@ -167,7 +171,7 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 <div className="flex items-start justify-between mb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="text-lg">{preset.icon}</span>
-                    <h4 className="text-xs font-bold text-white">{preset.name}</h4>
+                    <h4 className="text-xs font-bold text-white">{lang === 'zh' ? (ARCH_PRESET_ZH[preset.id]?.name || preset.name) : preset.name}</h4>
                   </div>
                   {isSelected && (
                     <div className="w-4 h-4 rounded-full bg-zinc-100 text-zinc-950 flex items-center justify-center">
@@ -176,9 +180,9 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                   )}
                 </div>
                 <p className="text-[11px] text-zinc-400 mb-2 leading-relaxed">
-                  {preset.tagline}
+                  {lang === 'zh' ? (ARCH_PRESET_ZH[preset.id]?.tagline || preset.tagline) : preset.tagline}
                 </p>
-                {isSelected && <p className="text-[10px] text-zinc-500 mb-1 leading-relaxed">{preset.description}</p>}
+                {isSelected && <p className="text-[10px] text-zinc-500 mb-1 leading-relaxed">{lang === 'zh' ? (ARCH_PRESET_ZH[preset.id]?.description || preset.description) : preset.description}</p>}
               </div>
 
               <div className="mt-2 pt-2 border-t border-surface-800 space-y-1 text-[10px] font-mono text-zinc-500">

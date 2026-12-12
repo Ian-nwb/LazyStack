@@ -316,6 +316,24 @@ export const DB_DESC_ZH: Record<string, string> = {
   pocketbase: '单 Go 二进制开源后端：内嵌 SQLite、实时订阅、认证、文件存储与管理后台。'
 }
 
+export const ARCH_PRESET_ZH: Record<string, { name: string; tagline: string; description: string }> = {
+  monorepo: { name: '标准 Monorepo', tagline: '应用放在 apps/，共享代码放在 packages/', description: '所有应用位于 apps/，共享包位于 packages/，编排配置位于 infra/。适合大多数全栈 Web 项目。' },
+  microservices: { name: '解耦微服务', tagline: '每个服务独立目录，独立数据存储', description: '每个服务位于 services/ 下，拥有独立 db/ 与迁移目录；跨服务契约放在 shared/contracts。' },
+  'domain-driven': { name: '领域驱动设计 (DDD)', tagline: '领域位于 domains/，共享内核位于 core/', description: '每个应用对应 domains/ 下的一个领域目录并拥有独立存储，跨领域共享代码放在 core/。' },
+  polyglot: { name: '多语言分层', tagline: '按角色拆分为 frontend/ 与 backend/', description: '前端放在 frontend/clients，后端放在 backend/services，任务放在 backend/workers，桌面/移动放在 clients/desktop。' },
+  'modular-monolith': { name: '模块化单体', tagline: '功能模块在 modules/，共享库在 libs/', description: '每个模块位于 modules/，共享库位于 libs/；数据存储按模块隔离，缓存与消息代理共享。' },
+  hexagonal: { name: '六边形 / 端口与适配器', tagline: '服务代码与共享领域核心、适配器分离', description: '服务位于 services/，共享领域逻辑位于 core/，数据库/HTTP/消息适配器位于 adapters/。' },
+  serverless: { name: '无服务器与云原生', tagline: '函数放在 functions/，Web 客户端放在 web/', description: '后端函数位于 functions/，前端与全栈应用位于 web/，共享代码在 shared/，云基建在 infra/。' },
+  'event-driven': { name: '事件驱动服务', tagline: '服务、消费者与强类型事件契约', description: 'API 服务位于 services/，后台消费者位于 consumers/，前端在 frontend/apps，事件模式在 events/。' },
+  'data-platform': { name: '数据平台', tagline: '流水线作业、采集服务、看板与数据契约', description: '流水线作业位于 pipelines/jobs，采集服务位于 services/ingestion，看板在 apps/dashboards，契约在 schemas/。' },
+  'ai-ml-platform': { name: 'AI / ML 与大模型平台', tagline: '模型、智能体、推理服务与评测流水线', description: '模型位于 models/，智能体位于 agents/workers，推理服务在 services/inference，提示词在 prompts/。' },
+  'clean-architecture': { name: '整洁架构 / 洋葱模型', tagline: '服务、企业领域规则与用例分离', description: '服务位于 services/，共享业务规则位于 domain/，应用用例位于 usecases/。' },
+  cqrs: { name: 'CQRS 与事件溯源', tagline: '命令服务、读模型投影与事件契约', description: '写端命令服务在 services/commands，读端投影在 services/projections，读模型界面在 apps/queries-ui。' },
+  'jamstack-edge': { name: 'JAMstack 与边缘计算平台', tagline: '静态站点、边缘 Worker 与定时任务', description: '站点位于 sites/，边缘 Worker 位于 edge/workers，定时任务在 edge/schedulers，共享包在 packages/。' },
+  'mobile-crossplatform': { name: '移动端与跨平台 Monorepo', tagline: '移动应用、Web 端、API 与共享 UI 包', description: '移动应用在 apps/mobile，Web 端在 apps/web，API 在 services/api，共享 UI 与核心逻辑在 packages/。' },
+  custom: { name: '自定义结构', tagline: '自由指定所有根目录与角色映射路径', description: '自定义应用、基础设施、共享包、文档与脚本根目录，并为每个角色映射独立目录。' }
+}
+
 export function localizeValidation(msg: string | undefined, lang: Lang): string {
   if (!msg) return ''
   if (lang === 'en') return msg
