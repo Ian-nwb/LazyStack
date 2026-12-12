@@ -11,7 +11,7 @@ export function getInitialLang(): Lang {
   } catch {
     // Ignore storage errors in restricted environments
   }
-  return 'zh'
+  return 'en'
 }
 
 export const TEXT = {
@@ -122,9 +122,9 @@ interface I18nContextValue {
 }
 
 const I18nContext = createContext<I18nContextValue>({
-  lang: 'zh',
+  lang: 'en',
   toggleLang: () => {},
-  t: TEXT.zh
+  t: TEXT.en
 })
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

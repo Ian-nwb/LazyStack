@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Frontend / Fullstack**: ByteDance **Modern.js** (`modernjs`), Ant Group **UmiJS** (`umijs`)
   - **Node.js**: Alibaba **Egg.js** (`node-egg`, TypeScript & JavaScript flavors), Alibaba **MidwayJS** (`ts-midway`)
   - **Mobile / Cross-platform (host-only)**: Tencent **Hippy** (`hippy-app`), HarmonyOS **ArkUI** (`arkui-app`, ArkTS), ByteDance **Lynx** (`lynx-app`, ReactLynx)
-- **Simplified Chinese UI localization** in the Electron desktop app (`中文` default with an `EN / 中文` toggle in the header).
+- **Simplified Chinese UI localization** in the Electron desktop app (starts in English, with an `EN / 中文` toggle in the header).
 - **Chinese README** ([`README.zh-CN.md`](README.zh-CN.md)) linked from [`README.md`](README.md).
 - Updated the showcase site (`showcase/index.html`) for v4.0.0 and 187 frameworks.
 
