@@ -55,6 +55,12 @@ const NPM_RULES: Rule[] = [
   [/"@adonisjs\/core"/, 'ts-adonis'],
   [/"@loopback\/core"/, 'ts-loopback'],
   [/"@encore\.dev\/sdk"|"encore\.dev"/, 'ts-encore'],
+  [/"@midwayjs\/core"/, 'ts-midway'],
+  [/"egg"|"egg-scripts"/, 'node-egg'],
+  [/"@modern-js\/app-tools"|"@modern-js\/runtime"/, 'modernjs'],
+  [/"umi"|"@umijs\/max"/, 'umijs'],
+  [/"@lynx-js\/react"|"@lynx-js\/rspeedy"/, 'lynx-app'],
+  [/"@hippy\/react"|"@hippy\/vue"|"@hippy\/vue-next"/, 'hippy-app'],
   [/"koa"/, 'ts-koa'],
   [/"@types\/bun"/, 'bun-native'],
   [/"payload"/, 'node-payload'],
@@ -115,6 +121,9 @@ const CARGO_RULES: Rule[] = [
 const GO_RULES: Rule[] = [
   [/a-h\/templ/, 'go-templ-htmx'],
   [/goravel\/framework/, 'go-goravel'],
+  [/cloudwego\/hertz/, 'go-hertz'],
+  [/cloudwego\/kitex/, 'go-kitex'],
+  [/go-kratos\/kratos/, 'go-kratos'],
   [/beego\/beego/, 'go-beego'],
   [/kataras\/iris/, 'go-iris'],
   [/gobuffalo\/buffalo/, 'go-buffalo'],
@@ -155,6 +164,7 @@ const JVM_RULES: Rule[] = [
   [/com\.vaadin/, 'java-vaadin'],
   [/jakarta\.jakartaee-api|jakarta\.platform/, 'java-jakarta'],
   [/kotlin\("plugin\.spring"\)/, 'kotlin-spring'],
+  [/org\.apache\.dubbo|dubbo-spring-boot/, 'java-dubbo'],
   [/spring-boot/, 'java-springboot'],
   [/org\.openjfx|javafx/, 'java-javafx'],
   [/com\.android\.application[\s\S]*kotlin\.plugin\.compose|androidx\.compose/, 'android-compose'],
@@ -209,6 +219,7 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
 
   // An Encore app keeps its services in subfolders; the app root is the unit LazyStack manages.
   if (has('encore.app.json')) return { techId: 'ts-encore', confidence: 'high', evidence: 'encore.app.json' }
+  if (has('oh-package.json5')) return { techId: 'arkui-app', confidence: 'high', evidence: 'oh-package.json5' }
   if (has('redwood.toml')) return { techId: 'redwoodjs', confidence: 'high', evidence: 'redwood.toml' }
   if (has('setup.sh') && /serverpod create/.test(await file('setup.sh'))) return { techId: 'dart-serverpod', confidence: 'medium', evidence: 'setup.sh creates a Serverpod project' }
   if (has('.meteor')) return { techId: 'meteor', confidence: 'high', evidence: '.meteor/ directory' }
@@ -317,7 +328,7 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   return null
 }
 
-const MANIFESTS = /^(encore\.app\.json|package\.json|Cargo\.toml|go\.mod|manage\.py|rxconfig\.py|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle(\.kts)?|Main\.java|build\.sbt|deps\.edn|project\.clj|composer\.json|Gemfile|mix\.exs|.+\.csproj|deno\.jsonc?|pubspec\.yaml|Package\.swift|dune-project|Project\.toml|rebar\.config|shard\.yml|.+\.nimble|main\.nim|.+\.cabal|build\.zig|CMakeLists\.txt|plumber\.R|appsscript\.json|redwood\.toml|setup\.sh|gleam\.toml|v\.mod|hugo\.(toml|ya?ml|json)|\.meteor|app\.R|cpanfile|.+\.fsproj|mkdocs\.yml|wp-content)$/
+const MANIFESTS = /^(encore\.app\.json|oh-package\.json5|package\.json|Cargo\.toml|go\.mod|manage\.py|rxconfig\.py|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle(\.kts)?|Main\.java|build\.sbt|deps\.edn|project\.clj|composer\.json|Gemfile|mix\.exs|.+\.csproj|deno\.jsonc?|pubspec\.yaml|Package\.swift|dune-project|Project\.toml|rebar\.config|shard\.yml|.+\.nimble|main\.nim|.+\.cabal|build\.zig|CMakeLists\.txt|plumber\.R|appsscript\.json|redwood\.toml|setup\.sh|gleam\.toml|v\.mod|hugo\.(toml|ya?ml|json)|\.meteor|app\.R|cpanfile|.+\.fsproj|mkdocs\.yml|wp-content)$/
 
 async function containsInTree(dir: string, pattern: RegExp, depth: number): Promise<boolean> {
   if (depth < 0 || !(await fs.pathExists(dir))) return false

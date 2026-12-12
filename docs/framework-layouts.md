@@ -109,6 +109,11 @@ The architecture root does not turn every service into a JavaScript package. A G
 | Phalcon 5 (3.0.4) | `composer.json` (`ext-phalcon`), `app/bootstrap.php` (`Micro` app and routes), `public/index.php`, `tests/HealthTest.php`; image from `phalconphp/cphalcon` |
 | Encore.ts (3.0.4) | `encore.app.json`, `<service>/encore.service.json` (Bun runtime), `<service>/app.ts` (routes), `<service>/index.ts` (`@encore.dev/sdk` server), `<service>/app.test.ts`, `infra.config.json` (self-hosted runtime config); image built with `encore build dist` |
 | Robyn (3.0.4) | `requirements.txt`, `app.py`, `tests/test_app.py` (boots the server and calls `/health`); dev mode is `python -m robyn app.py --dev` |
+| Hertz / Kitex / Kratos | `go.mod`, `main.go` (or `cmd/server/main.go` + `internal/server/http.go` + `configs/config.yaml` for Kratos, `idl/echo.thrift` + `kitex_info.yaml` for Kitex), `*_test.go` |
+| Apache Dubbo | `pom.xml` (`dubbo-spring-boot-starter`), `src/main/java/<pkg>/Application.java`, `src/main/resources/application.yml`, `src/test/java/` |
+| Modern.js / UmiJS | `package.json`, `modern.config.ts` + `src/routes/{layout,page}.tsx` (Modern.js) or `.umirc.ts` + `src/pages/index.tsx` (UmiJS) |
+| Egg.js / MidwayJS | Egg.js: `config/config.default.*`, `app/router.*`, `app/controller/home.*`, `test/`; MidwayJS: `bootstrap.js`, `src/configuration.ts`, `src/controller/home.controller.ts`, `test/` |
+| Hippy / ArkUI / Lynx | Host only: Hippy (`scripts/hippy-webpack.*.js`, `src/app.tsx`), ArkUI (`oh-package.json5`, `build-profile.json5`, `entry/src/main/ets/`), Lynx (`lynx.config.ts`, `src/App.tsx`) |
 | Spring Boot, Kotlin (3.0) | `settings.gradle.kts`, `build.gradle.kts`, `src/main/kotlin/<pkg>/Application.kt`, `src/test/kotlin/`, `src/main/resources/application.properties` |
 
 Desktop, mobile, browser-extension and hosted apps (GPUI, Slint, Bevy, Dioxus, JavaFX, Swing, Electron, Tauri, Flutter, SwiftUI, WXT, Anvil, Apps Script) always run on the host and never get a Docker service.

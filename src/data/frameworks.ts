@@ -2497,6 +2497,164 @@ export const TECH_CATALOG: TechItem[] = [
     requires: [
       { binary: 'python3', label: 'Python 3.10+', installHint: 'https://www.python.org/downloads/' }
     ]
+  },
+  {
+    id: 'go-hertz',
+    name: 'Go (Hertz)',
+    language: 'Go',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8888,
+    description: 'ByteDance CloudWeGo Hertz: high-performance Go HTTP framework built on Netpoll with routing, middleware and ut request tests.',
+    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+    requires: [
+      { binary: 'go', label: 'Go 1.22+', installHint: 'https://go.dev/dl/' }
+    ]
+  },
+  {
+    id: 'go-kitex',
+    name: 'Go (Kitex)',
+    language: 'Go',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8888,
+    description: 'ByteDance CloudWeGo Kitex: high-performance Go RPC microservice framework with Thrift/Protobuf IDL and service governance.',
+    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    requires: [
+      { binary: 'go', label: 'Go 1.22+', installHint: 'https://go.dev/dl/' }
+    ]
+  },
+  {
+    id: 'go-kratos',
+    name: 'Go (Kratos)',
+    language: 'Go',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8000,
+    description: 'Bilibili Kratos: Go microservices framework with HTTP/gRPC transports, dependency injection, config loading and health checks.',
+    badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+    requires: [
+      { binary: 'go', label: 'Go 1.22+', installHint: 'https://go.dev/dl/' }
+    ]
+  },
+  {
+    id: 'java-dubbo',
+    name: 'Java (Apache Dubbo)',
+    language: 'Java',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Apache Dubbo on Spring Boot: high-performance Java RPC and microservices framework with service discovery and REST/Triple endpoints.',
+    badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+    requires: [
+      { binary: 'java', label: 'JDK 21+', installHint: 'https://adoptium.net' },
+      { binary: 'mvn', label: 'Maven', installHint: 'https://maven.apache.org/install.html' }
+    ]
+  },
+  {
+    id: 'modernjs',
+    name: 'Modern.js',
+    language: 'TypeScript',
+    category: 'fullstack',
+    role: 'fullstack',
+    defaultPort: 8080,
+    description: 'ByteDance Modern.js progressive React framework on Rspack with conventional routing, SSR/BFF support and built-in serving.',
+    badgeColor: 'bg-violet-500/20 text-violet-300 border-violet-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
+  },
+  {
+    id: 'umijs',
+    name: 'UmiJS',
+    language: 'TypeScript',
+    category: 'frontend',
+    role: 'frontend',
+    defaultPort: 8000,
+    staticOutput: true,
+    description: 'Ant Group UmiJS extensible enterprise React framework with convention-based routing, plugin architecture and static build output.',
+    badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
+  },
+  {
+    id: 'node-egg',
+    name: 'Egg.js',
+    language: 'JavaScript / TypeScript',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 7001,
+    supportsFlavor: true,
+    description: 'Alibaba Egg.js enterprise Node.js and Koa framework with convention-over-configuration controllers, routers, config and egg-bin tests.',
+    badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
+  },
+  {
+    id: 'ts-midway',
+    name: 'MidwayJS',
+    language: 'TypeScript',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 7001,
+    description: 'Alibaba MidwayJS TypeScript Node.js framework with IoC dependency injection, decorated Koa controllers and serverless/container support.',
+    badgeColor: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
+  },
+  {
+    id: 'hippy-app',
+    name: 'Hippy',
+    language: 'JS / TS',
+    category: 'mobile-desktop',
+    mobile: true,
+    hostOnly: true,
+    role: 'desktop-mobile',
+    defaultPort: 38989,
+    description: 'Tencent Hippy cross-platform mobile framework for Android, iOS and Web using React with native rendering and webpack dev bundling.',
+    badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
+  },
+  {
+    id: 'arkui-app',
+    name: 'ArkUI (HarmonyOS)',
+    language: 'ArkTS',
+    category: 'mobile-desktop',
+    mobile: true,
+    hostOnly: true,
+    role: 'desktop-mobile',
+    defaultPort: 0,
+    description: 'HarmonyOS / OpenHarmony ArkUI declarative UI app in ArkTS with EntryAbility, @Entry/@Component pages and ohpm/hvigor project layout.',
+    badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+    requires: [
+      { binary: 'hvigorw', label: 'HarmonyOS DevEco Studio / hvigorw', installHint: 'https://developer.huawei.com/consumer/en/deveco-studio/' }
+    ]
+  },
+  {
+    id: 'lynx-app',
+    name: 'Lynx (ReactLynx)',
+    language: 'JS / TS',
+    category: 'mobile-desktop',
+    mobile: true,
+    hostOnly: true,
+    role: 'desktop-mobile',
+    defaultPort: 3000,
+    description: 'ByteDance Lynx cross-platform native UI framework powered by ReactLynx and Rspeedy (Rspack) for Android, iOS and Web.',
+    badgeColor: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
   }
 ]
 
