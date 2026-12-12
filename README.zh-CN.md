@@ -29,7 +29,7 @@
 
 LazyStack 是一款用于快速启动多语言全栈项目的桌面应用与命令行工具。你可以将 React 前端、FastAPI 服务、Go 微服务、Expo 移动应用与 PostgreSQL、Redis 自由组合，选择一种架构布局，即可生成遵循各框架原生规范的项目树，并通过 `npm run dev` 一键启动整个技术栈。
 
-**当前版本：4.0.0（中文生态更新）。** 新增 11 个主流框架（总计 **187 个框架**）：字节跳动 **Hertz**、**Kitex**、**Modern.js**、**Lynx (ReactLynx)**，B 站 **Kratos**，**Apache Dubbo**，蚂蚁集团 **UmiJS**，阿里巴巴 **Egg.js** 与 **MidwayJS**，腾讯 **Hippy**，以及华为鸿蒙 **ArkUI (ArkTS)**；同时为 Electron 桌面端加入简体中文界面与语言切换，并新增中文 README。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
+**当前版本：4.0.0（中文生态更新）。** 新增 11 个主流框架（总计 **189 个框架**）：字节跳动 **Hertz**、**Kitex**、**Modern.js**、**Lynx (ReactLynx)**，B 站 **Kratos**，**Apache Dubbo**，蚂蚁集团 **UmiJS**，阿里巴巴 **Egg.js** 与 **MidwayJS**，腾讯 **Hippy**，以及华为鸿蒙 **ArkUI (ArkTS)**；同时为 Electron 桌面端加入简体中文界面与语言切换，并新增中文 README。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 下载
 

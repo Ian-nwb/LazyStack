@@ -2655,6 +2655,33 @@ export const TECH_CATALOG: TechItem[] = [
       { binary: 'node', label: 'Node.js 20+', installHint: 'https://nodejs.org or nvm install --lts' },
       { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
     ]
+  },
+  {
+    id: 'laravel-go',
+    name: 'Laravel (Go)',
+    language: 'Go',
+    category: 'fullstack',
+    role: 'fullstack',
+    defaultPort: 8000,
+    description: 'Official Laravel for Go (go.laravel.com): full-stack Go framework with standard net/http routing, generics DB builders, Inertia and queues.',
+    badgeColor: 'bg-red-500/20 text-red-300 border-red-500/40',
+    requires: [
+      { binary: 'go', label: 'Go 1.22+', installHint: 'https://go.dev/dl/' }
+    ]
+  },
+  {
+    id: 'laravel-rust',
+    name: 'Laravel (Rust)',
+    language: 'Rust',
+    category: 'fullstack',
+    role: 'fullstack',
+    defaultPort: 8000,
+    description: 'Official Laravel for Rust (laravel-rust on Axum + Tokio): compile-time checked routing, typed models, Inertia, queues and migrations.',
+    badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+    requires: [
+      { binary: 'rustc', label: 'Rust Compiler', installHint: 'https://rustup.rs/' },
+      { binary: 'cargo', label: 'Cargo (Rust PM)', installHint: 'Installed with rustup' }
+    ]
   }
 ]
 

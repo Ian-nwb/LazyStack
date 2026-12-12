@@ -114,6 +114,7 @@ The architecture root does not turn every service into a JavaScript package. A G
 | Modern.js / UmiJS | `package.json`, `modern.config.ts` + `src/routes/{layout,page}.tsx` (Modern.js) or `.umirc.ts` + `src/pages/index.tsx` (UmiJS) |
 | Egg.js / MidwayJS | Egg.js: `config/config.default.*`, `app/router.*`, `app/controller/home.*`, `test/`; MidwayJS: `bootstrap.js`, `src/configuration.ts`, `src/controller/home.controller.ts`, `test/` |
 | Hippy / ArkUI / Lynx | Host only: Hippy (`scripts/hippy-webpack.*.js`, `src/app.tsx`), ArkUI (`oh-package.json5`, `build-profile.json5`, `entry/src/main/ets/`), Lynx (`lynx.config.ts`, `src/App.tsx`) |
+| Laravel (Go) / Laravel (Rust) | Go: `go.mod` (`go.laravel.com`), `main.go`, `routes/{web,api}.go`; Rust: `Cargo.toml` (`laravel-rust`), `src/main.rs`, `src/routes/web.rs` |
 | Spring Boot, Kotlin (3.0) | `settings.gradle.kts`, `build.gradle.kts`, `src/main/kotlin/<pkg>/Application.kt`, `src/test/kotlin/`, `src/main/resources/application.properties` |
 
 Desktop, mobile, browser-extension and hosted apps (GPUI, Slint, Bevy, Dioxus, JavaFX, Swing, Electron, Tauri, Flutter, SwiftUI, WXT, Anvil, Apps Script) always run on the host and never get a Docker service.

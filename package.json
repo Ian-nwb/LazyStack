@@ -1,7 +1,7 @@
 {
   "name": "lazystack",
   "version": "4.0.0",
-  "description": "Desktop app and CLI that scaffolds polyglot projects: 187 frameworks, 47 databases and services, Docker Compose, reverse proxy and a dev orchestrator from one blueprint.",
+  "description": "Desktop app and CLI that scaffolds polyglot projects: 189 frameworks, 47 databases and services, Docker Compose, reverse proxy and a dev orchestrator from one blueprint.",
   "type": "module",
   "main": "dist-electron/main.js",
   "bin": {

@@ -103,6 +103,7 @@ const NPM_RULES: Rule[] = [
   [/"@google\/clasp"/, 'google-apps-script']
 ]
 const CARGO_RULES: Rule[] = [
+  [/^\s*laravel-rust\s*=/m, 'laravel-rust'],
   [/^\s*loco-rs\s*=/m, 'rust-loco'],
   [/^\s*warp\s*=/m, 'rust-warp'],
   [/^\s*salvo\s*=/m, 'rust-salvo'],
@@ -119,6 +120,7 @@ const CARGO_RULES: Rule[] = [
   [/^\s*poem\s*=/m, 'rust-poem']
 ]
 const GO_RULES: Rule[] = [
+  [/go\.laravel\.com/, 'laravel-go'],
   [/a-h\/templ/, 'go-templ-htmx'],
   [/goravel\/framework/, 'go-goravel'],
   [/cloudwego\/hertz/, 'go-hertz'],

@@ -2,7 +2,7 @@
 
 ## 4.0.0
 
-- Added 11 frameworks (187 frameworks in total): Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js (TS & JS), MidwayJS, Hippy, ArkUI, and Lynx (`list`, `search`, `scaffold`, `import`).
+- Added 11 frameworks (189 frameworks in total): Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js (TS & JS), MidwayJS, Hippy, ArkUI, and Lynx (`list`, `search`, `scaffold`, `import`).
 - Updated the desktop app with Simplified Chinese localization and added `README.zh-CN.md`.
 
 ## 3.0.4

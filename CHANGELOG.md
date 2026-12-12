@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [4.0.0] - 2026-12-12 (The Chinese Update)
 
 ### Added
-- **11 new frameworks** (187 frameworks in total):
+- **11 new frameworks** (189 frameworks in total):
   - **Go**: ByteDance **Hertz** (`go-hertz`), ByteDance **Kitex** (`go-kitex`), Bilibili **Kratos** (`go-kratos`)
   - **Java**: **Apache Dubbo** on Spring Boot (`java-dubbo`)
   - **Frontend / Fullstack**: ByteDance **Modern.js** (`modernjs`), Ant Group **UmiJS** (`umijs`)
@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Mobile / Cross-platform (host-only)**: Tencent **Hippy** (`hippy-app`), HarmonyOS **ArkUI** (`arkui-app`, ArkTS), ByteDance **Lynx** (`lynx-app`, ReactLynx)
 - **Simplified Chinese UI localization** in the Electron desktop app (starts in English, with an `EN / 中文` toggle in the header).
 - **Chinese README** ([`README.zh-CN.md`](README.zh-CN.md)) linked from [`README.md`](README.md).
-- Updated the showcase site (`showcase/index.html`) for v4.0.0 and 187 frameworks.
+- Updated the showcase site (`showcase/index.html`) for v4.0.0 and 189 frameworks.
 
 ## [3.0.4] - 2026-12-12
 
