@@ -5,6 +5,19 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - 2026-12-12 (The Chinese Update)
+
+### Added
+- **11 new frameworks** (187 frameworks in total):
+  - **Go**: ByteDance **Hertz** (`go-hertz`), ByteDance **Kitex** (`go-kitex`), Bilibili **Kratos** (`go-kratos`)
+  - **Java**: **Apache Dubbo** on Spring Boot (`java-dubbo`)
+  - **Frontend / Fullstack**: ByteDance **Modern.js** (`modernjs`), Ant Group **UmiJS** (`umijs`)
+  - **Node.js**: Alibaba **Egg.js** (`node-egg`, TypeScript & JavaScript flavors), Alibaba **MidwayJS** (`ts-midway`)
+  - **Mobile / Cross-platform (host-only)**: Tencent **Hippy** (`hippy-app`), HarmonyOS **ArkUI** (`arkui-app`, ArkTS), ByteDance **Lynx** (`lynx-app`, ReactLynx)
+- **Simplified Chinese UI localization** in the Electron desktop app (`中文` default with an `EN / 中文` toggle in the header).
+- **Chinese README** ([`README.zh-CN.md`](README.zh-CN.md)) linked from [`README.md`](README.md).
+- Updated the showcase site (`showcase/index.html`) for v4.0.0 and 187 frameworks.
+
 ## [3.0.4] - 2026-12-12
 
 ### Added

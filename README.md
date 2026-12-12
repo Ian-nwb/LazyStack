@@ -19,6 +19,7 @@
 <p align="center">
   <a href="https://github.com/Ian-nwb/LazyStack/releases/latest"><b>Download</b></a> ·
   <a href="https://lazystack-showcase.vercel.app">Website</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
   <a href="#user-guide">User guide</a> ·
   <a href="#cli">CLI</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -29,14 +30,14 @@
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 3.0.4.** Adds LoopBack 4, Encore.ts, Phalcon and Robyn (176 frameworks), Laravel + Go and Laravel + Rust stack presets, and local Supabase and Firebase that run offline: the Supabase CLI stack and the Firebase Emulator Suite. 3.0.2 added Buffalo (Go) and Topcoat (Rust) and moves ports that are busy on your machine to free ones. 3.0 brought 28 new frameworks, including Strapi, Payload, Directus, Laravel with Inertia or Livewire, CodeIgniter, CakePHP, Jakarta EE, Vaadin, Vert.x, Spring Boot in Kotlin and Android with Jetpack Compose, each built and booted before release; real JavaScript variants for Express, Next.js, Nuxt, Remix and more; and a startup screen with a black-and-white look across the app. 2.1.0 added the `lazystack dev` dashboard, `lazystack upgrade` and the [hosting planner](#hosting-planner). See the [changelog](CHANGELOG.md).
+**Current version: 4.0.0 (The Chinese Update).** Adds 11 frameworks from the Chinese & cloud-native ecosystem — ByteDance Hertz, Kitex, Modern.js and Lynx, Bilibili Kratos, Apache Dubbo, Ant Group UmiJS, Alibaba Egg.js and MidwayJS, Tencent Hippy, and HarmonyOS ArkUI (187 frameworks total) — plus Chinese (`简体中文`) UI localization in the Electron app and a [Chinese README](README.zh-CN.md). 3.0.4 added LoopBack 4, Encore.ts, Phalcon and Robyn, Laravel + Go/Rust presets, and local Supabase and Firebase emulators. See the [changelog](CHANGELOG.md).
 
 ## Download
 
 | Platform | Package |
 | --- | --- |
-| Linux x64 | [`LazyStack-3.0.4.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v3.0.4/LazyStack-3.0.4.AppImage) |
-| Windows x64 | [`LazyStack.3.0.4.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v3.0.4/LazyStack.3.0.4.exe) (portable) |
+| Linux x64 | [`LazyStack-4.0.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack-4.0.0.AppImage) |
+| Windows x64 | [`LazyStack.4.0.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack.4.0.0.exe) (portable) |
 | macOS |package not yet available (sponsor me a Macbook for app signature) |
 
 The CLI is on npm: `npx lazystack --help`.

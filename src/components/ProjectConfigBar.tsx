@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { Folder, FolderCheck, AlertCircle, HardDriveDownload, ShieldAlert } from 'lucide-react'
 import { validateFolderName, validatePath, joinPaths } from '../utils/pathValidation'
+import { useI18n } from '../i18n'
 
 interface ProjectConfigBarProps {
   projectName: string
@@ -20,6 +21,7 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
   useUnifiedWorkspace,
   setUseUnifiedWorkspace,
 }) => {
+  const { t } = useI18n()
   const [dirStatus, setDirStatus] = useState<{
     exists: boolean
     empty: boolean
@@ -169,7 +171,7 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
         {/* Project Name */}
         <div className="md:col-span-4">
           <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-            <span>Project Name</span>
+            <span>{t.projectName}</span>
             {hasNameError && (
               <span className="text-rose-400 text-[10px] font-normal lowercase flex items-center gap-1 truncate max-w-[220px]" title={nameErrorText}>
                 <AlertCircle className="w-3 h-3 text-rose-400 shrink-0" /> {nameErrorText}
@@ -181,7 +183,7 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
               type="text"
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              placeholder="e.g. my-monorepo or enterprise-platform"
+              placeholder={t.projectNamePlaceholder}
               className={`w-full bg-surface-950 border rounded-lg px-3.5 py-2 text-xs text-white placeholder-zinc-600 font-mono focus:outline-none transition ${
                 hasNameError
                   ? 'border-rose-500/80 focus:border-rose-400 bg-rose-950/10'
@@ -194,13 +196,13 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
         {/* Parent Directory */}
         <div className="md:col-span-5">
           <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-            <span>Parent Directory</span>
+            <span>{t.parentDir}</span>
             {hasPathError ? (
               <span className="text-rose-400 text-[10px] font-normal lowercase flex items-center gap-1 truncate max-w-[220px]" title={pathErrorText}>
                 <AlertCircle className="w-3 h-3 text-rose-400 shrink-0" /> {pathErrorText}
               </span>
             ) : (
-              <span className="text-zinc-500 text-[10px] font-normal font-mono">Location</span>
+              <span className="text-zinc-500 text-[10px] font-normal font-mono">{t.location}</span>
             )}
           </label>
           <div className="flex space-x-2">
@@ -208,7 +210,7 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
               type="text"
               value={parentDir}
               onChange={(e) => setParentDir(e.target.value)}
-              placeholder="e.g. C:\Users\YourName\Projects or /home/user/Projects"
+              placeholder={t.parentDirPlaceholder}
               className={`flex-1 bg-surface-950 border rounded-lg px-3.5 py-2 text-xs text-white placeholder-zinc-600 font-mono focus:outline-none transition ${
                 hasPathError
                   ? 'border-rose-500/80 focus:border-rose-400 bg-rose-950/10'
@@ -221,7 +223,7 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
               className="px-3.5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-bold rounded-lg border border-zinc-200 transition flex items-center gap-1.5 text-xs shrink-0 cursor-pointer shadow-sm active:scale-95"
             >
               <Folder className="w-3.5 h-3.5 text-zinc-950" />
-              Browse
+              {t.browse}
             </button>
           </div>
         </div>
@@ -229,10 +231,10 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
         {/* Resolved Path Destination Contract */}
         <div className="md:col-span-3">
           <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1.5 flex items-center justify-between">
-            <span>Destination Contract</span>
+            <span>{t.destinationContract}</span>
             {dirStatus?.writable === false && (
               <span className="text-rose-400 text-[10px] font-normal lowercase flex items-center gap-1">
-                <ShieldAlert className="w-3 h-3 text-rose-400" /> Read-only
+                <ShieldAlert className="w-3 h-3 text-rose-400" /> {t.readOnly}
               </span>
             )}
           </label>
@@ -249,12 +251,12 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
               }`}
               title={targetPath}
             >
-              {targetPath || 'Path preview...'}
+              {targetPath || t.pathPreview}
             </span>
             <span className="shrink-0 ml-2">
               {hasNameError || hasPathError ? (
                 <span className="text-[10px] bg-rose-950/60 text-rose-300 border border-rose-800/80 px-1.5 py-0.5 rounded flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3 text-rose-400" /> Invalid Path
+                  <AlertCircle className="w-3 h-3 text-rose-400" /> {t.invalidPath}
                 </span>
               ) : dirStatus ? (
                 dirStatus.writable === false ? (
@@ -262,26 +264,26 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
                     className="text-[10px] bg-rose-950/60 text-rose-300 border border-rose-800/80 px-1.5 py-0.5 rounded flex items-center gap-1"
                     title={dirStatus.error || 'Write permission denied'}
                   >
-                    <ShieldAlert className="w-3 h-3 text-rose-400" /> Read-Only
+                    <ShieldAlert className="w-3 h-3 text-rose-400" /> {t.readOnly}
                   </span>
                 ) : dirStatus.exists ? (
                   dirStatus.empty ? (
                     <span className="text-[10px] bg-zinc-800 text-zinc-300 border border-zinc-700 px-1.5 py-0.5 rounded flex items-center gap-1">
-                      <FolderCheck className="w-3 h-3 text-zinc-400" /> Empty
+                      <FolderCheck className="w-3 h-3 text-zinc-400" /> {t.emptyDir}
                     </span>
                   ) : (
                     <span className="text-[10px] bg-amber-950/60 text-amber-300 border border-amber-800/80 px-1.5 py-0.5 rounded flex items-center gap-1" title={`${dirStatus.fileCount} existing files will be overwritten or merged`}>
-                      <AlertCircle className="w-3 h-3 text-amber-400" /> {dirStatus.fileCount} items
+                      <AlertCircle className="w-3 h-3 text-amber-400" /> {t.existingItems(dirStatus.fileCount || 0)}
                     </span>
                   )
                 ) : (
                   <span className="text-[10px] bg-zinc-800 text-zinc-200 border border-zinc-600 px-1.5 py-0.5 rounded flex items-center gap-1">
-                    <HardDriveDownload className="w-3 h-3 text-zinc-300" /> New
+                    <HardDriveDownload className="w-3 h-3 text-zinc-300" /> {t.newDir}
                   </span>
                 )
               ) : (
                 <span className="text-[10px] bg-zinc-800 text-zinc-400 border border-zinc-700 px-1.5 py-0.5 rounded">
-                  Checking...
+                  {t.checking}
                 </span>
               )}
             </span>
@@ -305,8 +307,8 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
           <span className={`absolute top-0.5 h-3.5 w-3.5 rounded-full transition-all ${useUnifiedWorkspace ? 'left-[18px] bg-zinc-950' : 'left-0.5 bg-zinc-400'}`} />
         </button>
         <div>
-          <div className="text-[11px] font-semibold text-zinc-200">Unified workspace <span className="text-zinc-500 font-normal">{useUnifiedWorkspace ? 'On' : 'Off'}</span></div>
-          <div className="text-[10px] text-zinc-500">{useUnifiedWorkspace ? 'Adds root workspace files for JavaScript apps and shared packages; native apps keep their own tools.' : 'Each app uses only its native project files and commands.'}</div>
+          <div className="text-[11px] font-semibold text-zinc-200">{t.unifiedWorkspace} <span className="text-zinc-500 font-normal">{useUnifiedWorkspace ? t.on : t.off}</span></div>
+          <div className="text-[10px] text-zinc-500">{useUnifiedWorkspace ? t.unifiedOnDesc : t.unifiedOffDesc}</div>
         </div>
       </div>
     </div>

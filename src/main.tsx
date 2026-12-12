@@ -2,14 +2,17 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
 import { TECH_CATALOG } from './data/frameworks'
+import { LanguageProvider, TEXT, getInitialLang } from './i18n'
 import './index.css'
 
 const status = document.getElementById('splash-status')
-if (status) status.textContent = `Loading ${TECH_CATALOG.length} frameworks…`
+if (status) status.textContent = TEXT[getInitialLang()].splashLoading(TECH_CATALOG.length)
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
-    <App />
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
   </React.StrictMode>,
 )
 

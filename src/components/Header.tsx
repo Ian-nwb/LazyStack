@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { Terminal, Cpu, HardDrive, Trash2, Sun, Moon, FolderOpen, ArrowUpCircle } from 'lucide-react'
+import { Terminal, Cpu, HardDrive, Trash2, Sun, Moon, FolderOpen, ArrowUpCircle, Languages } from 'lucide-react'
 import { LazyStackMark } from './LazyStackMark'
+import { useI18n } from '../i18n'
 
 interface HeaderProps {
   onClearAll: () => void
@@ -26,6 +27,7 @@ function useUpdateCheck(): UpdateInfo | null {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onClearAll, onOpenExisting, theme, onToggleTheme }) => {
+  const { lang, toggleLang, t } = useI18n()
   const update = useUpdateCheck()
   const openRelease = () => {
     if (!update?.url) return
@@ -44,11 +46,11 @@ export const Header: React.FC<HeaderProps> = ({ onClearAll, onOpenExisting, them
         {update?.updateAvailable && (
           <button
             onClick={openRelease}
-            title={`You have ${update.current}. Open the v${update.latest} release page to download it.`}
+            title={t.updateTitle(update.current, update.latest || '')}
             className="px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-[11px] font-medium flex items-center gap-1.5 cursor-pointer transition"
           >
             <ArrowUpCircle className="w-3 h-3" />
-            v{update.latest} available
+            {t.updateAvailable(update.latest || '')}
           </button>
         )}
       </div>
@@ -57,11 +59,11 @@ export const Header: React.FC<HeaderProps> = ({ onClearAll, onOpenExisting, them
         {onOpenExisting && (
           <button
             onClick={onOpenExisting}
-            title="Open an existing project folder to view its diagram and add to it"
+            title={t.openExistingTitle}
             className="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-750 text-zinc-300 hover:text-white transition font-medium text-xs flex items-center gap-1.5 cursor-pointer border border-surface-700"
           >
             <FolderOpen className="w-3 h-3" />
-            Open Existing Project
+            {t.openExisting}
           </button>
         )}
 
@@ -71,14 +73,24 @@ export const Header: React.FC<HeaderProps> = ({ onClearAll, onOpenExisting, them
           className="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-750 text-zinc-300 hover:text-white transition font-medium text-xs flex items-center gap-1.5 cursor-pointer border border-surface-700"
         >
           <Trash2 className="w-3 h-3" />
-          Clear All
+          {t.clearAll}
+        </button>
+
+        {/* Language Toggle */}
+        <button
+          onClick={toggleLang}
+          className="px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-750 text-zinc-300 hover:text-white transition font-medium text-xs flex items-center gap-1.5 cursor-pointer border border-surface-700"
+          title={lang === 'zh' ? 'Switch to English' : '切换到中文'}
+        >
+          <Languages className="w-3.5 h-3.5" />
+          {lang === 'zh' ? '中文' : 'EN'}
         </button>
 
         {/* Theme Toggle */}
         <button
           onClick={onToggleTheme}
           className="w-8 h-8 rounded-lg bg-surface-800 hover:bg-surface-750 text-zinc-300 hover:text-white flex items-center justify-center transition cursor-pointer border border-surface-700"
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? t.switchToLight : t.switchToDark}
         >
           {theme === 'dark' ? (
             <Sun className="w-4 h-4" />

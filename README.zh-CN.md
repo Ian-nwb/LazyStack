@@ -1,0 +1,88 @@
+<p align="center">
+  <img src="build/icon.png" alt="" width="88" height="88">
+</p>
+
+<h1 align="center">LazyStack</h1>
+
+<p align="center">
+  选择你的框架、数据库与目录架构，LazyStack 自动生成完整项目：<br>
+  原生应用目录、Docker Compose、<code>.env</code>、反向代理，以及一条命令启动全栈。
+</p>
+
+<p align="center">
+  <a href="https://github.com/Ian-nwb/LazyStack/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Ian-nwb/LazyStack?label=release&color=111"></a>
+  <a href="https://github.com/Ian-nwb/LazyStack/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ian-nwb/LazyStack/ci.yml?branch=main&label=CI"></a>
+  <a href="https://www.npmjs.com/package/lazystack"><img alt="npm" src="https://img.shields.io/npm/v/lazystack?label=cli&color=111"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/Ian-nwb/LazyStack?color=111"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Ian-nwb/LazyStack/releases/latest"><b>下载</b></a> ·
+  <a href="https://lazystack-showcase.vercel.app">官网</a> ·
+  <a href="README.md">English</a> ·
+  <a href="#cli-命令行">CLI</a> ·
+  <a href="CHANGELOG.md">更新日志</a> ·
+  <a href=".github/CONTRIBUTING.md">参与贡献</a>
+</p>
+
+![LazyStack 应用栈界面](showcase/assets/screens/stack.webp)
+
+LazyStack 是一款用于快速启动多语言全栈项目的桌面应用与命令行工具。你可以将 React 前端、FastAPI 服务、Go 微服务、Expo 移动应用与 PostgreSQL、Redis 自由组合，选择一种架构布局，即可生成遵循各框架原生规范的项目树，并通过 `npm run dev` 一键启动整个技术栈。
+
+**当前版本：4.0.0（中文生态更新）。** 新增 11 个主流框架（总计 **187 个框架**）：字节跳动 **Hertz**、**Kitex**、**Modern.js**、**Lynx (ReactLynx)**，B 站 **Kratos**，**Apache Dubbo**，蚂蚁集团 **UmiJS**，阿里巴巴 **Egg.js** 与 **MidwayJS**，腾讯 **Hippy**，以及华为鸿蒙 **ArkUI (ArkTS)**；同时为 Electron 桌面端加入简体中文界面与语言切换，并新增中文 README。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 下载
+
+| 平台 | 安装包 |
+| --- | --- |
+| Linux x64 | [`LazyStack-4.0.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack-4.0.0.AppImage) |
+| Windows x64 | [`LazyStack.4.0.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack.4.0.0.exe)（便携版） |
+| macOS | 暂未提供（需要签名证书） |
+
+CLI 已发布至 npm：`npx lazystack --help`。
+
+运行生成的项目需要安装 Docker 与 Docker Compose，以及所选框架对应的本地工具链。桌面端的 **环境检测 (Host Auditor)** 标签页可自动检查并安装缺失工具。
+
+## 4.0.0 新增框架一览
+
+| 框架 | 语言 | 分类 | 说明 |
+| --- | --- | --- | --- |
+| **Go (Hertz)** | Go | 后端 | 字节跳动 CloudWeGo 高性能 HTTP 框架（Netpoll + `ut` 单测） |
+| **Go (Kitex)** | Go | 后端 | 字节跳动 CloudWeGo 高性能 RPC 框架（Thrift IDL + 服务治理） |
+| **Go (Kratos)** | Go | 后端 | Bilibili Go 微服务框架（HTTP/gRPC + 配置与健康检查） |
+| **Java (Apache Dubbo)** | Java | 后端 | Apache Dubbo 3 + Spring Boot 微服务与 Triple/REST 接口 |
+| **Modern.js** | TypeScript | 全栈 | 字节跳动基于 Rspack 的渐进式 React 全栈框架 |
+| **UmiJS** | TypeScript | 前端 | 蚂蚁集团企业级 React 框架（约定式路由与静态构建） |
+| **Egg.js** | JS / TS | 后端 | 阿里巴巴企业级 Node.js / Koa 框架（支持 TS 与 JS 两种风味） |
+| **MidwayJS** | TypeScript | 后端 | 阿里巴巴 TypeScript IoC 依赖注入服务端框架 |
+| **Hippy** | JS / TS | 移动端 | 腾讯跨平台移动开发框架（React 原生渲染，仅本机运行） |
+| **ArkUI (HarmonyOS)** | ArkTS | 移动端 | 华为鸿蒙声明式 UI 应用（ohpm / hvigor 工程结构，仅本机运行） |
+| **Lynx (ReactLynx)** | JS / TS | 移动端 | 字节跳动跨平台原生 UI 框架（ReactLynx + Rspeedy，仅本机运行） |
+
+## 快速开始
+
+1. 打开 LazyStack 桌面应用（顶部栏支持 **中文 / EN** 实时切换与深浅色主题切换）。
+2. 在 **应用栈 (App Stack)** 中添加所需框架，在 **数据库 (Databases)** 中启用所需的数据库或本地开发服务（47 种），在 **反向代理 (Proxy)** 中选择 Nginx / Caddy / Traefik / Apache。
+3. 在 **蓝图 (Blueprint)** 中预览架构图与端口分配，点击 **生成项目**。
+4. 进入生成的项目目录运行：
+
+```bash
+npm run dev
+```
+
+## CLI 命令行
+
+```bash
+# 查看所有支持的框架、预设与服务
+npx lazystack list
+npx lazystack presets
+npx lazystack search hertz
+
+# 从预设或蓝图 JSON 生成项目
+npx lazystack scaffold --preset fastapi-react --name demo --out ./projects
+npx lazystack dev
+```
+
+## 许可证
+
+[MIT](LICENSE)

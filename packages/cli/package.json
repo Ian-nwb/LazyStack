@@ -1,6 +1,6 @@
 {
   "name": "lazystack",
-  "version": "3.0.4",
+  "version": "4.0.0",
   "description": "Scaffold polyglot projects and monorepos from a JSON blueprint: 187 frameworks, 47 databases and services, Docker Compose and a dev orchestrator.",
   "type": "module",
   "bin": {

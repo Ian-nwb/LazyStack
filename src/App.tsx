@@ -19,8 +19,10 @@ import { StackPreset, instantiatePresetApps } from './data/presets'
 import { joinPaths } from './utils/pathValidation'
 import { getDefaultStructureConfig, normalizeStructureConfig } from './data/structurePresets'
 import { getDatabaseAdminUiCommandName, getDatabaseAdminUiOption } from './data/databaseAdminUis'
+import { useI18n } from './i18n'
 
 export const App: React.FC = () => {
+  const { t } = useI18n()
   const [projectName, setProjectName] = useState('')
   const [parentDir, setParentDir] = useState('')
   const [activeTab, setActiveTab] = useState<'cart' | 'databases' | 'proxy' | 'inspector' | 'environment'>('cart')
@@ -444,7 +446,7 @@ export const App: React.FC = () => {
       {existingProject && <ExistingProjectBanner info={existingProject} onClose={handleCloseExisting} />}
       {importError && (
         <div className="px-3 sm:px-6 py-2 border-b border-red-800 bg-red-950/60 text-red-200 text-xs flex items-center justify-between">
-          <span>Could not open project: {importError}</span>
+          <span>{t.couldNotOpen}{importError}</span>
           <button onClick={() => setImportError(null)} className="text-red-300 hover:text-white cursor-pointer">✕</button>
         </div>
       )}
@@ -461,7 +463,7 @@ export const App: React.FC = () => {
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>App Stack</span>
+            <span>{t.tabCart}</span>
             <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
               activeTab === 'cart'
                 ? 'bg-zinc-300/80 text-zinc-950 border-zinc-400/60 font-bold'
@@ -480,7 +482,7 @@ export const App: React.FC = () => {
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Databases</span>
+            <span>{t.tabDatabases}</span>
             <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border ${
               activeTab === 'databases'
                 ? 'bg-zinc-300/80 text-zinc-950 border-zinc-400/60 font-bold'
@@ -499,7 +501,7 @@ export const App: React.FC = () => {
             }`}
           >
             <Globe className="w-3.5 h-3.5" />
-            <span>Proxy</span>
+            <span>{t.tabProxy}</span>
             <span className={`px-1.5 py-0.2 rounded text-[10px] font-mono border uppercase ${
               activeTab === 'proxy'
                 ? 'bg-zinc-300/80 text-zinc-950 border-zinc-400/60 font-bold'
@@ -518,7 +520,7 @@ export const App: React.FC = () => {
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
-            <span>Blueprint</span>
+            <span>{t.tabInspector}</span>
           </button>
 
           <button
@@ -530,12 +532,12 @@ export const App: React.FC = () => {
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
-            <span>Host Auditor</span>
+            <span>{t.tabEnvironment}</span>
           </button>
         </div>
 
         <div className="hidden lg:block text-[11px] font-mono text-zinc-500 uppercase shrink-0">
-          Contract: Ready
+          {t.contractReady}
         </div>
       </div>
 
@@ -586,7 +588,7 @@ export const App: React.FC = () => {
       <ValidationBanner
         settings={projectSettings}
         onGenerate={handleGenerate}
-        generateLabel={existingProject ? 'Review & Apply Changes' : undefined}
+        generateLabel={existingProject ? t.reviewAndApply : undefined}
         onApplyPortFixes={next => {
           setApps(next.apps)
           setDatabases(next.databases)

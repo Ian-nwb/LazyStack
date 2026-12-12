@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { ProjectSettings } from '../types'
 import { validateFolderName, validatePath } from '../utils/pathValidation'
 import { applyPortMoves, applyPortSuggestions, collectPortUses, describePortConflict, findPortConflicts, findReservedPortWarnings, planMachinePortMoves } from '../utils/portCheck'
+import { useI18n } from '../i18n'
 
 type PortProbe = { port: number; inUse: boolean; process?: string }
 
@@ -23,6 +24,7 @@ interface ValidationBannerProps {
 }
 
 export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, onGenerate, generateLabel, onApplyPortFixes }) => {
+  const { t } = useI18n()
   const [machineWarnings, setMachineWarnings] = useState<string[]>([])
   const [probing, setProbing] = useState(false)
   const [busyPorts, setBusyPorts] = useState<number[]>([])
@@ -51,7 +53,7 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
 
   // 4. Validate Apps count
   if (settings.apps.length === 0) {
-    warnings.push('No applications in stack. Add at least one service before generating.')
+    warnings.push(t.noAppsWarning)
   }
 
   // 5. Check duplicate folder names
@@ -76,10 +78,10 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
       const busy = probes.filter(probe => probe.inUse)
       setBusyPorts(busy.map(probe => probe.port))
       setMachineWarnings(busy.map(probe => `Port ${probe.port} (${uses.filter(use => use.port === probe.port).map(use => use.owner).join(', ')}) is already in use on this machine${probe.process ? ` by ${probe.process}` : ''}.`))
-      if (busy.length === 0) setMachineWarnings(['All blueprint ports are free on this machine.'])
+      if (busy.length === 0) setMachineWarnings([t.allPortsFree])
     } catch {
       setBusyPorts([])
-      setMachineWarnings(['Could not check ports on this machine.'])
+      setMachineWarnings([t.cannotCheckPorts])
     } finally {
       setProbing(false)
     }
@@ -101,7 +103,7 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
         ...stuck.map(use => `Port ${use.port} (${use.owner}) is fixed by its image; free it on this machine instead.`)
       ])
     } catch {
-      setMachineWarnings(['Could not check ports on this machine.'])
+      setMachineWarnings([t.cannotCheckPorts])
     } finally {
       setProbing(false)
     }
@@ -115,21 +117,21 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
         {errors.length > 0 ? (
           <div className="flex items-center gap-2 text-rose-300 text-xs font-mono">
             <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span className="font-bold text-rose-200">{errors.length} Issue{errors.length > 1 ? 's' : ''}:</span>
+            <span className="font-bold text-rose-200">{t.issues(errors.length)}</span>
             <span className="truncate max-w-[60vw] sm:max-w-xl text-rose-300" title={errors.join(' | ')}>{errors[0]}</span>
           </div>
         ) : warnings.length > 0 ? (
           <div className="flex items-center gap-2 text-zinc-300 text-xs font-mono">
             <AlertCircle className="w-4 h-4 text-zinc-400 shrink-0" />
-            <span className="font-bold text-white">Notice:</span>
+            <span className="font-bold text-white">{t.notice}</span>
             <span className="truncate max-w-md text-zinc-400">{warnings[0]}</span>
           </div>
         ) : (
           <div className="flex items-center gap-2 text-zinc-300 text-xs font-mono">
             <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
-            <span className="font-bold text-white">Blueprint Validated:</span>
+            <span className="font-bold text-white">{t.blueprintValidated}</span>
             <span className="text-zinc-400">
-              {settings.apps.length} apps, {settings.databases.filter(d => d.enabled).length} databases, {settings.proxy.type} gateway
+              {t.blueprintSummary(settings.apps.length, settings.databases.filter(d => d.enabled).length, settings.proxy.type)}
             </span>
           </div>
         )}
@@ -141,7 +143,7 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
             onClick={() => onApplyPortFixes(applyPortSuggestions(settings, portConflicts))}
             className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-200 hover:bg-surface-800 transition cursor-pointer"
           >
-            Auto-fix ports
+            {t.autoFixPorts}
           </button>
         )}
         {stillBusy.length > 0 && portConflicts.length === 0 && onApplyPortFixes && (
@@ -151,7 +153,7 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
             className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-200 hover:bg-surface-800 transition cursor-pointer disabled:opacity-60"
             title="Move ports that are busy on this machine to the next free ones"
           >
-            Use free ports
+            {t.useFreePorts}
           </button>
         )}
         <button
@@ -160,7 +162,7 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
           className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-300 hover:bg-surface-800 transition cursor-pointer disabled:opacity-60"
           title="Check whether the ports in this blueprint are free on this machine"
         >
-          {probing ? 'Checking...' : 'Check ports'}
+          {probing ? t.checkingPorts : t.checkPorts}
         </button>
         <button
           onClick={onGenerate}
@@ -171,7 +173,7 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
               : 'bg-surface-850 text-zinc-500 border border-surface-700 cursor-not-allowed opacity-90'
           }`}
         >
-          <span>{generateLabel || 'Scaffold Monorepo'}</span>
+          <span>{generateLabel || t.scaffoldMonorepo}</span>
         </button>
       </div>
     </div>
