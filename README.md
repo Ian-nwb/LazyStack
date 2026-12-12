@@ -112,7 +112,7 @@ Based on Flavio Copes's [Where to host your app](https://flaviocopes.com/where-t
 
 ## Supported frameworks, databases and tools
 
-LazyStack ships **187 frameworks** in 36 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 10 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
+LazyStack ships **187 frameworks** in 36 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 8 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
 
 ### Frameworks (187)
 
@@ -229,7 +229,7 @@ Self-hosted ones run in Docker Compose with a healthcheck and generated credenti
 | Mobile & Cross-Platform Monorepo | Mobile, web and desktop apps with shared packages |
 | Custom Structure | Your own directory contract |
 
-### Stack presets (10)
+### Stack presets (8)
 
 One-click starting points, also available as `lazystack scaffold --preset <id>`.
 
@@ -240,8 +240,6 @@ One-click starting points, also available as `lazystack scaffold --preset <id>`.
 | Modern MERN Stack | `modern-mern` | React TypeScript frontend with Express & MongoDB |
 | Go Echo + Vue 3 | `go-vue` | Ultra-fast Go microservice with Vue 3 and Postgres |
 | Rust Axum High-Perf | `rust-axum` | Type-safe memory-efficient Rust server with SolidJS & Valkey |
-| Laravel + Go Services | `laravel-go` | Laravel application backed by a Go (Gin) service, with Postgres and Nginx |
-| Laravel + Rust Services | `laravel-rust` | Laravel application backed by a Rust (Axum) service, with Postgres and Nginx |
 | Modern.js + Hertz | `modernjs-hertz` | ByteDance Modern.js app backed by a CloudWeGo Hertz Go service, with Postgres, Redis and Nginx |
 | UmiJS + Kratos | `umijs-kratos` | Ant Group UmiJS React app backed by a Bilibili Kratos Go microservice, with Postgres and Nginx |
 | UmiJS + MidwayJS | `umijs-midway` | Ant Group UmiJS frontend with Alibaba MidwayJS TypeScript IoC backend, Postgres and Nginx |

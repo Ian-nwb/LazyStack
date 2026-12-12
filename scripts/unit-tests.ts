@@ -556,16 +556,18 @@ const fileText = (plan: ReturnType<typeof planScaffold>, suffix: string) => {
 }
 
 test('preset connections are rewritten from folder names to the new app ids', () => {
-  const preset = STACK_PRESETS.find(item => item.id === 'laravel-go')!
+  const preset = STACK_PRESETS.find(item => item.id === 'modernjs-hertz')!
   const apps = instantiatePresetApps(preset, index => `id-${index}`)
   assert.deepEqual(apps.map(item => item.id), ['id-0', 'id-1'])
   assert.equal(apps[0].connections?.[0].targetAppId, 'id-1')
-  assert.equal(preset.apps[0].connections?.[0].targetAppId, 'go-service', 'the preset itself is not modified')
+  assert.equal(preset.apps[0].connections?.[0].targetAppId, 'hertz-api', 'the preset itself is not modified')
 })
 
 test('Laravel calls connected services from the server, with a GET /api/services route', () => {
-  const preset = STACK_PRESETS.find(item => item.id === 'laravel-rust')!
-  const settings = { ...settingsWith(instantiatePresetApps(preset, index => `p${index}`), preset.databases), proxy: preset.proxy }
+  const settings = settingsWith([
+    app({ id: 'p0', folderName: 'web', role: 'fullstack', techId: 'fullstack-laravel', port: 8000, connections: [{ targetAppId: 'p1', envVar: 'RUST_SERVICE_URL', protocol: 'http' }] }),
+    app({ id: 'p1', folderName: 'rust-service', role: 'backend', techId: 'rust-axum', port: 8080 })
+  ])
   const plan = planOf(settings)
   assert.match(fileText(plan, 'web/.env'), /^RUST_SERVICE_URL=http:\/\/rust-service:8080$/m)
   assert.match(fileText(plan, 'web/.env'), /^APP_KEY=base64:c2VjcmV0$/m)
