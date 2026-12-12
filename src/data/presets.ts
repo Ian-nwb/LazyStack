@@ -212,6 +212,97 @@ export const STACK_PRESETS: StackPreset[] = [
     ],
     proxy: { type: 'nginx', httpPort: 80 }
   },
+  {
+    id: 'modernjs-hertz',
+    name: 'Modern.js + Hertz',
+    tagline: 'ByteDance Modern.js app backed by a CloudWeGo Hertz Go service, with Postgres, Redis and Nginx',
+    icon: '⚡',
+    badgeColor: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
+    apps: [
+      {
+        folderName: 'web',
+        role: 'fullstack',
+        techId: 'modernjs',
+        port: 8080,
+        runMode: 'docker',
+        routePrefix: '/',
+        connections: [{ targetAppId: 'hertz-api', envVar: 'API_URL', protocol: 'http' }]
+      },
+      {
+        folderName: 'hertz-api',
+        role: 'backend',
+        techId: 'go-hertz',
+        port: 8888,
+        runMode: 'docker',
+        routePrefix: '/api'
+      }
+    ],
+    databases: [
+      { type: 'postgres', enabled: true, port: 5432 },
+      { type: 'redis', enabled: true, port: 6379 }
+    ],
+    proxy: { type: 'nginx', httpPort: 80 }
+  },
+  {
+    id: 'umijs-kratos',
+    name: 'UmiJS + Kratos',
+    tagline: 'Ant Group UmiJS React app backed by a Bilibili Kratos Go microservice, with Postgres and Nginx',
+    icon: '🚀',
+    badgeColor: 'border-blue-500/40 bg-blue-500/10 text-blue-300',
+    apps: [
+      {
+        folderName: 'web',
+        role: 'frontend',
+        techId: 'umijs',
+        port: 8000,
+        runMode: 'docker',
+        routePrefix: '/',
+        connections: [{ targetAppId: 'kratos-api', envVar: 'API_URL', protocol: 'http' }]
+      },
+      {
+        folderName: 'kratos-api',
+        role: 'backend',
+        techId: 'go-kratos',
+        port: 8001,
+        runMode: 'docker',
+        routePrefix: '/api'
+      }
+    ],
+    databases: [
+      { type: 'postgres', enabled: true, port: 5432 }
+    ],
+    proxy: { type: 'nginx', httpPort: 80 }
+  },
+  {
+    id: 'umijs-midway',
+    name: 'UmiJS + MidwayJS',
+    tagline: 'Ant Group UmiJS frontend with Alibaba MidwayJS TypeScript IoC backend, Postgres and Nginx',
+    icon: '🧩',
+    badgeColor: 'border-teal-500/40 bg-teal-500/10 text-teal-300',
+    apps: [
+      {
+        folderName: 'web',
+        role: 'frontend',
+        techId: 'umijs',
+        port: 8000,
+        runMode: 'docker',
+        routePrefix: '/',
+        connections: [{ targetAppId: 'midway-api', envVar: 'API_URL', protocol: 'http' }]
+      },
+      {
+        folderName: 'midway-api',
+        role: 'backend',
+        techId: 'ts-midway',
+        port: 7001,
+        runMode: 'docker',
+        routePrefix: '/api'
+      }
+    ],
+    databases: [
+      { type: 'postgres', enabled: true, port: 5432 }
+    ],
+    proxy: { type: 'nginx', httpPort: 80 }
+  },
 
   // ─── Cloud & BaaS Presets ──────────────────────────────────────────
 ]
