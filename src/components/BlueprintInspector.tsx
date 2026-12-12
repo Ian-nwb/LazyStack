@@ -23,7 +23,7 @@ export const BlueprintInspector: React.FC<BlueprintInspectorProps> = ({
   onUpdateStructure,
   onUpdateApp
 }) => {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [activeTab, setActiveTab] = useState<'structure' | 'tree' | 'compose' | 'terraform' | 'k8s' | 'cicd' | 'ports' | 'services' | 'topology' | 'env' | 'hosting'>('structure')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -510,7 +510,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'structure' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Sliders className="w-3.5 h-3.5" /> Architecture & Folders
+            <Sliders className="w-3.5 h-3.5" /> {lang === 'zh' ? '架构与目录' : 'Architecture & Folders'}
           </button>
           <button
             onClick={() => setActiveTab('tree')}
@@ -518,7 +518,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'tree' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <FolderTree className="w-3.5 h-3.5" /> Directory Contract
+            <FolderTree className="w-3.5 h-3.5" /> {lang === 'zh' ? '目录契约' : 'Directory Contract'}
           </button>
           <button
             onClick={() => setActiveTab('compose')}
@@ -534,7 +534,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'hosting' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Globe className="w-3.5 h-3.5" /> Hosting
+            <Globe className="w-3.5 h-3.5" /> {lang === 'zh' ? '托管方案' : 'Hosting'}
           </button>
           <button
             onClick={() => setActiveTab('terraform')}
@@ -558,7 +558,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'cicd' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <GitBranch className="w-3.5 h-3.5" /> CI/CD Deploy
+            <GitBranch className="w-3.5 h-3.5" /> {lang === 'zh' ? 'CI/CD 部署' : 'CI/CD Deploy'}
           </button>
           <button
             onClick={() => setActiveTab('ports')}
@@ -566,7 +566,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'ports' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Network className="w-3.5 h-3.5" /> Ports & Services Map
+            <Network className="w-3.5 h-3.5" /> {lang === 'zh' ? '端口与服务映射' : 'Ports & Services Map'}
           </button>
           <button
             onClick={() => setActiveTab('services')}
@@ -574,7 +574,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'services' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Share2 className="w-3.5 h-3.5" /> Service Diagram
+            <Share2 className="w-3.5 h-3.5" /> {lang === 'zh' ? '服务关系图' : 'Service Diagram'}
           </button>
           <button
             onClick={() => setActiveTab('topology')}
@@ -582,7 +582,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'topology' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <Network className="w-3.5 h-3.5" /> Network Topology
+            <Network className="w-3.5 h-3.5" /> {lang === 'zh' ? '网络拓扑' : 'Network Topology'}
           </button>
           <button
             onClick={() => setActiveTab('env')}
@@ -590,7 +590,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
               activeTab === 'env' ? 'bg-zinc-100 text-zinc-950 font-bold' : 'text-zinc-400 hover:text-white'
             }`}
           >
-            <FileText className="w-3.5 h-3.5" /> .env Blueprint
+            <FileText className="w-3.5 h-3.5" /> {lang === 'zh' ? '.env 蓝图' : '.env Blueprint'}
           </button>
         </div>
 
@@ -619,7 +619,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
             <span>{t.exportBlueprint}</span>
           </button>
           <span className="text-xs text-zinc-400 font-mono hidden sm:inline">
-            Contract Root: <span className="text-white font-bold">{projectName}/</span>
+            {lang === 'zh' ? '契约根目录：' : 'Contract Root: '}<span className="text-white font-bold">{projectName}/</span>
           </span>
         </div>
       </div>

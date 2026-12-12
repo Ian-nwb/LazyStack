@@ -16,7 +16,7 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
   apps,
   setApps
 }) => {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const updateRoutePrefix = (appId: string, prefix: string) => {
     setApps(apps.map(a => a.id === appId ? { ...a, routePrefix: prefix } : a))
   }
@@ -48,33 +48,33 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
             {[
               {
                 id: 'nginx',
-                name: 'Nginx (Recommended)',
-                tag: 'High Performance & WebSockets',
-                desc: 'Generates upstream blocks, reverse proxy passes, and automatic WebSocket connection upgrades.'
+                name: lang === 'zh' ? 'Nginx（推荐）' : 'Nginx (Recommended)',
+                tag: lang === 'zh' ? '高性能与 WebSocket 支持' : 'High Performance & WebSockets',
+                desc: lang === 'zh' ? '生成 upstream 负载均衡块、反向代理转发以及自动 WebSocket 连接升级配置。' : 'Generates upstream blocks, reverse proxy passes, and automatic WebSocket connection upgrades.'
               },
               {
                 id: 'apache',
                 name: 'Apache HTTP Server',
                 tag: 'mod_proxy & mod_proxy_wstunnel',
-                desc: 'Generates httpd.conf with ProxyPass, ProxyPassReverse, and mod_proxy_wstunnel enabled.'
+                desc: lang === 'zh' ? '生成包含 ProxyPass、ProxyPassReverse 与 mod_proxy_wstunnel 的 httpd.conf 配置。' : 'Generates httpd.conf with ProxyPass, ProxyPassReverse, and mod_proxy_wstunnel enabled.'
               },
               {
                 id: 'caddy',
                 name: 'Caddy',
-                tag: 'Caddyfile + automatic HTTPS ready',
-                desc: 'Generates a Caddyfile with path-based reverse proxy routes and forwarded request handling.'
+                tag: lang === 'zh' ? 'Caddyfile + 自动 HTTPS 就绪' : 'Caddyfile + automatic HTTPS ready',
+                desc: lang === 'zh' ? '生成基于路径的反向代理路由与请求头转发的 Caddyfile。' : 'Generates a Caddyfile with path-based reverse proxy routes and forwarded request handling.'
               },
               {
                 id: 'traefik',
                 name: 'Traefik',
-                tag: 'File provider routing',
-                desc: 'Generates static entrypoint settings and dynamic router/service definitions in YAML.'
+                tag: lang === 'zh' ? '基于文件的动态路由' : 'File provider routing',
+                desc: lang === 'zh' ? '生成静态入口配置与 YAML 格式的动态路由/服务定义。' : 'Generates static entrypoint settings and dynamic router/service definitions in YAML.'
               },
               {
                 id: 'none',
-                name: 'None (Direct Ports)',
-                tag: 'Direct Host Mapping',
-                desc: 'No gateway container. Each application service is reached directly via its assigned host port.'
+                name: lang === 'zh' ? '无代理（直连端口）' : 'None (Direct Ports)',
+                tag: lang === 'zh' ? '直接映射宿主机端口' : 'Direct Host Mapping',
+                desc: lang === 'zh' ? '不启用网关容器，每个应用服务直接通过分配的宿主机端口访问。' : 'No gateway container. Each application service is reached directly via its assigned host port.'
               }
             ].map(item => {
               const isSelected = proxy.type === item.id
@@ -121,7 +121,7 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
               <p className="text-[11px] text-zinc-400">{t.proxyPortDesc}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono text-zinc-400">Port:</span>
+              <span className="text-xs font-mono text-zinc-400">{lang === 'zh' ? '端口：' : 'Port:'}</span>
               <input
                 type="number"
                 value={proxy.httpPort}
@@ -137,15 +137,15 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
           <div className="bg-surface-900 border border-surface-700 rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-surface-700 bg-surface-950 flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-bold text-white">Application Route Mappings</h4>
-                <p className="text-[11px] text-zinc-400">Define path prefixes routing to each application</p>
+                <h4 className="text-xs font-bold text-white">{lang === 'zh' ? '应用路由映射' : 'Application Route Mappings'}</h4>
+                <p className="text-[11px] text-zinc-400">{lang === 'zh' ? '为每个应用配置路由路径前缀' : 'Define path prefixes routing to each application'}</p>
               </div>
             </div>
 
             <div className="divide-y divide-surface-750">
               {apps.length === 0 ? (
                 <div className="p-6 text-center text-xs text-zinc-500 font-mono">
-                  No applications added to stack.
+                  {lang === 'zh' ? '应用栈中尚未添加任何应用。' : 'No applications added to stack.'}
                 </div>
               ) : (
                 apps.map(app => {
@@ -166,7 +166,7 @@ export const ProxyConfigurator: React.FC<ProxyConfiguratorProps> = ({
 
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-zinc-400 text-[11px]">Path:</span>
+                          <span className="text-zinc-400 text-[11px]">{lang === 'zh' ? '路径：' : 'Path:'}</span>
                           <input
                             type="text"
                             value={app.routePrefix}

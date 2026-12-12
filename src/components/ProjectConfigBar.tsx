@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { Folder, FolderCheck, AlertCircle, HardDriveDownload, ShieldAlert } from 'lucide-react'
 import { validateFolderName, validatePath, joinPaths } from '../utils/pathValidation'
-import { useI18n } from '../i18n'
+import { useI18n, localizeValidation } from '../i18n'
 
 interface ProjectConfigBarProps {
   projectName: string
@@ -21,7 +21,7 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
   useUnifiedWorkspace,
   setUseUnifiedWorkspace,
 }) => {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [dirStatus, setDirStatus] = useState<{
     exists: boolean
     empty: boolean
@@ -35,12 +35,12 @@ export const ProjectConfigBar: React.FC<ProjectConfigBarProps> = ({
   // Validate Project Name
   const nameValidation = validateFolderName(projectName, 'project')
   const hasNameError = !nameValidation.valid
-  const nameErrorText = nameValidation.error || ''
+  const nameErrorText = localizeValidation(nameValidation.error, lang)
 
   // Validate Parent Directory Path
   const pathValidation = validatePath(parentDir)
   const hasPathError = Boolean(parentDir.trim() && !pathValidation.valid)
-  const pathErrorText = pathValidation.error || ''
+  const pathErrorText = localizeValidation(pathValidation.error, lang)
 
   // Intelligently compute destination path preserving OS separator
   const targetPath = parentDir.trim() && projectName.trim()

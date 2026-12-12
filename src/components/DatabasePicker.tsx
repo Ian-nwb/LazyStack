@@ -3,7 +3,7 @@ import { Database, AlertTriangle, HardDrive, ShieldCheck, Cloud, Server, Externa
 import { SelectedDatabase, DatabaseType, CartApp, DatabaseAdminUi } from '../types'
 import { DATABASE_CATALOG, MESSAGING_CATEGORIES, isPostgresFamily } from '../data/databases'
 import { getDatabaseAdminUiCommandName, getDatabaseAdminUiOption, getDatabaseAdminUiOptions } from '../data/databaseAdminUis'
-import { useI18n } from '../i18n'
+import { useI18n, DB_CATEGORY_ZH, DB_DESC_ZH } from '../i18n'
 
 interface DatabasePickerProps {
   databases: SelectedDatabase[]
@@ -16,7 +16,7 @@ type FilterTab = 'all' | 'self-hosted' | 'messaging' | 'cloud'
 const isMessaging = (category: string) => (MESSAGING_CATEGORIES as readonly string[]).includes(category)
 
 export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDatabases, apps }) => {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all')
 
   const getNextFreePort = (basePort: number) => {
@@ -281,16 +281,16 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                       </h4>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded border ${db.badgeColor}`}>
-                          {db.category}
+                          {lang === 'zh' ? (DB_CATEGORY_ZH[db.category] || db.category) : db.category}
                         </span>
                         {db.id === 'sqlite' && (
                           <span className="text-[10px] bg-zinc-800 text-zinc-300 border border-zinc-700 px-1 rounded font-mono font-medium">
-                            Embedded
+                            {lang === 'zh' ? '嵌入式' : 'Embedded'}
                           </span>
                         )}
                         {isCloudService && (
                           <span className="text-[10px] bg-zinc-800 text-zinc-300 border border-zinc-700 px-1 rounded font-mono font-medium">
-                            Cloud
+                            {lang === 'zh' ? '云端' : 'Cloud'}
                           </span>
                         )}
                       </div>
@@ -315,7 +315,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                 </div>
 
                 <p className="text-[11px] text-zinc-400 mt-2 line-clamp-2 leading-relaxed">
-                  {db.description}
+                  {lang === 'zh' ? (DB_DESC_ZH[db.id] || db.description) : db.description}
                 </p>
 
                 {/* Instance List */}

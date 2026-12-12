@@ -244,3 +244,87 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 export function useI18n() {
   return useContext(I18nContext)
 }
+
+export const DB_CATEGORY_ZH: Record<string, string> = {
+  relational: '关系型',
+  document: '文档型',
+  'key-value': '键值存储',
+  cache: '缓存',
+  olap: '分析型 OLAP',
+  graph: '图数据库',
+  embedded: '嵌入式',
+  vector: '向量数据库',
+  search: '搜索引擎',
+  storage: '对象存储',
+  'message-broker': '消息队列',
+  auth: '身份认证',
+  devtools: '开发工具',
+  observability: '可观测性',
+  ai: '本地 AI',
+  workflow: '工作流',
+  baas: 'BaaS',
+  'cloud-db': '云数据库'
+}
+
+export const DB_DESC_ZH: Record<string, string> = {
+  sqlite: '零配置嵌入式关系型数据库，支持 ACID 事务。适合本地开发、微服务与轻量后端。',
+  postgres: '功能强大的开源关系型数据库，支持 JSONB 与 GIS 空间扩展。',
+  mysql: '快速可靠的 Web 应用标准关系型数据库。',
+  mariadb: '高性能 MySQL 替代方案，提供丰富的存储引擎。',
+  mongodb: '面向文档的 NoSQL 数据库，支持灵活的动态模式设计。',
+  redis: '内存数据存储，用于超高速缓存、发布/订阅消息与会话管理。',
+  valkey: 'Linux 基金会支持的高性能开源键值存储，可无缝替代 Redis。',
+  clickhouse: '面向实时分析报表与海量数据集的列式数据库管理系统。',
+  surrealdb: '新一代多模型云数据库（关系型、文档型、图模型），原生支持 GraphQL。',
+  neo4j: '原生图数据库引擎，支持 Cypher 查询语言与图分析。',
+  qdrant: '高性能向量搜索引擎与数据库，适用于 AI 嵌入、语义检索与 RAG 流程。',
+  meilisearch: '超快且支持拼写容错的全文搜索引擎，提供直观 REST API 与即时分面过滤。',
+  minio: '高性能分布式 S3 对象存储套件，内置 :9001 端口 Web 管理控制台。',
+  scylladb: '使用 C++ 重写的 Apache Cassandra，为高吞吐分布式 NoSQL 提供亚毫秒级 P99 延迟。',
+  rabbitmq: '经过实战检验的 AMQP 消息代理，内置 :15672 管理面板，适合事件驱动解耦系统。',
+  kafka: '分布式事件流平台，用于高吞吐发布/订阅、实时分析与事件驱动微服务。',
+  memcached: '简单极速的内存键值缓存，用于会话与查询结果缓存。',
+  mosquitto: '轻量级物联网 MQTT 消息代理，在 :9001 端口支持 WebSockets。',
+  redpanda: '单二进制兼容 Kafka 的流式平台，:19092 提供 Kafka API，:9644 提供管理 API。',
+  cockroachdb: '兼容 PostgreSQL 的分布式 SQL 数据库，单节点开发模式，:8080 提供控制台。',
+  opensearch: 'Elasticsearch 的开源分支，用于全文搜索、日志与分析（开发模式关闭安全插件）。',
+  influxdb: '用于指标、传感器数据与事件的时序数据库，内置 UI 与令牌认证。',
+  nats: '轻量高性能消息系统，内置 JetStream 持久化与 :8222 监控端点。',
+  timescaledb: '基于 PostgreSQL 的时序数据库，支持超表、连续聚合与压缩，兼容 Postgres 驱动。',
+  pgvector: '集成 pgvector 扩展的 PostgreSQL 17，在关系数据旁支持向量嵌入与相似度检索。',
+  dragonfly: '多线程内存存储，兼容 Redis 与 Memcached，可通过 REDIS_URL 无缝接入。',
+  keycloak: '开源身份认证服务。LazyStack 自动导入领域与每应用一个 OIDC 客户端及 dev 用户。',
+  mailpit: '捕获应用通过 SMTP 发送的所有邮件并在 :8025 Web 收件箱展示。',
+  localstack: '在单一端口模拟 S3、SQS、SNS、DynamoDB、Lambda 等 AWS 服务。',
+  'dynamodb-local': '本地 DynamoDB 兼容服务，应用自动注入 AWS 端点与测试凭证。',
+  seaweedfs: 'Apache-2.0 分布式文件与对象存储，在 :8333 提供 S3 API。',
+  typesense: '快速且支持拼写容错的搜索引擎，提供简洁 API 与即时检索。',
+  elasticsearch: '单节点开发模式 Elasticsearch（关闭安全校验，512 MB 堆内存）。',
+  'otel-lgtm': '单容器集成 OpenTelemetry 收集器、Grafana (:3300)、Loki、Tempo 与 Prometheus。',
+  ollama: '本地运行开源大模型（Llama、Qwen、Mistral、Gemma）并提供 HTTP API。',
+  temporal: 'Temporal 开发服务器与 :8233 Web UI，用于持久化工作流与后台任务。',
+  'firebase-emulator': '离线运行 Firebase Auth、Firestore 与 Storage 模拟器及 :4000 管理界面。',
+  'supabase-local': '通过 Supabase CLI 在本地运行完整 Supabase 栈（Postgres、Auth、Studio :54323）。',
+  supabase: '开源 Firebase 替代品，提供托管 Postgres、实时订阅、认证、边缘函数与 S3 存储。',
+  firebase: 'Google 应用开发平台，包含 Firestore NoSQL、认证、云存储、托管与云函数。',
+  planetscale: '基于 Vitess 的无服务器 MySQL 平台，支持分支与无锁架构变更。',
+  neon: '支持自动扩缩容、分支与无上限存储的无服务器 Postgres，闲置时自动缩容至零。',
+  turso: '基于 libSQL 构建的边缘托管 SQLite 兼容数据库，支持多区域与嵌入式副本。',
+  upstash: '按请求计费的无服务器 Redis 与 Kafka，提供 REST API 与全球复制。',
+  appwrite: '开箱即用的自托管或云端后端服务，集成了数据库、认证、函数、存储与实时事件。',
+  convex: '全栈 TypeScript 后端，提供实时响应式查询、无服务器函数、文件存储与自动缓存。',
+  pocketbase: '单 Go 二进制开源后端：内嵌 SQLite、实时订阅、认证、文件存储与管理后台。'
+}
+
+export function localizeValidation(msg: string | undefined, lang: Lang): string {
+  if (!msg) return ''
+  if (lang === 'en') return msg
+  return msg
+    .replace(/^Parent location:\s*/, '父目录：')
+    .replace('Project name cannot be empty', '项目名称不能为空')
+    .replace('Folder name cannot be empty', '文件夹名称不能为空')
+    .replace('Location path cannot be empty', '路径不能为空')
+    .replace('Folder name cannot be "." or ".."', '文件夹名称不能为 "." 或 ".."')
+    .replace(/^App folder '([^']+)': /, "应用目录 '$1'：")
+}
+

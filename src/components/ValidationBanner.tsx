@@ -3,7 +3,7 @@ import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { ProjectSettings } from '../types'
 import { validateFolderName, validatePath } from '../utils/pathValidation'
 import { applyPortMoves, applyPortSuggestions, collectPortUses, describePortConflict, findPortConflicts, findReservedPortWarnings, planMachinePortMoves } from '../utils/portCheck'
-import { useI18n } from '../i18n'
+import { useI18n, localizeValidation } from '../i18n'
 
 type PortProbe = { port: number; inUse: boolean; process?: string }
 
@@ -24,7 +24,7 @@ interface ValidationBannerProps {
 }
 
 export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, onGenerate, generateLabel, onApplyPortFixes }) => {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const [machineWarnings, setMachineWarnings] = useState<string[]>([])
   const [probing, setProbing] = useState(false)
   const [busyPorts, setBusyPorts] = useState<number[]>([])
@@ -118,7 +118,7 @@ export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, on
           <div className="flex items-center gap-2 text-rose-300 text-xs font-mono">
             <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
             <span className="font-bold text-rose-200">{t.issues(errors.length)}</span>
-            <span className="truncate max-w-[60vw] sm:max-w-xl text-rose-300" title={errors.join(' | ')}>{errors[0]}</span>
+            <span className="truncate max-w-[60vw] sm:max-w-xl text-rose-300" title={errors.join(' | ')}>{localizeValidation(errors[0], lang)}</span>
           </div>
         ) : warnings.length > 0 ? (
           <div className="flex items-center gap-2 text-zinc-300 text-xs font-mono">
