@@ -5,3 +5,5 @@ Rust Loco
 Cangjie
 MoonBit
 Taichi
+Cangjie Spire
+Cjoy
