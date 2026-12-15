@@ -191,7 +191,7 @@ export const TECH_DESC_ZH: Record<string, string> = {
   'laravel-rust': '官方 Laravel for Rust（基于 Axum + Tokio 的 laravel-rust）：编译期检查的路由、类型化模型、Inertia、队列与迁移。',
   'rust-rune': '处理逻辑为可热编辑 Rune 脚本的 Rust HTTP 服务：Rune 是一门可嵌入、动态类型、语法类似 Rust 并支持异步的语言。',
   'groovy-springboot': '用 Groovy 4 编写的 Spring Boot 4 REST 服务，使用 Gradle Groovy DSL 构建（start.spring.io 布局）。',
-  'groovy-micronaut': 'Groovy 版 Micronaut 5 服务：编译期依赖注入、Netty HTTP 服务器与声明式 HTTP 客户端测试。',
+  'groovy-micronaut': '基于 Java 25 的 Groovy 版 Micronaut 5 服务：编译期依赖注入、Netty HTTP 服务器与声明式 HTTP 客户端测试。',
   'groovy-grails': 'Apache Grails 8 REST API：约定优于配置的 Groovy 框架，基于 Spring Boot，提供 GORM 与 JSON 视图。',
   'vb-aspnet': '用 Visual Basic .NET 编写、运行于 .NET 10 的 ASP.NET Core 极简 API。',
   'pascal-fpweb': '基于 Free Pascal 标准 fpWeb 单元（fphttpapp + httproute）的 HTTP 服务；可在 Lazarus 中打开，Delphi 风格的 Object Pascal。',
