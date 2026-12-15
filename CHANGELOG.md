@@ -5,6 +5,15 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.1] - 2026-12-15
+
+### Fixed
+- Rune starter (`rust-rune`): the server now reads the request headers before responding, so clients no longer get a connection reset, and 500 error bodies stay valid JSON.
+- `import`: Taichi is checked after the Python web frameworks, so a FastAPI or Django app that also uses Taichi is no longer detected as a Taichi project.
+
+### Added
+- Manual-setup guides (post-generate popup and README) for Cangjie / CJoy / Spire (SDK and stdx), MoonBit, Taichi, Android (Jetpack Compose), ArkUI, Hippy and Lynx.
+
 ## [4.1.0] - 2026-12-15
 
 ### Added

@@ -136,7 +136,6 @@ const GO_RULES: Rule[] = [
   [/go-chi\/chi/, 'go-chi']
 ]
 const PY_RULES: Rule[] = [
-  [/^\s*taichi\b/im, 'python-taichi'],
   [/^\s*django-ninja\b/im, 'python-django-ninja'],
   [/^\s*dash\b/im, 'python-dash'],
   [/^\s*python-fasthtml\b/im, 'python-fasthtml'],
@@ -158,7 +157,9 @@ const PY_RULES: Rule[] = [
   [/^\s*reflex\b/im, 'python-reflex'],
   [/^\s*nicegui\b/im, 'python-nicegui'],
   [/^\s*starlette\b/im, 'python-starlette'],
-  [/^\s*anvil-uplink\b/im, 'python-anvil']
+  [/^\s*anvil-uplink\b/im, 'python-anvil'],
+  // Last: Taichi is a compute library that web apps may also depend on.
+  [/^\s*taichi\b/im, 'python-taichi']
 ]
 const JVM_RULES: Rule[] = [
   [/io\.quarkus/, 'java-quarkus'],

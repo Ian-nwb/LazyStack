@@ -2188,12 +2188,20 @@ fn main() -> std::io::Result<()> {
     println!("[LazyStack] ${c.name} (Rune) listening on :{port}");
     for stream in listener.incoming() {
         let mut stream = stream?;
-        let mut request_line = String::new();
-        BufReader::new(&stream).read_line(&mut request_line)?;
-        let path = request_line.split_whitespace().nth(1).unwrap_or("/").to_string();
+        let path = {
+            let mut reader = BufReader::new(&stream);
+            let mut request_line = String::new();
+            reader.read_line(&mut request_line)?;
+            // Drain the headers: closing a socket with unread input makes the kernel send RST instead of FIN.
+            let mut header = String::new();
+            while reader.read_line(&mut header)? > 2 {
+                header.clear();
+            }
+            request_line.split_whitespace().nth(1).unwrap_or("/").to_string()
+        };
         let (status, body) = match handle(&path) {
             Ok(body) => ("200 OK", body),
-            Err(error) => ("500 Internal Server Error", format!("{{\\"error\\":\\"{}\\"}}", error.to_string().replace('"', "'"))),
+            Err(error) => ("500 Internal Server Error", format!("{{\\"error\\":\\"{}\\"}}", error.to_string().replace('\\\\', "/").replace('"', "'").replace('\\n', " "))),
         };
         let response = format!("HTTP/1.1 {status}\\r\\nContent-Type: application/json\\r\\nContent-Length: {}\\r\\nConnection: close\\r\\n\\r\\n{body}", body.len());
         stream.write_all(response.as_bytes())?;

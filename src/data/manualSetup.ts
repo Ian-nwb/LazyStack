@@ -186,6 +186,57 @@ export function getAppManualSetup(app: Pick<CartApp, 'techId' | 'folderName' | '
         steps: ['Install V from https://github.com/vlang/v and run `sudo ./v symlink`.', 'Run `v run .` in the app folder.'],
         docs: 'https://docs.vlang.io/introduction.html#install-from-source'
       }
+    case 'cangjie-http':
+    case 'cangjie-cjoy':
+    case 'cangjie-spire': {
+      const sdk = app.techId === 'cangjie-spire' ? '1.1.0' : '1.2.0'
+      return {
+        reason: `Cangjie 1.x keeps HTTP in the separate stdx package, which cjpm links from \`CANGJIE_STDX_PATH\`. Neither the SDK nor stdx is in a package manager.`,
+        steps: [
+          `Download the Cangjie SDK ${sdk} or newer from https://cangjie-lang.cn/en/download, unpack it (e.g. to \`~/cangjie\`) and run \`source ~/cangjie/envsetup.sh\` (Windows: \`envsetup.ps1\`). Add that line to your shell profile.`,
+          'Download the stdx release matching your SDK from https://gitcode.com/Cangjie/Cangjie-STDX and unpack it, e.g. to `~/cangjiestdx`.',
+          'Set `CANGJIE_STDX_PATH` to its static stdx folder, e.g. `export CANGJIE_STDX_PATH=$HOME/cangjiestdx/linux_x86_64_cjnative/static/stdx`.',
+          'In the app folder run `cjpm update`, then `cjpm run`.'
+        ],
+        docs: 'https://cangjie-lang.cn/en/docs'
+      }
+    }
+    case 'moonbit-app':
+      return {
+        reason: 'The MoonBit toolchain is installed with its own script, not a package manager.',
+        steps: ['Linux/macOS: `curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash`. Windows (PowerShell): `irm https://cli.moonbitlang.com/install/powershell.ps1 | iex`.', 'Make sure `~/.moon/bin` is on PATH, then run `moon test` and `moon run src/main` in the app folder.'],
+        docs: 'https://www.moonbitlang.com/download/'
+      }
+    case 'python-taichi':
+      return {
+        reason: 'Taichi ships prebuilt wheels only for some Python versions, and its GPU backends need the matching drivers.',
+        steps: ['Create the virtual environment with Python 3.10–3.12 (newer Pythons may not have Taichi wheels yet), then `pip install -r requirements.txt`.', 'For GPU runs install CUDA, Vulkan or Metal drivers; otherwise set `TI_ARCH=cpu`.', 'Run `python main.py`.'],
+        docs: 'https://docs.taichi-lang.org/docs/hello_world'
+      }
+    case 'android-compose':
+      return {
+        reason: 'Android apps build against the Android SDK and run on an emulator or a device, not in Docker.',
+        steps: ['Install Android Studio (Android SDK, platform-tools and an emulator image).', 'Set `ANDROID_HOME` to the SDK folder, or create `local.properties` in the app folder with `sdk.dir=/path/to/Android/Sdk`.', 'Start an emulator or connect a phone with USB debugging, then run `gradle installDebug`.', 'An emulator reaches services on your computer at `10.0.2.2`, not `localhost`.'],
+        docs: 'https://developer.android.com/studio'
+      }
+    case 'arkui-app':
+      return {
+        reason: 'HarmonyOS apps need DevEco Studio (HarmonyOS SDK, ohpm, hvigorw) and a signing config to run on a device or emulator.',
+        steps: ['Install DevEco Studio and open the app folder in it; let it sync the project and download the SDK.', 'Generate a debug signature: File > Project Structure > Signing Configs > Automatically generate signature (requires a Huawei ID).', 'Start an emulator or connect a device, then run the `entry` module (or `hvigorw assembleHap` from the terminal).'],
+        docs: 'https://developer.huawei.com/consumer/en/deveco-studio/'
+      }
+    case 'hippy-app':
+      return {
+        reason: 'This folder holds the Hippy JavaScript bundle; it runs inside a native Android or iOS host app that embeds the Hippy SDK.',
+        steps: ['Create or use a native host app with the Hippy SDK (the official Hippy repository has Android and iOS demo hosts).', `Run \`npm install\` and \`npm run dev\`; the dev bundle is served on port ${app.port} for the host app's debug mode.`, 'For release builds run `npm run build` and copy the output bundle into the host app\'s assets.'],
+        docs: 'https://openhippy.com/'
+      }
+    case 'lynx-app':
+      return {
+        reason: 'Lynx bundles are opened in the Lynx Explorer app (or a native app embedding Lynx), not in a browser.',
+        steps: ['Install Lynx Explorer on an Android device/emulator or the iOS Simulator (see the quick start).', 'Run `npm install` and `npm run dev`, then open the printed bundle URL or scan the QR code in Lynx Explorer.', 'On a physical phone, keep it on the same network as your computer.'],
+        docs: 'https://lynxjs.org/guide/start/quick-start.html'
+      }
     case 'sql-migrations':
       return {
         reason: 'Migrations run against a database you point them at.',

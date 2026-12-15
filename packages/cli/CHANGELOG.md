@@ -1,5 +1,11 @@
 # LazyStack CLI changelog
 
+## 4.1.1
+
+- Fixed the Rune starter's HTTP handling (drains request headers; JSON-safe error bodies).
+- `import` no longer mistakes Python web apps that use Taichi for Taichi projects.
+- Manual-setup steps for Cangjie, CJoy, Spire, MoonBit, Taichi, Android Compose, ArkUI, Hippy and Lynx in generated READMEs.
+
 ## 4.1.0
 
 - Added 6 frameworks (195 frameworks in total): Rune (Rust scripting), Cangjie (stdx net.http), CJoy, Spire (天擎), MoonBit and Taichi (`list`, `search`, `scaffold`, `import`).
