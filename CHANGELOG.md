@@ -5,15 +5,27 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-15
+
+### Added
+- **6 new frameworks** (195 frameworks in total):
+  - **Rust**: **Rune** scripting (`rust-rune`): an HTTP service whose handler is a hot-reloaded `.rn` script
+  - **Cangjie (仓颉, host-only)**: stdx **net.http** (`cangjie-http`), **CJoy** (`cangjie-cjoy`), **Spire 天擎** (`cangjie-spire`). They need the Cangjie SDK plus stdx (`CANGJIE_STDX_PATH`)
+  - **MoonBit** (`moonbit-app`, host-only), **Taichi** GPU compute for Python (`python-taichi`, host-only)
+- Environment audit checks `moon`, `cjc` and `cjpm`, and adds `~/.moon/bin` and the Cangjie SDK (`$CANGJIE_HOME` or `~/cangjie`) to PATH. `moon` can be installed in one click on Linux and macOS
+- `import` recognizes Rune, Cangjie / CJoy / Spire (`cjpm.toml`), MoonBit (`moon.mod.json`) and Taichi projects
+- Updated the showcase site for v4.1.0 and 195 frameworks
+
 ## [4.0.0] - 2026-12-12 (The Chinese Update)
 
 ### Added
-- **11 new frameworks** (189 frameworks in total):
+- **13 new frameworks** (189 frameworks in total):
   - **Go**: ByteDance **Hertz** (`go-hertz`), ByteDance **Kitex** (`go-kitex`), Bilibili **Kratos** (`go-kratos`)
   - **Java**: **Apache Dubbo** on Spring Boot (`java-dubbo`)
   - **Frontend / Fullstack**: ByteDance **Modern.js** (`modernjs`), Ant Group **UmiJS** (`umijs`)
   - **Node.js**: Alibaba **Egg.js** (`node-egg`, TypeScript & JavaScript flavors), Alibaba **MidwayJS** (`ts-midway`)
   - **Mobile / Cross-platform (host-only)**: Tencent **Hippy** (`hippy-app`), HarmonyOS **ArkUI** (`arkui-app`, ArkTS), ByteDance **Lynx** (`lynx-app`, ReactLynx)
+  - **Laravel**: **Laravel (Go)** (`laravel-go`), **Laravel (Rust)** (`laravel-rust`)
 - **Simplified Chinese UI localization** in the Electron desktop app (starts in English, with an `EN / 中文` toggle in the header).
 - **Chinese README** ([`README.zh-CN.md`](README.zh-CN.md)) linked from [`README.md`](README.md).
 - Updated the showcase site (`showcase/index.html`) for v4.0.0 and 189 frameworks.

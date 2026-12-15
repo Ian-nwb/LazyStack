@@ -30,14 +30,14 @@
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 4.0.0 (The Chinese Update).** Adds 11 frameworks from the Chinese & cloud-native ecosystem — ByteDance Hertz, Kitex, Modern.js and Lynx, Bilibili Kratos, Apache Dubbo, Ant Group UmiJS, Alibaba Egg.js and MidwayJS, Tencent Hippy, and HarmonyOS ArkUI (189 frameworks total) — plus Chinese (`简体中文`) UI localization in the Electron app and a [Chinese README](README.zh-CN.md). 3.0.4 added LoopBack 4, Encore.ts, Phalcon and Robyn, Laravel + Go/Rust presets, and local Supabase and Firebase emulators. See the [changelog](CHANGELOG.md).
+**Current version: 4.1.0.** Adds 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python. The environment audit now checks the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
 
 ## Download
 
 | Platform | Package |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.0.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack-4.0.0.AppImage) |
-| Windows x64 | [`LazyStack.4.0.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack.4.0.0.exe) (portable) |
+| Linux x64 | [`LazyStack-4.1.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.0/LazyStack-4.1.0.AppImage) |
+| Windows x64 | [`LazyStack.4.1.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.0/LazyStack.4.1.0.exe) (portable) |
 | macOS |package not yet available (sponsor me a Macbook for app signature) |
 
 The CLI is on npm: `npx lazystack --help`.
@@ -112,15 +112,15 @@ Based on Flavio Copes's [Where to host your app](https://flaviocopes.com/where-t
 
 ## Supported frameworks, databases and tools
 
-LazyStack ships **189 frameworks** in 36 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 8 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
+LazyStack ships **195 frameworks** in 38 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 8 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
 
-### Frameworks (189)
+### Frameworks (195)
 
 | Language | Frameworks and app types |
 | --- | --- |
 | JavaScript / TypeScript | Vanilla Node.js (http) (backend), Deno 2.0 (Native Server / Oak) (backend), Deno (Fresh Framework) (full-stack), Bun (ElysiaJS) (backend), Express (backend), Fastify (backend), NestJS (backend), Hono (backend), Next.js (App Router) (full-stack), Nuxt 3 (Vue Fullstack) (full-stack), Remix / React Router v7 (full-stack), SvelteKit (full-stack), Astro (Content & Islands) (full-stack), React 19 + Vite (frontend), React + MUI (Material UI) (frontend), Vue.js 3 + Vite (frontend), Angular 18+ (frontend), SolidJS + Vite (frontend), Qwik + Qwik City (frontend), Inferno (React-Compatible) (frontend), Ionic (Capacitor Mobile) (desktop/mobile), Capacitor (Web to Native) (desktop/mobile), Electron Desktop Client (desktop/mobile), React Native (Expo) (desktop/mobile), Google Apps Script (worker), AssemblyScript (Wasm) (worker), TanStack Start (React) (full-stack), SolidStart (full-stack), Lit (Web Components) (frontend), Quasar (Vite) (frontend), Svelte + Vite (frontend), Preact + Vite (frontend), Gatsby (frontend), Vike (React) (frontend), RedwoodJS (full-stack), Blitz.js (full-stack), Meteor (full-stack), Next.js + tRPC (full-stack), AdonisJS (backend), Koa (backend), Bun (Bun.serve) (backend), Eleventy (static site), Docusaurus (static site), VitePress (static site), Alpine.js + Vite (frontend), React + Tailwind + shadcn/ui (frontend), Astro Starlight (Docs) (static site), Cloudflare Workers (Hono) (backend), Browser Extension (WXT) (desktop/mobile), Nitro (UnJS) (backend), hapi (backend), Directus (headless CMS) (backend), Ember.js (Octane) (frontend), Strapi 5 (headless CMS) (backend), Payload 3 (headless CMS) (full-stack), Feathers 5 (backend), LoopBack 4 (backend), Encore.ts (backend), Modern.js (full-stack), UmiJS (frontend), Egg.js (backend), MidwayJS (backend), Hippy (desktop/mobile), Lynx (ReactLynx) (desktop/mobile) |
-| Python | Vanilla Python (WSGI) (backend), Python (FastAPI) (backend), Python (Django) (full-stack), Python (Flask) (backend), Reflex (Python Full-Stack UI) (full-stack), NiceGUI (Python Web UI) (full-stack), Anvil (Hosted Python Full-Stack) (full-stack), Python (Litestar) (backend), Python (Sanic) (backend), Python (Starlette) (backend), Python (Tornado) (backend), Python (Pyramid) (backend), Python (Streamlit) (full-stack), Python (Gradio) (full-stack), Python (Django Ninja) (backend), Python (Plotly Dash) (full-stack), Python (FastHTML) (full-stack), MkDocs Material (static site), Python (Quart) (backend), Python (Falcon ASGI) (backend), Python (aiohttp) (backend), Python (Bottle) (backend), Python (Robyn) (backend) |
-| Rust | Rust (Actix-Web) (backend), Rust (Axum) (backend), Rust (GPUI Desktop) (desktop/mobile), Rust (Dioxus) (frontend), Rust (Slint Desktop) (desktop/mobile), Rust (Bevy Game Engine) (desktop/mobile), Rust (Yew WebAssembly) (frontend), Rust (Leptos WebAssembly) (frontend), Tauri Desktop App (Rust + Web) (desktop/mobile), Rust (Poem OpenAPI) (backend), Rust (Rocket) (backend), Rust (Loco) (backend), Rust (Warp) (backend), Rust (Salvo) (backend), Rust (Topcoat) (full-stack, experimental), Laravel (Rust) (full-stack) |
+| Python | Vanilla Python (WSGI) (backend), Python (FastAPI) (backend), Python (Django) (full-stack), Python (Flask) (backend), Reflex (Python Full-Stack UI) (full-stack), NiceGUI (Python Web UI) (full-stack), Anvil (Hosted Python Full-Stack) (full-stack), Python (Litestar) (backend), Python (Sanic) (backend), Python (Starlette) (backend), Python (Tornado) (backend), Python (Pyramid) (backend), Python (Streamlit) (full-stack), Python (Gradio) (full-stack), Python (Django Ninja) (backend), Python (Plotly Dash) (full-stack), Python (FastHTML) (full-stack), MkDocs Material (static site), Python (Quart) (backend), Python (Falcon ASGI) (backend), Python (aiohttp) (backend), Python (Bottle) (backend), Python (Robyn) (backend), Python (Taichi) (worker) |
+| Rust | Rust (Actix-Web) (backend), Rust (Axum) (backend), Rust (GPUI Desktop) (desktop/mobile), Rust (Dioxus) (frontend), Rust (Slint Desktop) (desktop/mobile), Rust (Bevy Game Engine) (desktop/mobile), Rust (Yew WebAssembly) (frontend), Rust (Leptos WebAssembly) (frontend), Tauri Desktop App (Rust + Web) (desktop/mobile), Rust (Poem OpenAPI) (backend), Rust (Rocket) (backend), Rust (Loco) (backend), Rust (Warp) (backend), Rust (Salvo) (backend), Rust (Topcoat) (full-stack, experimental), Laravel (Rust) (full-stack), Rust (Rune scripting) (backend) |
 | Go | Vanilla Go (net/http) (backend), Go (Gin) (backend), Go (Fiber) (backend), Go (Echo) (backend), Go (Chi Router) (backend), Go (Goravel) (backend), Hugo (static site), Go (templ + HTMX) (full-stack), Go (Beego) (backend), Go (Iris) (backend), Go (Buffalo) (backend), Go (Hertz) (backend), Go (Kitex) (backend), Go (Kratos) (backend), Laravel (Go) (full-stack) |
 | Java | Vanilla Java (JDK HttpServer) (backend), Java (Spring Boot 3) (backend), Java (JavaFX Desktop) (desktop/mobile), Java (Swing Desktop) (desktop/mobile), Java (Quarkus) (backend), Java (Micronaut) (backend), Java (Javalin) (backend), Java (Eclipse Vert.x) (backend), Java (Jakarta EE / WildFly) (backend), Java (Vaadin Flow) (full-stack), Java (Apache Dubbo) (backend) |
 | PHP | Vanilla PHP (backend), PHP (Laravel 12) (full-stack), PHP (Symfony 7) (full-stack), PHP (Slim 4) (backend), WordPress (full-stack), PHP (CodeIgniter 4) (backend), PHP (CakePHP 5) (full-stack), Laravel + Inertia (React) (full-stack), Laravel + Livewire (full-stack), PHP (Phalcon) (backend) |
@@ -128,6 +128,7 @@ LazyStack ships **189 frameworks** in 36 languages, **47 databases and services*
 | Kotlin | Kotlin/JS Browser Frontend (frontend), Kotlin (Ktor / Spring Boot) (backend), Compose Multiplatform (Desktop) (desktop/mobile), Android (Jetpack Compose) (desktop/mobile), Kotlin (Spring Boot) (backend) |
 | Ruby | Ruby (Ruby on Rails 7/8) (full-stack), Jekyll (static site), Ruby (Sinatra) (backend), Ruby (Hanami 2) (backend), Ruby (Roda) (backend) |
 | C# | C# (ASP.NET Core Web API) (backend), C# (Blazor Server/WASM) (full-stack), C# (.NET MAUI) (desktop/mobile), C# (Razor Pages) (full-stack) |
+| Cangjie | Cangjie (stdx net.http) (backend), Cangjie (CJoy) (backend), Cangjie (Spire 天擎) (backend) |
 | Swift | SwiftUI Apple Client (desktop/mobile), Swift (Vapor 4) (backend), Swift (Hummingbird 2) (backend) |
 | Goose | Goose (Vanilla) (worker), Goose (HTTP) (backend, experimental) |
 | HTML / CSS / JS | Vanilla HTML5 / CSS3 / JS (frontend), HTMX + Modern Web (frontend) |
@@ -147,6 +148,7 @@ LazyStack ships **189 frameworks** in 36 languages, **47 databases and services*
 | Haskell | Haskell (Scotty / Servant) (backend) |
 | Julia | Julia (Genie.jl) (backend) |
 | Lua | Lua (OpenResty / Lapis) (backend) |
+| MoonBit | MoonBit (worker) |
 | Nim | Nim (HappyX) (backend) |
 | OCaml | OCaml (Dream) (backend) |
 | Perl | Perl (Mojolicious) (backend) |

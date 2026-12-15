@@ -1,8 +1,13 @@
 # LazyStack CLI changelog
 
+## 4.1.0
+
+- Added 6 frameworks (195 frameworks in total): Rune (Rust scripting), Cangjie (stdx net.http), CJoy, Spire (天擎), MoonBit and Taichi (`list`, `search`, `scaffold`, `import`).
+- `doctor` checks for `moon`, `cjc` and `cjpm`.
+
 ## 4.0.0
 
-- Added 11 frameworks (189 frameworks in total): Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js (TS & JS), MidwayJS, Hippy, ArkUI, and Lynx (`list`, `search`, `scaffold`, `import`).
+- Added 13 frameworks (189 frameworks in total): Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js (TS & JS), MidwayJS, Hippy, ArkUI, Lynx, Laravel (Go) and Laravel (Rust) (`list`, `search`, `scaffold`, `import`).
 - Updated the desktop app with Simplified Chinese localization and added `README.zh-CN.md`.
 
 ## 3.0.4

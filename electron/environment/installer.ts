@@ -174,6 +174,7 @@ function userBinDirs(id: string): string[] {
     case 'flutter': return [path.join(home, 'development', 'flutter', 'bin')]
     case 'gleam': return [path.join(home, '.local', 'bin')]
     case 'nim': return [path.join(home, '.nimble', 'bin')]
+    case 'moon': return [path.join(home, '.moon', 'bin')]
     case 'julia': return [path.join(home, '.juliaup', 'bin')]
     default: return []
   }

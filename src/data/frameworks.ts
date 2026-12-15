@@ -2682,6 +2682,93 @@ export const TECH_CATALOG: TechItem[] = [
       { binary: 'rustc', label: 'Rust Compiler', installHint: 'https://rustup.rs/' },
       { binary: 'cargo', label: 'Cargo (Rust PM)', installHint: 'Installed with rustup' }
     ]
+  },
+  {
+    id: 'rust-rune',
+    name: 'Rust (Rune scripting)',
+    language: 'Rust',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Rust HTTP service whose handlers are hot-editable Rune scripts: an embeddable, dynamically typed language with a Rust-like syntax and async support.',
+    badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+    requires: [
+      { binary: 'rustc', label: 'Rust Compiler', installHint: 'https://rustup.rs/' },
+      { binary: 'cargo', label: 'Cargo (Rust PM)', installHint: 'Installed with rustup' }
+    ]
+  },
+  {
+    id: 'cangjie-http',
+    name: 'Cangjie (stdx net.http)',
+    language: 'Cangjie',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    hostOnly: true,
+    description: 'Huawei Cangjie (仓颉) HTTP service on the stdx net.http ServerBuilder, built and tested with cjpm.',
+    badgeColor: 'bg-red-500/20 text-red-300 border-red-500/40',
+    requires: [
+      { binary: 'cjc', label: 'Cangjie SDK (cjc) + stdx', installHint: 'https://cangjie-lang.cn/en/download' },
+      { binary: 'cjpm', label: 'cjpm (Cangjie PM)', installHint: 'Installed with the Cangjie SDK' }
+    ]
+  },
+  {
+    id: 'cangjie-cjoy',
+    name: 'Cangjie (CJoy)',
+    language: 'Cangjie',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    hostOnly: true,
+    description: 'CJoy: lightweight, high-performance Cangjie web framework with REST and macro routing, middleware, JSON, parameter validation and MCP.',
+    badgeColor: 'bg-red-500/20 text-red-300 border-red-500/40',
+    requires: [
+      { binary: 'cjc', label: 'Cangjie SDK (cjc) + stdx', installHint: 'https://cangjie-lang.cn/en/download' },
+      { binary: 'cjpm', label: 'cjpm (Cangjie PM)', installHint: 'Installed with the Cangjie SDK' }
+    ]
+  },
+  {
+    id: 'cangjie-spire',
+    name: 'Cangjie (Spire 天擎)',
+    language: 'Cangjie',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    hostOnly: true,
+    description: 'Spire (天擎): ASP.NET Core-style Cangjie web framework with WebHost, minimal-API routing, middleware, DI, auth and OpenAPI modules.',
+    badgeColor: 'bg-red-500/20 text-red-300 border-red-500/40',
+    requires: [
+      { binary: 'cjc', label: 'Cangjie SDK (cjc) + stdx', installHint: 'https://cangjie-lang.cn/en/download' },
+      { binary: 'cjpm', label: 'cjpm (Cangjie PM)', installHint: 'Installed with the Cangjie SDK' }
+    ]
+  },
+  {
+    id: 'moonbit-app',
+    name: 'MoonBit',
+    language: 'MoonBit',
+    category: 'systems',
+    role: 'worker',
+    defaultPort: 0,
+    hostOnly: true,
+    description: 'MoonBit module (moon.mod.json) with a library package, inline tests and a main package; compiles to WebAssembly, JS or native.',
+    badgeColor: 'bg-violet-500/20 text-violet-300 border-violet-500/40',
+    requires: [
+      { binary: 'moon', label: 'MoonBit toolchain (moon)', installHint: 'curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash' }
+    ]
+  },
+  {
+    id: 'python-taichi',
+    name: 'Python (Taichi)',
+    language: 'Python',
+    category: 'scripting',
+    role: 'worker',
+    defaultPort: 0,
+    hostOnly: true,
+    description: 'Taichi Lang GPU/CPU parallel compute in Python: @ti.kernel functions JIT-compiled to CUDA, Vulkan, Metal or CPU, plus pytest.',
+    badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+    requires: [
+      { binary: 'python3', label: 'Python 3.10-3.12', installHint: 'https://www.python.org/downloads/' }
+    ]
   }
 ]
 

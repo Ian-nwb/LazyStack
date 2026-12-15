@@ -115,6 +115,7 @@ The architecture root does not turn every service into a JavaScript package. A G
 | Egg.js / MidwayJS | Egg.js: `config/config.default.*`, `app/router.*`, `app/controller/home.*`, `test/`; MidwayJS: `bootstrap.js`, `src/configuration.ts`, `src/controller/home.controller.ts`, `test/` |
 | Hippy / ArkUI / Lynx | Host only: Hippy (`scripts/hippy-webpack.*.js`, `src/app.tsx`), ArkUI (`oh-package.json5`, `build-profile.json5`, `entry/src/main/ets/`), Lynx (`lynx.config.ts`, `src/App.tsx`) |
 | Laravel (Go) / Laravel (Rust) | Go: `go.mod` (`go.laravel.com`), `main.go`, `routes/{web,api}.go`; Rust: `Cargo.toml` (`laravel-rust`), `src/main.rs`, `src/routes/web.rs` |
+| Rune / Cangjie / CJoy / Spire / MoonBit / Taichi | Rune: `Cargo.toml` (`rune`), `src/main.rs`, `scripts/app.rn`; Cangjie, CJoy, Spire (host only, stdx via `CANGJIE_STDX_PATH`): `cjpm.toml`, `src/main.cj`, `src/main_test.cj`; MoonBit (host only): `moon.mod.json`, `src/lib/`, `src/main/`; Taichi (host only): `requirements.txt`, `kernels.py`, `main.py`, `tests/` |
 | Spring Boot, Kotlin (3.0) | `settings.gradle.kts`, `build.gradle.kts`, `src/main/kotlin/<pkg>/Application.kt`, `src/test/kotlin/`, `src/main/resources/application.properties` |
 
 Desktop, mobile, browser-extension and hosted apps (GPUI, Slint, Bevy, Dioxus, JavaFX, Swing, Electron, Tauri, Flutter, SwiftUI, WXT, Anvil, Apps Script) always run on the host and never get a Docker service.

@@ -29,14 +29,14 @@
 
 LazyStack 是一款用于快速启动多语言全栈项目的桌面应用与命令行工具。你可以将 React 前端、FastAPI 服务、Go 微服务、Expo 移动应用与 PostgreSQL、Redis 自由组合，选择一种架构布局，即可生成遵循各框架原生规范的项目树，并通过 `npm run dev` 一键启动整个技术栈。
 
-**当前版本：4.0.0（中文生态更新）。** 新增 11 个主流框架（总计 **189 个框架**）：字节跳动 **Hertz**、**Kitex**、**Modern.js**、**Lynx (ReactLynx)**，B 站 **Kratos**，**Apache Dubbo**，蚂蚁集团 **UmiJS**，阿里巴巴 **Egg.js** 与 **MidwayJS**，腾讯 **Hippy**，以及华为鸿蒙 **ArkUI (ArkTS)**；同时为 Electron 桌面端加入简体中文界面与语言切换，并新增中文 README。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
+**当前版本：4.1.0。** 新增 6 个框架（总计 **195 个框架**）：Rust 上的 **Rune** 脚本、华为**仓颉**（stdx net.http）及 **CJoy**、**Spire 天擎** Web 框架、**MoonBit**，以及 Python **Taichi** GPU 计算；环境检测新增 MoonBit 与仓颉工具链。4.0.0（中文生态更新）新增 Hertz、Kitex、Kratos、Apache Dubbo、Modern.js、UmiJS、Egg.js、MidwayJS、Hippy、ArkUI、Lynx 与 Laravel (Go/Rust)，并加入简体中文界面。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 下载
 
 | 平台 | 安装包 |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.0.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack-4.0.0.AppImage) |
-| Windows x64 | [`LazyStack.4.0.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.0.0/LazyStack.4.0.0.exe)（便携版） |
+| Linux x64 | [`LazyStack-4.1.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.0/LazyStack-4.1.0.AppImage) |
+| Windows x64 | [`LazyStack.4.1.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.0/LazyStack.4.1.0.exe)（便携版） |
 | macOS | 暂未提供（需要签名证书） |
 
 CLI 已发布至 npm：`npx lazystack --help`。

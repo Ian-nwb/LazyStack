@@ -117,7 +117,8 @@ const CARGO_RULES: Rule[] = [
   [/^\s*leptos\s*=/m, 'rust-leptos'],
   [/^\s*axum\s*=/m, 'rust-axum'],
   [/^\s*actix-web\s*=/m, 'rust-actix'],
-  [/^\s*poem\s*=/m, 'rust-poem']
+  [/^\s*poem\s*=/m, 'rust-poem'],
+  [/^\s*rune\s*=/m, 'rust-rune']
 ]
 const GO_RULES: Rule[] = [
   [/go\.laravel\.com/, 'laravel-go'],
@@ -135,6 +136,7 @@ const GO_RULES: Rule[] = [
   [/go-chi\/chi/, 'go-chi']
 ]
 const PY_RULES: Rule[] = [
+  [/^\s*taichi\b/im, 'python-taichi'],
   [/^\s*django-ninja\b/im, 'python-django-ninja'],
   [/^\s*dash\b/im, 'python-dash'],
   [/^\s*python-fasthtml\b/im, 'python-fasthtml'],
@@ -249,6 +251,13 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   }
   if (has('hugo.toml') || ((has('hugo.yaml') || has('hugo.yml') || has('hugo.json')) && (has('content') || has('layouts')))) return { techId: 'hugo', confidence: 'high', evidence: 'Hugo config file' }
   if (has('gleam.toml')) return /wisp/.test(await file('gleam.toml')) ? { techId: 'gleam-wisp', confidence: 'high', evidence: 'gleam.toml depends on Wisp' } : null
+  if (has('cjpm.toml')) {
+    const cjpm = await file('cjpm.toml')
+    if (/cjoy/.test(cjpm)) return { techId: 'cangjie-cjoy', confidence: 'high', evidence: 'cjpm.toml depends on cjoy' }
+    if (/soulsoft_web_hosting/.test(cjpm)) return { techId: 'cangjie-spire', confidence: 'high', evidence: 'cjpm.toml depends on soulsoft_web_hosting' }
+    return { techId: 'cangjie-http', confidence: 'medium', evidence: 'cjpm.toml' }
+  }
+  if (has('moon.mod.json')) return { techId: 'moonbit-app', confidence: 'high', evidence: 'moon.mod.json' }
   if (has('v.mod')) return { techId: 'v-vweb', confidence: 'medium', evidence: 'v.mod' }
   if (has('manage.py')) return /django-ninja/i.test(await file('requirements.txt') + await file('pyproject.toml')) ? { techId: 'python-django-ninja', confidence: 'high', evidence: 'manage.py with django-ninja' } : { techId: 'python-django', confidence: 'high', evidence: 'manage.py' }
   if (has('rxconfig.py')) return { techId: 'python-reflex', confidence: 'high', evidence: 'rxconfig.py' }

@@ -83,6 +83,9 @@ function readWindowsRegistryPath(): string[] {
   return dirs
 }
 
+/** cjc is in the Cangjie SDK's bin/, cjpm and the other tools in tools/bin/. */
+const cangjieBins = (sdk: string) => [path.join(sdk, 'bin'), path.join(sdk, 'tools', 'bin')]
+
 // Ensure common user directories are in process.env.PATH
 export function ensureUserPathsInEnv(): void {
   const home = os.homedir()
@@ -98,6 +101,8 @@ export function ensureUserPathsInEnv(): void {
       path.join(home, '.cargo', 'bin'),
       path.join(home, '.bun', 'bin'),
       path.join(localAppData, 'Pub', 'Cache', 'bin'),
+      path.join(home, '.moon', 'bin'),
+      ...cangjieBins(process.env.CANGJIE_HOME || path.join(home, 'cangjie')),
       'C:\\src\\flutter\\bin',
       path.join(home, 'flutter', 'bin'),
       path.join(home, 'dev', 'flutter', 'bin'),
@@ -121,6 +126,8 @@ export function ensureUserPathsInEnv(): void {
       path.join(home, '.cargo', 'bin'),
       path.join(home, '.deno', 'bin'),
       path.join(home, '.local', 'bin'),
+      path.join(home, '.moon', 'bin'),
+      ...cangjieBins(process.env.CANGJIE_HOME || path.join(home, 'cangjie')),
       path.join(home, 'go', 'bin'),
       '/usr/local/go/bin',
       // Flutter / Dart SDK locations (manual installs, snap, fvm, apt dart package)
@@ -723,6 +730,36 @@ export const MONITORED_BINARIES: Array<{
       macosBrew: 'brew install gleam',
       windowsWinget: 'winget install Gleam.Gleam'
     }
+  },
+  {
+    id: 'moon',
+    name: 'MoonBit (moon)',
+    binary: 'moon',
+    category: 'compiler',
+    versionFlag: 'version',
+    installCommand: {
+      linuxFallback: 'curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash',
+      macosBrew: 'curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash'
+    }
+  },
+  {
+    // The Cangjie SDK ships as an archive from cangjie-lang.cn (no package-manager recipe); cjpm lives in its tools/bin.
+    id: 'cjc',
+    name: 'Cangjie compiler (cjc)',
+    binary: 'cjc',
+    category: 'compiler',
+    versionFlag: '--version',
+    installCommand: undefined,
+    docsUrl: 'https://cangjie-lang.cn/en/download'
+  },
+  {
+    id: 'cjpm',
+    name: 'Cangjie package manager (cjpm)',
+    binary: 'cjpm',
+    category: 'package-manager',
+    versionFlag: '--version',
+    installCommand: undefined,
+    docsUrl: 'https://cangjie-lang.cn/en/download'
   },
   {
     id: 'cabal',
