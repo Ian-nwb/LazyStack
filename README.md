@@ -30,7 +30,7 @@
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 4.1.1.** 4.1.1 fixes the Rune starter and adds setup guides for more host-only frameworks. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python. and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
+**Current version: 4.1.1.** 4.1.1 fixes the Rune starter and adds setup guides for more host-only frameworks. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
 
 ## Download
 
