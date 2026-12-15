@@ -1,3 +1,4 @@
+import { useTr } from '../i18n'
 import React, { useMemo, useRef } from 'react'
 import { ProjectSettings } from '../types'
 import { buildStackTopology } from '../utils/stackTopology'
@@ -31,9 +32,13 @@ const ExportButton: React.FC<{ onClick: () => void; children: React.ReactNode }>
   </button>
 )
 
-const EmptyBlueprint = () => <p className="text-xs text-zinc-500 border border-surface-700 p-5">Add apps or databases to preview this blueprint.</p>
+const EmptyBlueprint = () => {
+  const tr = useTr()
+  return <p className="text-xs text-zinc-500 border border-surface-700 p-5">{tr('Add apps or databases to preview this blueprint.')}</p>
+}
 
 export const ServiceDiagram: React.FC<{ settings: ProjectSettings }> = ({ settings }) => {
+  const tr = useTr()
   const svgRef = useRef<SVGSVGElement>(null)
   const topology = useMemo(() => buildStackTopology(settings), [settings])
   const isEmpty = settings.apps.length === 0 && !settings.databases.some(db => db.enabled)
@@ -41,10 +46,10 @@ export const ServiceDiagram: React.FC<{ settings: ProjectSettings }> = ({ settin
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-sm font-bold text-white">Service diagram</h2>
-        <p className="text-[11px] text-zinc-400 mt-1">Who calls whom, through which gateway route, and which data each service uses. Hover a connection for its resolved URL.</p>
+        <h2 className="text-sm font-bold text-white">{tr('Service diagram')}</h2>
+        <p className="text-[11px] text-zinc-400 mt-1">{tr('Who calls whom, through which gateway route, and which data each service uses. Hover a connection for its resolved URL.')}</p>
       </div>
-      <ExportButton onClick={() => downloadSvg(svgRef.current, `${settings.projectName || 'blueprint'}-services.svg`)}>Export SVG</ExportButton>
+      <ExportButton onClick={() => downloadSvg(svgRef.current, `${settings.projectName || 'blueprint'}-services.svg`)}>{tr('Export SVG')}</ExportButton>
       {isEmpty ? <EmptyBlueprint /> : (
         <div className="overflow-auto border border-surface-700 bg-surface-950 p-3">
           <DiagramSvg
@@ -62,6 +67,7 @@ export const ServiceDiagram: React.FC<{ settings: ProjectSettings }> = ({ settin
 }
 
 export const NetworkTopologyDiagram: React.FC<{ settings: ProjectSettings }> = ({ settings }) => {
+  const tr = useTr()
   const svgRef = useRef<SVGSVGElement>(null)
   const topology = useMemo(() => buildStackTopology(settings), [settings])
   const isEmpty = settings.apps.length === 0 && !settings.databases.some(db => db.enabled)
@@ -69,10 +75,10 @@ export const NetworkTopologyDiagram: React.FC<{ settings: ProjectSettings }> = (
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-sm font-bold text-white">Network topology</h2>
-        <p className="text-[11px] text-zinc-400 mt-1">Where each service runs, the ports it listens on and publishes, and how traffic reaches it from the browser and from other services.</p>
+        <h2 className="text-sm font-bold text-white">{tr('Network topology')}</h2>
+        <p className="text-[11px] text-zinc-400 mt-1">{tr('Where each service runs, the ports it listens on and publishes, and how traffic reaches it from the browser and from other services.')}</p>
       </div>
-      <ExportButton onClick={() => downloadSvg(svgRef.current, `${settings.projectName || 'blueprint'}-network.svg`)}>Export SVG</ExportButton>
+      <ExportButton onClick={() => downloadSvg(svgRef.current, `${settings.projectName || 'blueprint'}-network.svg`)}>{tr('Export SVG')}</ExportButton>
       {isEmpty ? <EmptyBlueprint /> : (
         <div className="overflow-auto border border-surface-700 bg-surface-950 p-3">
           <DiagramSvg
@@ -86,12 +92,13 @@ export const NetworkTopologyDiagram: React.FC<{ settings: ProjectSettings }> = (
           />
         </div>
       )}
-      <p className="text-[10px] text-zinc-500">Containers reach each other by service name on the bridge network. Host processes are reached through <code>host.docker.internal</code>; published ports are how the browser and host processes reach containers.</p>
+      <p className="text-[10px] text-zinc-500">{tr('Containers reach each other by service name on the bridge network. Host processes are reached through ')}<code>host.docker.internal</code>{tr('; published ports are how the browser and host processes reach containers.')}</p>
     </section>
   )
 }
 
 export const BlueprintMarkdownExport: React.FC<{ settings: ProjectSettings }> = ({ settings }) => {
+  const tr = useTr()
   const exportMarkdown = () => downloadFile(`${settings.projectName || 'blueprint'}-architecture.md`, renderArchitectureMarkdown(settings), 'text/markdown;charset=utf-8')
-  return <ExportButton onClick={exportMarkdown}>Export blueprint Markdown</ExportButton>
+  return <ExportButton onClick={exportMarkdown}>{tr('Export blueprint Markdown')}</ExportButton>
 }

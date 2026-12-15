@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { CheckCircle2, AlertCircle, RefreshCw, Download, ShieldAlert } from 'lucide-react'
 import { BinaryAudit } from '../../electron/environment/auditor'
-import { useI18n } from '../i18n'
+import { useI18n, useTr } from '../i18n'
 
 export const EnvironmentAuditor: React.FC = () => {
   const { t } = useI18n()
+  const tr = useTr()
   const [audits, setAudits] = useState<BinaryAudit[]>([])
   const [loading, setLoading] = useState(false)
   const [installingId, setInstallingId] = useState<string | null>(null)
@@ -128,7 +129,7 @@ export const EnvironmentAuditor: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <h4 className="text-xs font-bold text-white truncate">{item.name}</h4>
                   <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-surface-950 text-zinc-400 border border-surface-700 capitalize">
-                    {item.category}
+                    {tr(item.category)}
                   </span>
                 </div>
                 {item.installed ? (
@@ -137,7 +138,7 @@ export const EnvironmentAuditor: React.FC = () => {
                   </p>
                 ) : (
                   <p className="text-[11px] text-zinc-500 mt-0.5">
-                    Binary <code className="font-mono text-zinc-400">{item.binary}</code> not in PATH
+                    {tr('Binary')} <code className="font-mono text-zinc-400">{item.binary}</code> {tr('not in PATH')}
                   </p>
                 )}
               </div>
@@ -152,12 +153,12 @@ export const EnvironmentAuditor: React.FC = () => {
                 {installingId === item.id ? (
                   <>
                     <RefreshCw className="w-3 h-3 animate-spin text-zinc-950" />
-                    Installing...
+                    {tr('Installing...')}
                   </>
                 ) : (
                   <>
                     <Download className="w-3 h-3 text-zinc-950" />
-                    Auto-Install
+                    {tr('Auto-Install')}
                   </>
                 )}
               </button>

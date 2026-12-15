@@ -4,7 +4,7 @@ import { AppRole, ArchitecturePreset, CartApp, FolderStructureConfig, ProjectSet
 import { ARCHITECTURE_PRESETS, getDefaultStructureConfig, getRoleFolders, resolveStructurePaths } from '../data/structurePresets'
 import { validateFolderName, validateRelativeProjectPath } from '../utils/pathValidation'
 import { PlanTree } from './PlanTree'
-import { useI18n, ARCH_PRESET_ZH } from '../i18n'
+import { useI18n, ARCH_PRESET_ZH, useTr } from '../i18n'
 
 const APP_ROLES: AppRole[] = ['frontend', 'backend', 'fullstack', 'worker', 'desktop-mobile', 'static-site', 'other']
 
@@ -25,6 +25,7 @@ interface StructureCustomizerProps {
 }
 
 export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settings, onUpdateStructure }) => {
+  const tr = useTr()
   const { lang } = useI18n()
   const currentConfig: FolderStructureConfig = settings.structureConfig || getDefaultStructureConfig()
   const [newFolderName, setNewFolderName] = useState('')
@@ -205,14 +206,14 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
 
       {/* Layout preview, computed from the generator's own plan */}
       <div>
-        <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2">Resulting layout</h4>
+        <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-2">{tr("Resulting layout")}</h4>
         <PlanTree
           settings={previewSettings}
           appDetail="none"
           className="bg-surface-900 border border-surface-700 rounded-xl p-4 text-zinc-300 leading-relaxed text-xs"
-          caption={settings.apps.length === 0
+          caption={tr(settings.apps.length === 0
             ? 'Preview uses sample apps (frontend, backend, worker and desktop) because the cart is empty. It is computed from the files the generator will write.'
-            : 'Computed from the files the generator will write for your current apps.'}
+            : 'Computed from the files the generator will write for your current apps.')}
         />
       </div>
 
@@ -235,10 +236,10 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 type="text"
                 value={currentConfig.appsDir}
                 onChange={(e) => handleUpdateField('appsDir', e.target.value)}
-                placeholder="apps or services"
+                placeholder={tr("apps or services")}
                 className="w-full bg-surface-950 border border-surface-700 focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
               />
-              <span className="text-[10px] text-zinc-500">e.g. apps, services, domains, backend/services</span>
+              <span className="text-[10px] text-zinc-500">{tr("e.g. apps, services, domains, backend/services")}</span>
             </div>
 
             <div>
@@ -249,10 +250,10 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 type="text"
                 value={currentConfig.infraDir}
                 onChange={(e) => handleUpdateField('infraDir', e.target.value)}
-                placeholder="infra or deploy"
+                placeholder={tr("infra or deploy")}
                 className="w-full bg-surface-950 border border-surface-700 focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
               />
-              <span className="text-[10px] text-zinc-500">e.g. infra, deploy, k8s, docker</span>
+              <span className="text-[10px] text-zinc-500">{tr("e.g. infra, deploy, k8s, docker")}</span>
             </div>
 
             <div>
@@ -263,10 +264,10 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 type="text"
                 value={currentConfig.packagesDir}
                 onChange={(e) => handleUpdateField('packagesDir', e.target.value)}
-                placeholder="packages or shared"
+                placeholder={tr("packages or shared")}
                 className="w-full bg-surface-950 border border-surface-700 focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
               />
-              <span className="text-[10px] text-zinc-500">e.g. packages, shared, libs, core</span>
+              <span className="text-[10px] text-zinc-500">{tr("e.g. packages, shared, libs, core")}</span>
             </div>
 
             <div>
@@ -304,9 +305,9 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 onChange={(e) => handleUpdateField('databaseIsolation', e.target.value as any)}
                 className="w-full bg-surface-950 border border-surface-700 focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
               >
-                <option value="service-isolated">Database-per-Service (Isolated db/ folders)</option>
-                <option value="centralized">Centralized (All in infra/docker-compose)</option>
-                <option value="hybrid">Hybrid (Per-service data stores, shared caches and brokers)</option>
+                <option value="service-isolated">{tr("Database-per-Service (Isolated db/ folders)")}</option>
+                <option value="centralized">{tr("Centralized (All in infra/docker-compose)")}</option>
+                <option value="hybrid">{tr("Hybrid (Per-service data stores, shared caches and brokers)")}</option>
               </select>
             </div>
           </div>
@@ -321,8 +322,8 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 value={newFolderName}
                 onChange={(e) => { setNewFolderName(e.target.value); setFolderError('') }}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleAddFolder() }}
-                placeholder="e.g. configs, data, tools"
-                aria-label="Custom folder name"
+                placeholder={tr("e.g. configs, data, tools")}
+                aria-label={tr("Custom folder name")}
                 className="flex-1 bg-surface-950 border border-surface-700 focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none"
               />
               <button
@@ -346,7 +347,7 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 ))}
               </div>
             )}
-            <p className="mt-1.5 text-[10px] text-zinc-500">Added folders are created at the project root.</p>
+            <p className="mt-1.5 text-[10px] text-zinc-500">{tr("Added folders are created at the project root.")}</p>
           </div>
 
           {/* Role -> folder mapping */}
@@ -376,7 +377,7 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
                 )
               })}
             </div>
-            <p className="mt-1.5 text-[10px] text-zinc-500">Leave a role empty to place its apps in the Apps / Microservices Root.</p>
+            <p className="mt-1.5 text-[10px] text-zinc-500">{tr("Leave a role empty to place its apps in the Apps / Microservices Root.")}</p>
           </div>
 
           {/* Per-Service Custom Path Overrides */}

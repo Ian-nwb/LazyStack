@@ -3,7 +3,7 @@ import { Database, AlertTriangle, HardDrive, ShieldCheck, Cloud, Server, Externa
 import { SelectedDatabase, DatabaseType, CartApp, DatabaseAdminUi } from '../types'
 import { DATABASE_CATALOG, MESSAGING_CATEGORIES, isPostgresFamily } from '../data/databases'
 import { getDatabaseAdminUiCommandName, getDatabaseAdminUiOption, getDatabaseAdminUiOptions } from '../data/databaseAdminUis'
-import { useI18n, DB_CATEGORY_ZH, DB_DESC_ZH } from '../i18n'
+import { useI18n, DB_CATEGORY_ZH, DB_DESC_ZH, useTr } from '../i18n'
 
 interface DatabasePickerProps {
   databases: SelectedDatabase[]
@@ -16,6 +16,7 @@ type FilterTab = 'all' | 'self-hosted' | 'messaging' | 'cloud'
 const isMessaging = (category: string) => (MESSAGING_CATEGORIES as readonly string[]).includes(category)
 
 export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDatabases, apps }) => {
+  const tr = useTr()
   const { t, lang } = useI18n()
   const [activeFilter, setActiveFilter] = useState<FilterTab>('all')
 
@@ -238,7 +239,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
         <div className="mx-6 mt-4 p-3 bg-zinc-900 border border-zinc-600 rounded-xl flex items-center gap-3 text-xs text-zinc-300">
           <AlertTriangle className="w-4 h-4 text-zinc-400 shrink-0" />
           <div>
-            <span className="font-semibold text-white">Resource Warning:</span> Multiple memory-heavy databases selected (
+            <span className="font-semibold text-white">{tr("Resource Warning:")}</span> Multiple memory-heavy databases selected (
             {enabledHeavyDBs.map(d => d.type).join(', ')}). Recommended: 16GB+ RAM.
           </div>
         </div>
@@ -335,14 +336,14 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                               type="text"
                               value={inst.customName || `${db.name} #${index + 1}`}
                               onChange={(e) => updateInstance(instKey, { customName: e.target.value })}
-                              placeholder="Instance Label"
+                              placeholder={tr("Instance Label")}
                               className="text-xs font-semibold bg-transparent text-white border-b border-transparent hover:border-surface-600 focus:border-zinc-400 focus:outline-none px-1 py-0.5 font-mono w-2/3"
                             />
                             {instances.length > 1 && (
                               <button
                                 onClick={() => removeInstance(instKey)}
                                 className="p-1 rounded text-zinc-500 hover:text-red-400 hover:bg-surface-900 transition"
-                                title="Remove this database instance"
+                                title={tr("Remove this database instance")}
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -352,13 +353,13 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                           {/* Microservice Assignment */}
                           <div className="flex items-center gap-1.5 text-[11px]">
                             <Box className="w-3 h-3 text-zinc-400 shrink-0" />
-                            <span className="text-[10px] text-zinc-400 font-mono">Scope:</span>
+                            <span className="text-[10px] text-zinc-400 font-mono">{tr("Scope:")}</span>
                             <select
                               value={inst.assignedAppId || 'global'}
                               onChange={(e) => updateInstance(instKey, { assignedAppId: e.target.value })}
                               className="bg-surface-900 border border-surface-700 rounded px-1.5 py-0.5 text-[11px] text-zinc-300 font-mono focus:outline-none focus:border-zinc-400 flex-1 truncate"
                             >
-                              <option value="global">🌐 Shared Infrastructure</option>
+                              <option value="global">{tr("🌐 Shared Infrastructure")}</option>
                               {apps.map(app => (
                                 <option key={app.id} value={app.id}>
                                   📦 {app.folderName} ({app.techId})
@@ -370,7 +371,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                           {/* Host Port (if applicable) */}
                           {(!isCloudService || db.id === 'pocketbase') && db.id !== 'sqlite' && (
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="text-[10px] font-mono text-zinc-400">Host Port:</span>
+                              <span className="text-[10px] font-mono text-zinc-400">{tr("Host Port:")}</span>
                               <input
                                 type="number"
                                 value={inst.port}
@@ -394,7 +395,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                               <label className="text-[10px] text-zinc-400">Database user
                                 <input value={inst.username || 'lazystack_user'} onChange={(e) => updateInstance(instKey, { username: e.target.value })} className="mt-1 w-full bg-surface-900 border border-surface-700 rounded px-2 py-1 text-[11px] font-mono text-white focus:outline-none focus:border-zinc-400" />
                               </label>
-                              <p className="col-span-2 text-[10px] text-zinc-500">A unique password is generated into the local .env file when the project is created.</p>
+                              <p className="col-span-2 text-[10px] text-zinc-500">{tr("A unique password is generated into the local .env file when the project is created.")}</p>
                             </div>
                           )}
 
@@ -413,7 +414,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                                   }}
                                   className="mt-1 w-full bg-surface-900 border border-surface-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-zinc-400"
                                 >
-                                  <option value="">No admin UI</option>
+                                  <option value="">{tr("No admin UI")}</option>
                                   {getDatabaseAdminUiOptions(inst.type).map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
                                 </select>
                               </label>
@@ -443,9 +444,9 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                                 onChange={(e) => updateInstance(instKey, { sqliteStorage: e.target.value as any })}
                                 className="w-full bg-surface-900 border border-surface-650 rounded px-1.5 py-0.5 text-xs text-zinc-200 focus:outline-none font-mono"
                               >
-                                <option value="shared-volume">Shared volume (/infra/sqlite/data.db)</option>
-                                <option value="app-local">Local file within assigned service</option>
-                                <option value="litestream">Litestream continuous S3 backup</option>
+                                <option value="shared-volume">{tr("Shared volume (/infra/sqlite/data.db)")}</option>
+                                <option value="app-local">{tr("Local file within assigned service")}</option>
+                                <option value="litestream">{tr("Litestream continuous S3 backup")}</option>
                               </select>
                             </div>
                           )}
@@ -459,7 +460,7 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                       className="w-full py-1.5 px-2 bg-surface-950 hover:bg-surface-850 border border-dashed border-surface-700 hover:border-zinc-500 rounded-lg text-xs font-mono text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add another {db.name.split(' ')[0]} instance</span>
+                      <span>{tr('Add another')} {db.name.split(' ')[0]} {tr('instance')}</span>
                     </button>
                   </div>
                 )}

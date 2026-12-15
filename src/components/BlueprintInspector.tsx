@@ -8,7 +8,7 @@ import { resolveServiceConnectionUrl } from '../utils/serviceConnections'
 import { PlanTree } from './PlanTree'
 import { HostingPlanner } from './HostingPlanner'
 import { BlueprintMarkdownExport, ServiceDiagram, NetworkTopologyDiagram } from './BlueprintDiagrams'
-import { useI18n } from '../i18n'
+import { useI18n, useTr } from '../i18n'
 
 interface BlueprintInspectorProps {
   settings: ProjectSettings
@@ -24,6 +24,7 @@ export const BlueprintInspector: React.FC<BlueprintInspectorProps> = ({
   onUpdateApp
 }) => {
   const { t, lang } = useI18n()
+  const tr = useTr()
   const [activeTab, setActiveTab] = useState<'structure' | 'tree' | 'compose' | 'terraform' | 'k8s' | 'cicd' | 'ports' | 'services' | 'topology' | 'env' | 'hosting'>('structure')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -672,12 +673,12 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-surface-700 bg-surface-950 text-zinc-400 text-[11px] uppercase">
-                  <th className="p-3">Entity</th>
-                  <th className="p-3">Type</th>
-                  <th className="p-3">Scope / Assigned To</th>
-                  <th className="p-3">Host Port</th>
-                  <th className="p-3">Container Port</th>
-                  <th className="p-3">Run Mode</th>
+                  <th className="p-3">{tr("Entity")}</th>
+                  <th className="p-3">{tr("Type")}</th>
+                  <th className="p-3">{tr("Scope / Assigned To")}</th>
+                  <th className="p-3">{tr("Host Port")}</th>
+                  <th className="p-3">{tr("Container Port")}</th>
+                  <th className="p-3">{tr("Run Mode")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-700 text-zinc-300">
@@ -685,7 +686,7 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
                   <tr key={a.id} className="hover:bg-surface-850">
                     <td className="p-3 font-semibold text-white">{paths.getAppRelativePath(a.folderName, a.id, a.role)}</td>
                     <td className="p-3 text-zinc-400 capitalize">{a.role}</td>
-                    <td className="p-3 text-zinc-400 font-sans text-xs">Self (Microservice)</td>
+                    <td className="p-3 text-zinc-400 font-sans text-xs">{tr("Self (Microservice)")}</td>
                     <td className="p-3 font-bold text-white font-mono">:{a.port}</td>
                     <td className="p-3 font-mono">:{a.port}</td>
                     <td className="p-3 capitalize">{a.runMode}</td>
@@ -712,18 +713,18 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
                         {scopeLabel}
                       </td>
                       <td className="p-3 font-bold text-white font-mono">
-                        {isCloud ? <span className="text-zinc-500 font-sans text-xs">Cloud Hosted</span> : `:${d.port}`}
+                        {isCloud ? <span className="text-zinc-500 font-sans text-xs">{tr("Cloud Hosted")}</span> : `:${d.port}`}
                       </td>
                       <td className="p-3 font-mono">
-                        {isCloud ? <span className="text-zinc-500 font-sans text-xs">HTTPS / API</span> : `:${d.port}`}
+                        {isCloud ? <span className="text-zinc-500 font-sans text-xs">{tr("HTTPS / API")}</span> : `:${d.port}`}
                       </td>
                       <td className="p-3 text-xs">
                         {isCloud ? (
-                          <span className="text-emerald-400">Managed Provider</span>
+                          <span className="text-emerald-400">{tr("Managed Provider")}</span>
                         ) : d.type === 'pocketbase' ? (
-                          <span className="text-amber-400">Docker Container (Self-hosted)</span>
+                          <span className="text-amber-400">{tr("Docker Container (Self-hosted)")}</span>
                         ) : (
-                          'Docker Container'
+                          tr('Docker Container')
                         )}
                       </td>
                     </tr>
@@ -731,12 +732,12 @@ ${settings.apps.map(a => `          - service: ${a.folderName}
                 })}
                 {settings.proxy.type !== 'none' && (
                   <tr className="hover:bg-surface-850">
-                    <td className="p-3 font-semibold text-white">Gateway ({settings.proxy.type})</td>
-                    <td className="p-3 text-zinc-400">Reverse Proxy</td>
-                    <td className="p-3 text-zinc-400 font-sans text-xs">Global Gateway</td>
+                    <td className="p-3 font-semibold text-white">{tr('Gateway')} ({settings.proxy.type})</td>
+                    <td className="p-3 text-zinc-400">{tr("Reverse Proxy")}</td>
+                    <td className="p-3 text-zinc-400 font-sans text-xs">{tr("Global Gateway")}</td>
                     <td className="p-3 font-bold text-white font-mono">:{settings.proxy.httpPort}</td>
                     <td className="p-3 font-mono">:{settings.proxy.httpPort}</td>
-                    <td className="p-3">Docker Container</td>
+                    <td className="p-3">{tr("Docker Container")}</td>
                   </tr>
                 )}
               </tbody>

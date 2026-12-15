@@ -576,3 +576,78 @@ body.light-mode .bg-surface-850 {
 body.light-mode [role="switch"] > span.bg-zinc-950 {
   background-color: #ffffff !important;
 }
+
+/* Pale accent shades (100/200) are dark-theme only: map them to the same ink as 300/400. */
+body.light-mode .text-sky-100,
+body.light-mode .text-sky-200 {
+  color: #02598b !important;
+}
+body.light-mode .text-blue-100,
+body.light-mode .text-blue-200 {
+  color: #1642c5 !important;
+}
+body.light-mode .text-amber-100,
+body.light-mode .text-amber-200 {
+  color: #944200 !important;
+}
+body.light-mode .text-emerald-100,
+body.light-mode .text-emerald-200 {
+  color: #036348 !important;
+}
+body.light-mode .text-purple-100,
+body.light-mode .text-purple-200 {
+  color: #5c1ca5 !important;
+}
+body.light-mode .text-orange-100,
+body.light-mode .text-orange-200 {
+  color: #a43305 !important;
+}
+body.light-mode .text-red-100,
+body.light-mode .text-red-200 {
+  color: #a01414 !important;
+}
+body.light-mode .text-cyan-100,
+body.light-mode .text-cyan-200 {
+  color: #0b6780 !important;
+}
+body.light-mode .text-pink-100,
+body.light-mode .text-pink-200 {
+  color: #a6124f !important;
+}
+body.light-mode .text-teal-100,
+body.light-mode .text-teal-200 {
+  color: #0a655c !important;
+}
+body.light-mode .text-green-100,
+body.light-mode .text-green-200 {
+  color: #126e34 !important;
+}
+body.light-mode .text-yellow-100,
+body.light-mode .text-yellow-200 {
+  color: #7a4603 !important;
+}
+body.light-mode .text-indigo-100,
+body.light-mode .text-indigo-200 {
+  color: #372ca6 !important;
+}
+body.light-mode .text-violet-100,
+body.light-mode .text-violet-200 {
+  color: #5c1ca5 !important;
+}
+body.light-mode .text-fuchsia-100,
+body.light-mode .text-fuchsia-200 {
+  color: #8a1396 !important;
+}
+body.light-mode .text-rose-100,
+body.light-mode .text-rose-200 {
+  color: #a40f32 !important;
+}
+
+/* Dark chips (bg-zinc-950 / bg-black) keep light ink in light mode, otherwise the global
+   text-white -> ink remap leaves black icons on a black box. */
+body.light-mode .bg-zinc-950.text-white,
+body.light-mode .bg-zinc-950 .text-white,
+body.light-mode .bg-black.text-white,
+body.light-mode .bg-black .text-white {
+  color: #fafafa !important;
+}

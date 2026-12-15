@@ -6,7 +6,7 @@ import { STACK_PRESETS, StackPreset } from '../data/presets'
 import { validateFolderName } from '../utils/pathValidation'
 import { getTechIconUrl } from '../utils/techIcons'
 import { ServiceOptionsPanel } from './ServiceOptionsPanel'
-import { useI18n } from '../i18n'
+import { useI18n, useTr } from '../i18n'
 
 interface CartBuilderProps {
   apps: CartApp[]
@@ -17,6 +17,7 @@ interface CartBuilderProps {
 }
 
 export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databases, structureConfig, onApplyPreset }) => {
+  const tr = useTr()
   const { t } = useI18n()
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -460,7 +461,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                   <div className="md:col-span-3">
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-[10px] font-semibold text-zinc-400 uppercase">
-                        Port {app.port === 0 && <span className="lowercase font-normal">(no port)</span>}
+                        {tr('Port')} {app.port === 0 && <span className="lowercase font-normal">{tr("(no port)")}</span>}
                       </label>
                       {portError ? (
                         <span className="text-[10px] text-zinc-400 flex items-center gap-1 font-mono">
@@ -489,7 +490,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                         title="Auto-assign next free port"
                         className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-[11px] rounded border border-zinc-700 flex items-center gap-1 transition cursor-pointer"
                       >
-                        <RefreshCw className="w-3 h-3 text-zinc-400" /> Auto
+                        <RefreshCw className="w-3 h-3 text-zinc-400" /> {tr('Auto')}
                       </button>
                     </div>
                     {portError && (
@@ -519,7 +520,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                 {/* Prerequisite Runtime & Package Manager Check Section */}
                 {requirements.length > 0 && (
                   <div className="pt-2 border-t border-surface-750/70 flex flex-wrap items-center gap-2 text-xs">
-                    <span className="text-[11px] text-zinc-400 font-medium">Prerequisites:</span>
+                    <span className="text-[11px] text-zinc-400 font-medium">{tr("Prerequisites:")}</span>
                     {requirements.map((req, rIdx) => {
                       const isInstalled = auditStatus[req.binary]?.installed
                       const isCurrentInstalling = installingBinary === req.binary
@@ -537,7 +538,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                           ) : (
                             <div className="flex items-center gap-1 bg-amber-950/60 border border-amber-800/80 rounded px-2 py-0.5 text-[11px] font-mono text-amber-200">
                               <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
-                              <span>{req.label} missing</span>
+                              <span>{tr(`${req.label} missing`)}</span>
                               <button
                                 onClick={() => handleQuickInstall(req.binary, req.label)}
                                 disabled={isCurrentInstalling}
@@ -547,12 +548,12 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                                 {isCurrentInstalling ? (
                                   <>
                                     <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                                    Installing...
+                                    {tr("Installing...")}
                                   </>
                                 ) : (
                                   <>
                                     <Download className="w-2.5 h-2.5" />
-                                    Quick Install & PATH
+                                    {tr("Quick Install & PATH")}
                                   </>
                                 )}
                               </button>
