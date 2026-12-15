@@ -44,6 +44,7 @@ const PINS: Pin[] = [
   { name: 'hapi', file: V3, pattern: /hapi: '(\^?[^']+)'/, source: { npm: '@hapi/hapi' } },
   { name: 'Directus', file: V3, pattern: /directus: '(\^?[^']+)'/, source: { npm: 'directus' } },
   { name: 'Encore', file: V3, pattern: /encore: '(\^?[^']+)'/, source: { npm: 'encore.dev' } },
+  { name: 'Crow', file: V3, pattern: /crow: '([^']+)'/, source: { github: 'CrowCpp/Crow' } },
   // JVM
   { name: 'Quarkus', file: V2, pattern: /quarkus: '([^']+)'/, source: { maven: 'io.quarkus.platform:quarkus-bom' } },
   { name: 'Micronaut (Java)', file: V2, pattern: /micronaut: '([^']+)'/, source: { maven: 'io.micronaut.platform:micronaut-parent' } },

@@ -194,6 +194,7 @@ export const TECH_DESC_ZH: Record<string, string> = {
   'groovy-micronaut': '基于 Java 25 的 Groovy 版 Micronaut 5 服务：编译期依赖注入、Netty HTTP 服务器与声明式 HTTP 客户端测试。',
   'groovy-grails': 'Apache Grails 8 REST API：约定优于配置的 Groovy 框架，基于 Spring Boot，提供 GORM 与 JSON 视图。',
   'vb-aspnet': '用 Visual Basic .NET 编写、运行于 .NET 10 的 ASP.NET Core 极简 API。',
+  'cpp-crow': 'Crow：快速的仅头文件 C++ 微框架，Flask 风格路由并内置 JSON，使用 CMake 构建。',
   'pascal-fpweb': '基于 Free Pascal 标准 fpWeb 单元（fphttpapp + httproute）的 HTTP 服务；可在 Lazarus 中打开，Delphi 风格的 Object Pascal。',
   'cangjie-http': '华为仓颉 HTTP 服务，基于 stdx net.http 的 ServerBuilder，使用 cjpm 构建与测试。',
   'cangjie-cjoy': 'CJoy：轻量、高性能的仓颉 Web 框架，支持 REST 与宏路由、中间件、JSON、参数校验与 MCP。',

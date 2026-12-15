@@ -118,6 +118,12 @@ export function getAppManualSetup(app: Pick<CartApp, 'techId' | 'folderName' | '
         steps: ['Build and install Drogon (https://github.com/drogonframework/drogon/wiki/ENG-02-Installation) or use the Docker service.', 'Run `cmake -B build && cmake --build build`, then `./build/drogon_service`.'],
         docs: 'https://github.com/drogonframework/drogon'
       }
+    case 'cpp-crow':
+      return {
+        reason: 'Crow is fetched by CMake, but it needs the standalone Asio headers installed system-wide.',
+        steps: ['Install Asio: Debian/Ubuntu `sudo apt install libasio-dev`; Fedora `sudo dnf install asio-devel`; macOS `brew install asio` (or use the Docker service).', 'Run `cmake -B build && cmake --build build`, then `./build/app`.'],
+        docs: 'https://crowcpp.org/master/getting_started/setup/'
+      }
     case 'c-microhttpd':
       return {
         reason: 'The service links against GNU libmicrohttpd.',

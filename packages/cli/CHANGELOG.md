@@ -1,5 +1,9 @@
 # LazyStack CLI changelog
 
+## 4.3.0
+
+- Added the Crow C++ microframework (`cpp-crow`, 201 frameworks in total) to `list`, `search`, `scaffold` and `import`.
+
 ## 4.2.0
 
 - Added 5 frameworks (200 frameworks in total): Spring Boot (Groovy), Micronaut (Groovy), Grails, Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal fpWeb) (`list`, `search`, `scaffold`, `import`).

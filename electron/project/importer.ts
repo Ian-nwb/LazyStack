@@ -332,7 +332,12 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   if (entries.some(entry => entry.endsWith('.nimble')) || has('main.nim')) return { techId: 'nim-happyx', confidence: 'low', evidence: 'Nim project' }
   if (entries.some(entry => entry.endsWith('.cabal'))) return { techId: 'haskell-scotty', confidence: 'low', evidence: 'Cabal project' }
   if (has('build.zig')) return { techId: 'zig-http', confidence: 'low', evidence: 'build.zig' }
-  if (has('CMakeLists.txt')) return /Drogon/.test(await file('CMakeLists.txt')) ? { techId: 'cpp-drogon', confidence: 'high', evidence: 'CMake finds Drogon' } : null
+  if (has('CMakeLists.txt')) {
+    const cmake = await file('CMakeLists.txt')
+    if (/Drogon/.test(cmake)) return { techId: 'cpp-drogon', confidence: 'high', evidence: 'CMake finds Drogon' }
+    if (/CrowCpp|Crow::Crow|find_package\(\s*Crow\b/.test(cmake)) return { techId: 'cpp-crow', confidence: 'high', evidence: 'CMake uses Crow' }
+    return null
+  }
   if (has('main.c') && /microhttpd/.test(await file('main.c'))) return { techId: 'c-microhttpd', confidence: 'high', evidence: 'main.c uses libmicrohttpd' }
   if (has('plumber.R')) return { techId: 'r-plumber', confidence: 'high', evidence: 'plumber.R' }
   if (has('app.R') && /shiny/.test(await file('app.R'))) return { techId: 'r-shiny', confidence: 'high', evidence: 'app.R uses Shiny' }

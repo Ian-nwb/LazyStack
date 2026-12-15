@@ -2766,6 +2766,20 @@ export const TECH_CATALOG: TechItem[] = [
     ]
   },
   {
+    id: 'cpp-crow',
+    name: 'C++ (Crow)',
+    language: 'C++',
+    category: 'systems',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Crow: fast, header-only C++ microframework with Flask-style routing and built-in JSON, built with CMake.',
+    badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+    requires: [
+      { binary: 'g++', label: 'G++ Compiler (C++17)', installHint: 'apt install build-essential / brew install gcc' },
+      { binary: 'cmake', label: 'CMake 3.20+', installHint: 'apt install cmake / brew install cmake' }
+    ]
+  },
+  {
     id: 'cangjie-http',
     name: 'Cangjie (stdx net.http)',
     language: 'Cangjie',

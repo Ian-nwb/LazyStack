@@ -5,6 +5,12 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.3.0] - 2026-12-15
+
+### Added
+- **Crow** C++ microframework (`cpp-crow`, 201 frameworks in total): a CMake project that fetches Crow 1.3 with FetchContent, keeps routes in `src/routes.cpp`, and ships an in-process request test that runs under `ctest` and in the Docker build.
+- Importer detects CMake projects that use Crow; the version watch tracks Crow releases.
+
 ## [4.2.0] - 2026-12-15
 
 ### Added
