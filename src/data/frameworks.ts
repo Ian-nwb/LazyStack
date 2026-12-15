@@ -2721,7 +2721,7 @@ export const TECH_CATALOG: TechItem[] = [
     description: 'Micronaut 5 service in Groovy: compile-time DI, Netty HTTP server and declarative HTTP client tests.',
     badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
     requires: [
-      { binary: 'java', label: 'Java JDK 21+', installHint: 'https://adoptium.net or apt install openjdk-21-jdk' },
+      { binary: 'java', label: 'Java JDK 25+', installHint: 'https://adoptium.net or apt install openjdk-25-jdk' },
       { binary: 'gradle', label: 'Gradle 9', installHint: 'https://gradle.org/install/ or sdk install gradle' }
     ]
   },
