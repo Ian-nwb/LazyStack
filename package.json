@@ -20,6 +20,8 @@
     "verify:templates": "esbuild scripts/verify-templates.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-scripts/verify-templates.mjs --log-level=warning && node dist-scripts/verify-templates.mjs",
     "test:unit": "esbuild scripts/unit-tests.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-scripts/unit-tests.mjs --log-level=warning && node --test dist-scripts/unit-tests.mjs",
     "check:images": "esbuild scripts/check-images.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-scripts/check-images.mjs --log-level=warning && node dist-scripts/check-images.mjs",
+    "check:versions": "esbuild scripts/check-versions.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-scripts/check-versions.mjs --log-level=warning && node dist-scripts/check-versions.mjs",
+    "starter:hashes": "esbuild scripts/starter-hashes.ts --bundle --platform=node --format=esm --packages=external --outfile=dist-scripts/starter-hashes.mjs --log-level=warning && node dist-scripts/starter-hashes.mjs",
     "start": "electron .",
     "pack": "npm run build && electron-builder --dir",
     "dist": "npm run build && electron-builder",

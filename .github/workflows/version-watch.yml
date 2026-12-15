@@ -1,0 +1,51 @@
+name: Version watch
+
+# Weekly: compare every version LazyStack pins (npm, Maven, Gradle plugins, GitHub releases such as
+# the Gleam installer) and every runtime image in the generated Dockerfiles (Node.js, Go, Python,
+# Rust, JDK, .NET, ...) with the latest releases. When something is behind, open or update a single
+# "Version watch" issue with the table; close it once everything is current.
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Check for newer versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - run: npm ci
+      - id: report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/version-report.md
+        run: |
+          npm run -s check:versions
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the Version watch issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTDATED: ${{ steps.report.outputs.outdated }}
+          REPORT: ${{ runner.temp }}/version-report.md
+        run: |
+          title_prefix="Version watch"
+          existing=$(gh issue list --state open --search "\"$title_prefix\" in:title" --json number,title --jq "map(select(.title | startswith(\"$title_prefix\"))) | .[0].number // empty")
+          if [ "${OUTDATED:-0}" -gt 0 ]; then
+            title="$title_prefix: $OUTDATED update(s) available"
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --title "$title" --body-file "$REPORT"
+            else
+              gh issue create --title "$title" --body-file "$REPORT"
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Everything LazyStack pins is on the latest release."
+          fi

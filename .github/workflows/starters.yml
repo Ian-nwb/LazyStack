@@ -1,9 +1,26 @@
-name: Build every starter
+name: Build starters
 
-# Weekly (and on demand): scaffold every non-host-only framework and build its Dockerfile, and
-# check that every image the generator references still exists. Catches template rot (dependency
-# versions, removed base images) that the per-PR CI matrix does not cover.
+# Every push and pull request that touches templates or the catalog: Docker-build only the
+# frameworks whose starter files or Dockerfile changed (new frameworks included), by comparing
+# per-framework fingerprints (scripts/starter-hashes.ts) between the base and head commits.
+# Weekly (and on demand): build every non-host-only framework and check that every image the
+# generator references still exists, which catches template rot the per-change builds miss.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'electron/scaffolding/**'
+      - 'src/data/**'
+      - 'scripts/build-starter.sh'
+      - 'scripts/starter-hashes.ts'
+      - '.github/workflows/starters.yml'
+  pull_request:
+    paths:
+      - 'electron/scaffolding/**'
+      - 'src/data/**'
+      - 'scripts/build-starter.sh'
+      - 'scripts/starter-hashes.ts'
+      - '.github/workflows/starters.yml'
   schedule:
     - cron: '0 4 * * 1'
   workflow_dispatch:
@@ -13,37 +30,66 @@ on:
         required: false
         default: ''
 
+concurrency:
+  group: starters-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
+
 permissions:
   contents: read
 
 jobs:
   catalog:
-    name: List starters
+    name: List starters to build
     runs-on: ubuntu-latest
     outputs:
       techs: ${{ steps.list.outputs.techs }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'npm'
       - run: npm ci
       - run: npm run build:cli
+      - name: Fingerprint starters (head and base)
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          npm run -s starter:hashes > "$RUNNER_TEMP/head.json"
+          echo '{}' > "$RUNNER_TEMP/base.json"
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git worktree add -q "$RUNNER_TEMP/base" "$BASE"
+            cp scripts/starter-hashes.ts "$RUNNER_TEMP/base/scripts/"
+            ln -s "$PWD/node_modules" "$RUNNER_TEMP/base/node_modules"
+            # An old base that cannot be fingerprinted counts as "everything changed".
+            (cd "$RUNNER_TEMP/base" && npx esbuild scripts/starter-hashes.ts --bundle --platform=node --format=esm --packages=external --log-level=error --outfile=dist-scripts/starter-hashes.mjs && node dist-scripts/starter-hashes.mjs) > "$RUNNER_TEMP/base.json" || echo '{}' > "$RUNNER_TEMP/base.json"
+          fi
       - id: list
         env:
+          EVENT: ${{ github.event_name }}
           ONLY: ${{ github.event.inputs.techs }}
         run: |
           techs=$(node bin/lazystack.js list --json | node -e '
-            let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+            const fs = require("fs"); let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+              let ids = JSON.parse(s).frameworks.filter(f => !f.hostOnly).map(f => f.id)
               const only = (process.env.ONLY || "").split(",").map(t => t.trim()).filter(Boolean)
-              const ids = JSON.parse(s).frameworks.filter(f => !f.hostOnly).map(f => f.id).filter(id => !only.length || only.includes(id))
+              if (only.length) ids = ids.filter(id => only.includes(id))
+              if (process.env.EVENT === "push" || process.env.EVENT === "pull_request") {
+                const dir = process.env.RUNNER_TEMP
+                const head = JSON.parse(fs.readFileSync(dir + "/head.json", "utf8")), base = JSON.parse(fs.readFileSync(dir + "/base.json", "utf8"))
+                ids = ids.filter(id => head[id] !== base[id])
+              }
               console.log(JSON.stringify(ids))
             })')
           echo "techs=$techs" >> "$GITHUB_OUTPUT"
+          echo "Starters to build: $techs" >> "$GITHUB_STEP_SUMMARY"
 
   images:
     name: Referenced images exist
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +103,7 @@ jobs:
   build:
     name: Build ${{ matrix.tech }}
     needs: catalog
+    if: needs.catalog.outputs.techs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
