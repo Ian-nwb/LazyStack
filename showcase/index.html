@@ -29,6 +29,16 @@
   --rule: #3f3f46;
   --mute: #a1a1aa;
   --mute-ink: #52525b;
+  --code: #e4e4e7;
+  --dim: #8a8a93;
+  --strike: #a1a1aa;
+  --row-hover: #0e0e0f;
+  --lit: #141414;
+  --lamp: #1c1c1c;
+  --dl-hover: #e4e4e7;
+  --sheen: rgba(0, 0, 0, .09);
+  --scroll: #3f3f46;
+  --wipe: #3f3f46;
   --m: clamp(20px, 2.8vw, 44px);
   --g: clamp(8px, 0.9vw, 14px);
   --ease: cubic-bezier(.16, 1, .3, 1);
@@ -43,6 +53,16 @@
     --rule: #d4d4d8;
     --mute: #52525b;
     --mute-ink: #a1a1aa;
+    --code: #27272a;
+    --dim: #6b6b73;
+    --strike: #8a8a93;
+    --row-hover: #e9e9e3;
+    --lit: #e4e4dd;
+    --lamp: #dcdcd4;
+    --dl-hover: #27272a;
+    --sheen: rgba(255, 255, 255, .14);
+    --scroll: #c4c4c8;
+    --wipe: #d4d4d8;
     color-scheme: light;
   }
 }
@@ -52,11 +72,21 @@
   --rule: #d4d4d8;
   --mute: #52525b;
   --mute-ink: #a1a1aa;
+  --code: #27272a;
+  --dim: #6b6b73;
+  --strike: #8a8a93;
+  --row-hover: #e9e9e3;
+  --lit: #e4e4dd;
+  --lamp: #dcdcd4;
+  --dl-hover: #27272a;
+  --sheen: rgba(255, 255, 255, .14);
+  --scroll: #c4c4c8;
+  --wipe: #d4d4d8;
   color-scheme: light;
 }
 
 * { box-sizing: border-box; }
-html { scrollbar-color: #3f3f46 var(--ink); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scrollbar-color: var(--scroll) var(--ink); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background: var(--ink);
@@ -120,7 +150,7 @@ code, pre, kbd, samp { font-family: var(--mono); }
 .dl span { display: block; margin-top: 8px; font-size: .875rem; color: var(--mute-ink); }
 .dl svg { width: 28px; height: 28px; flex: none; transition: transform .35s var(--ease); }
 .dl:hover svg { transform: translateY(4px); }
-.dl:hover { background: #e4e4e7; }
+.dl:hover { background: var(--dl-hover); }
 .alt {
   grid-column: span 2; display: flex; flex-direction: column; justify-content: flex-end; min-height: 92px; padding: 16px 18px;
   border: 1px solid var(--paper); text-decoration: none; transition: background .25s var(--ease), color .25s var(--ease);
@@ -173,10 +203,10 @@ code, pre, kbd, samp { font-family: var(--mono); }
 
 pre.out {
   font-size: clamp(.6875rem, .86vw, .875rem); line-height: 1.5; overflow-x: auto; padding: 22px 24px;
-  background: var(--ink); color: #e4e4e7; border: 1px solid var(--rule); tab-size: 2;
-  scrollbar-color: #3f3f46 var(--ink);
+  background: var(--ink); color: var(--code); border: 1px solid var(--rule); tab-size: 2;
+  scrollbar-color: var(--scroll) var(--ink);
 }
-pre.out .d { color: #8a8a93; }
+pre.out .d { color: var(--dim); }
 pre.out .b { color: var(--paper); font-weight: 700; }
 
 /* Ruled tables: rows are the composition, never cards. */
@@ -201,7 +231,7 @@ pre.out .b { color: var(--paper); font-weight: 700; }
 .run .body { align-items: start; }
 .timeline { grid-column: 2 / 5; padding-left: 36px; }
 .timeline ol { list-style: none; padding: 0; border-top: 2px solid currentColor; }
-.timeline li { display: grid; grid-template-columns: 4.2em 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); color: #8a8a93; transition: color .3s var(--ease); }
+.timeline li { display: grid; grid-template-columns: 4.2em 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--rule); color: var(--dim); transition: color .3s var(--ease); }
 .timeline li b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .timeline li.on { color: var(--paper); }
 .timeline li.now b::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 8px; background: currentColor; vertical-align: middle; }
@@ -218,12 +248,12 @@ pre.out .b { color: var(--paper); font-weight: 700; }
 .types span + span { padding-left: 12px; }
 .types span:last-child { border-right: 0; }
 .types span.first, .types span.lit { color: var(--paper); }
-.types span.lit { background: #141414; }
+.types span.lit { background: var(--lit); }
 
 /* Upgrade */
 .upgrade .report { grid-column: 2 / 8; padding-left: 36px; }
 .upgrade .diff { grid-column: 8 / 13; }
-.diff pre.out .del { color: #a1a1aa; text-decoration: line-through; text-decoration-thickness: 1px; }
+.diff pre.out .del { color: var(--strike); text-decoration: line-through; text-decoration-thickness: 1px; }
 .diff pre.out .add { color: var(--paper); font-weight: 700; }
 .steps { list-style: none; padding: 0; margin-top: 22px; border-top: 2px solid currentColor; }
 .steps li { padding: 14px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; }
@@ -348,7 +378,7 @@ pre.out .b { color: var(--paper); font-weight: 700; }
 @keyframes show { from { opacity: 0; } to { opacity: 1; } }
 @keyframes settle { from { transform: scale(1.08); } to { transform: none; } }
 @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes lamp { 0% { opacity: 0; transform: translateY(10px); } 35% { opacity: 1; transform: none; color: var(--paper); background: #1c1c1c; } 100% { opacity: 1; } }
+@keyframes lamp { 0% { opacity: 0; transform: translateY(10px); } 35% { opacity: 1; transform: none; color: var(--paper); background: var(--lamp); } 100% { opacity: 1; } }
 @keyframes nudge { 0%, 72%, 100% { transform: none; } 80% { transform: translateY(5px); } 88% { transform: translateY(-1px); } }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes markpop { 0% { transform: scale(.2) rotate(-135deg); opacity: 0; } 70% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
@@ -369,7 +399,7 @@ pre.out .b { color: var(--paper); font-weight: 700; }
 .motion .rv.in.say, .motion .rv.in .say, .motion .rv.in.lede, .motion .rv.in.cap-row, .motion .rv.in.req { animation: lift 1s var(--ease) var(--d, .3s) both; }
 
 /* Figures: a white block sweeps across and leaves the screenshot behind it. */
-.frame::after { content: ""; position: absolute; inset: 0; background: #3f3f46; transform: scaleX(0); pointer-events: none; }
+.frame::after { content: ""; position: absolute; inset: 0; background: var(--wipe); transform: scaleX(0); pointer-events: none; }
 .motion .rv:not(.in) .frame img { opacity: 0; }
 .motion .rv.in .frame::after { animation: wipe 1.25s cubic-bezier(.77, 0, .18, 1) var(--d, 0s) both; }
 .motion .rv.in .frame img { animation: show .01s linear calc(var(--d, 0s) + .62s) both, settle 1.8s var(--ease) calc(var(--d, 0s) + .62s) both; }
@@ -404,13 +434,13 @@ pre.out { position: relative; }
 
 /* Buttons respond. */
 .dl, .alt { position: relative; overflow: hidden; }
-.dl::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(0, 0, 0, .09) 50%, transparent 65%); transform: translateX(-100%); transition: transform .9s var(--ease); }
+.dl::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, var(--sheen) 50%, transparent 65%); transform: translateX(-100%); transition: transform .9s var(--ease); }
 .dl:hover::before { transform: translateX(100%); }
 .alt { transition: background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease); }
 .dl { transition: background .25s var(--ease), transform .25s var(--ease); }
 .dl:active, .alt:active { transform: scale(.98); }
 .ruled tbody tr { transition: background-color .25s var(--ease); }
-.ruled tbody tr:hover { background: #0e0e0f; }
+.ruled tbody tr:hover { background: var(--row-hover); }
 .list li { transition: padding-left .3s var(--ease), color .3s; }
 .list li:hover { padding-left: 8px; }
 
@@ -425,8 +455,8 @@ pre.out { position: relative; }
 .ticker .tk-run span { flex: none; padding: 0 22px; font-weight: 800; font-size: clamp(1.5rem, 2.6vw, 2.4rem); letter-spacing: -.03em; line-height: 1.15; white-space: nowrap; }
 .ticker .tk-run span::after { content: ""; display: inline-block; width: .32em; height: .32em; margin-left: 44px; background: currentColor; vertical-align: .22em; opacity: .55; }
 .ticker-row.a span { color: var(--paper); }
-.ticker-row.b span { color: transparent; -webkit-text-stroke: 1px #8a8a93; }
-.ticker-row.b span::after { background: #8a8a93; }
+.ticker-row.b span { color: transparent; -webkit-text-stroke: 1px var(--dim); }
+.ticker-row.b span::after { background: var(--dim); }
 @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ticker .track { animation: none; } }
 
@@ -436,7 +466,7 @@ pre.out { position: relative; }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
 <div class="progress" aria-hidden="true"></div>
 
 <header class="sheet">
@@ -459,18 +489,18 @@ pre.out { position: relative; }
       <p class="lede" data-zh="选择 React 前端、FastAPI 服务与 PostgreSQL。LazyStack 自动按<strong>各框架原生目录规范</strong>生成项目、Docker Compose、<code>.env</code>、反向代理、部署配置以及<strong>一条启动全栈的命令</strong>。">Pick a React client, a FastAPI service and PostgreSQL. LazyStack writes <strong>every app in its framework’s own layout</strong>, Docker Compose, <code>.env</code>, a reverse proxy, deployment files and <strong>one command that runs it all</strong>.</p>
       <figure class="fig-hero">
         <span class="frame"><img src="assets/screens/stack.webp" width="1600" height="1000" alt="The LazyStack desktop app with acme-platform: a React + Vite client and a FastAPI service, prerequisites checked and the blueprint validated."></span>
-        <figcaption class="cap"><b>Fig. 1</b> The App Stack view of the desktop app.</figcaption>
+        <figcaption class="cap" data-zh="<b>图 1</b> 桌面应用的「应用栈」视图。"><b>Fig. 1</b> The App Stack view of the desktop app.</figcaption>
       </figure>
       <div class="actions" id="get">
         <a class="dl" data-os="linux" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack-4.1.1.AppImage">
-          <div><strong>Download for Linux</strong><span>AppImage · 4.1.1 · free, MIT</span></div>
+          <div><strong data-zh="下载 Linux 版">Download for Linux</strong><span data-zh="AppImage · 4.1.1 · 免费，MIT 许可">AppImage · 4.1.1 · free, MIT</span></div>
           <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v17M6 13l8 8 8-8M4 25h20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
         </a>
-        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack.4.1.1.exe"><strong>Windows</strong><span>portable .exe</span></a>
-        <div class="mac"><span class="mac-os">macOS</span><span class="mac-why">No build yet. Signing a Mac app takes a Mac and $99 a year, and I have neither. Sponsor me a MacBook and it ships.</span><span class="mac-sign" title="Any MacBook. Even the one with the butterfly keyboard.">Will code for MacBook</span></div>
-        <div class="npx"><code>npx lazystack</code><button class="copy" type="button" data-copy="npx lazystack">Copy</button></div>
+        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack.4.1.1.exe" data-zh="<strong>Windows</strong><span>便携版 .exe</span>"><strong>Windows</strong><span>portable .exe</span></a>
+        <div class="mac"><span class="mac-os" data-zh="macOS">macOS</span><span class="mac-why" data-zh="暂无构建。为 Mac 应用签名需要一台 Mac 和每年 99 美元，而我两样都没有。赞助我一台 MacBook，它就会上线。">No build yet. Signing a Mac app takes a Mac and $99 a year, and I have neither. Sponsor me a MacBook and it ships.</span><span class="mac-sign" title="Any MacBook. Even the one with the butterfly keyboard." data-zh="写代码换 MacBook">Will code for MacBook</span></div>
+        <div class="npx"><code>npx lazystack</code><button class="copy" type="button" data-copy="npx lazystack" data-zh="复制">Copy</button></div>
       </div>
-      <p class="cap-row">Desktop app for Linux and Windows. The same generator is a CLI on npm. Everything runs on your machine; nothing to sign up for.</p>
+      <p class="cap-row" data-zh="适用于 Linux 和 Windows 的桌面应用，同一个生成器也以 CLI 形式发布在 npm 上。一切都在你的电脑上运行，无需注册。">Desktop app for Linux and Windows. The same generator is a CLI on npm. Everything runs on your machine; nothing to sign up for.</p>
     </div>
   </section>
 
@@ -482,13 +512,13 @@ pre.out { position: relative; }
   <section class="sheet stage" id="pick" aria-labelledby="pick-title">
     <span class="mark" aria-hidden="true"><b>1</b></span>
     <div class="row">
-      <h2 id="pick-title">Pick.</h2>
-      <div class="say"><p>Choose a preset or add frameworks one by one: frontends, APIs, full-stack apps, workers, desktop and mobile clients, in any mix.</p><p class="sub">This page follows one project, <b>acme-platform</b>: a React + Vite client, a FastAPI API it calls, PostgreSQL and Redis, behind Nginx.</p></div>
+      <h2 id="pick-title" data-zh="选择。">Pick.</h2>
+      <div class="say"><p data-zh="选择一个预设，或逐个添加框架：前端、API、全栈应用、后台任务、桌面与移动客户端，任意组合。">Choose a preset or add frameworks one by one: frontends, APIs, full-stack apps, workers, desktop and mobile clients, in any mix.</p><p class="sub" data-zh="本页以一个项目 acme-platform 为例：React + Vite 前端、它调用的 FastAPI API、PostgreSQL 与 Redis，前面是 Nginx。">This page follows one project, <b>acme-platform</b>: a React + Vite client, a FastAPI API it calls, PostgreSQL and Redis, behind Nginx.</p></div>
     </div>
     <div class="row body">
       <figure class="fig-pick">
         <span class="frame"><img src="assets/screens/picker-modal.webp" width="898" height="449" loading="lazy" alt="The framework picker searching for FastAPI: Python (FastAPI) and Python (Starlette), with TypeScript or JavaScript and role filters."></span>
-        <figcaption class="cap"><b>Fig. 2</b> The framework picker. Search, filter by role, choose TypeScript or JavaScript.</figcaption>
+        <figcaption class="cap" data-zh="<b>图 2</b> 框架选择器。可搜索、按角色筛选、选择 TypeScript 或 JavaScript。"><b>Fig. 2</b> The framework picker. Search, filter by role, choose TypeScript or JavaScript.</figcaption>
       </figure>
     </div>
   </section>
@@ -496,8 +526,8 @@ pre.out { position: relative; }
   <section class="sheet stage" id="generate" aria-labelledby="gen-title">
     <span class="mark" aria-hidden="true"><b>2</b></span>
     <div class="row">
-      <h2 id="gen-title">Generate.</h2>
-      <div class="say"><p>One click writes 93 files. Each app gets what its own initializer would create, with a passing test, a README and a Dockerfile.</p><p class="sub">The Blueprint tab shows the exact tree, Compose file, Kubernetes manifests, Terraform and diagrams before anything is written.</p></div>
+      <h2 id="gen-title" data-zh="生成。">Generate.</h2>
+      <div class="say"><p data-zh="一键写出 93 个文件。每个应用都得到它自己的官方初始化工具会创建的内容，并附带一个可通过的测试、README 和 Dockerfile。">One click writes 93 files. Each app gets what its own initializer would create, with a passing test, a README and a Dockerfile.</p><p class="sub" data-zh="「蓝图」标签页会在写入任何文件之前，展示完整的目录树、Compose 文件、Kubernetes 清单、Terraform 与架构图。">The Blueprint tab shows the exact tree, Compose file, Kubernetes manifests, Terraform and diagrams before anything is written.</p></div>
     </div>
     <div class="row body">
       <div class="tree">
@@ -571,11 +601,11 @@ pre.out { position: relative; }
 ├── render.yaml
 ├── renovate.json
 └── turbo.json                  <span class="d"># task pipeline</span></pre>
-        <p class="cap"><b>Fig. 3</b> <code>lazystack plan</code> for acme-platform, unedited.</p>
+        <p class="cap" data-zh="<b>图 3</b> acme-platform 的 <code>lazystack plan</code> 输出，未经修改。"><b>Fig. 3</b> <code>lazystack plan</code> for acme-platform, unedited.</p>
       </div>
       <figure class="fig-diagram bleed">
         <span class="frame"><img src="assets/screens/diagram.webp" width="1600" height="1000" loading="lazy" alt="The service diagram for acme-platform: browser to the Nginx gateway, routes / to the client and /api to the API, both connected to PostgreSQL and Redis."></span>
-        <figcaption class="cap"><b>Fig. 4</b> The service diagram, drawn from the same model as the Compose file.</figcaption>
+        <figcaption class="cap" data-zh="<b>图 4</b> 服务关系图，与 Compose 文件出自同一个模型。"><b>Fig. 4</b> The service diagram, drawn from the same model as the Compose file.</figcaption>
       </figure>
     </div>
   </section>
@@ -583,12 +613,12 @@ pre.out { position: relative; }
   <section class="sheet stage run" id="run" aria-labelledby="run-title">
     <span class="mark" aria-hidden="true"><b>3</b></span>
     <div class="row">
-      <h2 id="run-title">Run.</h2>
-      <div class="say"><p><code>lazystack dev</code> starts the databases in Docker, then each app on the host once the apps it calls are healthy.</p><p class="sub">A recording of a real session for acme-platform, replayed. The client waits for the API to answer its health check before it starts.</p></div>
+      <h2 id="run-title" data-zh="运行。">Run.</h2>
+      <div class="say"><p data-zh="<code>lazystack dev</code> 先在 Docker 中启动数据库，再在本机依次启动各应用：每个应用会等它调用的服务健康后才启动。"><code>lazystack dev</code> starts the databases in Docker, then each app on the host once the apps it calls are healthy.</p><p class="sub" data-zh="acme-platform 一次真实会话的录像回放。前端会等 API 通过健康检查后才启动。">A recording of a real session for acme-platform, replayed. The client waits for the API to answer its health check before it starts.</p></div>
     </div>
     <div class="row body">
       <div class="timeline" aria-label="Start order">
-        <ol id="timeline"><li><b>0.0 s</b><span>docker compose up --wait: PostgreSQL and Redis</span></li><li><b>12.4 s</b><span>PostgreSQL and Redis healthy</span></li><li><b>12.8 s</b><span>api starting; client waits for api</span></li><li><b>14.4 s</b><span>api healthy: GET /health 200</span></li><li><b>14.8 s</b><span>client starting</span></li><li><b>15.6 s</b><span>client healthy, 2/2 up</span></li></ol>
+        <ol id="timeline"><li data-zh="&lt;b&gt;0.0 s&lt;/b&gt;&lt;span&gt;docker compose up --wait：PostgreSQL 与 Redis&lt;/span&gt;"><b>0.0 s</b><span>docker compose up --wait: PostgreSQL and Redis</span></li><li data-zh="&lt;b&gt;12.4 s&lt;/b&gt;&lt;span&gt;PostgreSQL 与 Redis 已健康&lt;/span&gt;"><b>12.4 s</b><span>PostgreSQL and Redis healthy</span></li><li data-zh="&lt;b&gt;12.8 s&lt;/b&gt;&lt;span&gt;api 启动中；client 等待 api&lt;/span&gt;"><b>12.8 s</b><span>api starting; client waits for api</span></li><li data-zh="&lt;b&gt;14.4 s&lt;/b&gt;&lt;span&gt;api 已健康：GET /health 200&lt;/span&gt;"><b>14.4 s</b><span>api healthy: GET /health 200</span></li><li data-zh="&lt;b&gt;14.8 s&lt;/b&gt;&lt;span&gt;client 启动中&lt;/span&gt;"><b>14.8 s</b><span>client starting</span></li><li data-zh="&lt;b&gt;15.6 s&lt;/b&gt;&lt;span&gt;client 已健康，2/2 运行中&lt;/span&gt;"><b>15.6 s</b><span>client healthy, 2/2 up</span></li></ol>
       </div>
       <div class="term">
         <pre class="out" id="term" tabindex="0" aria-live="off" aria-label="Recorded lazystack dev dashboard"> LazyStack dev · acme-platform   2/2 up
@@ -614,8 +644,8 @@ pre.out { position: relative; }
 
  ↑↓/0-9 select · r restart · / filter · e env · c clear · q quit</pre>
         <div class="bar">
-          <p class="keys"><span><kbd>0–9</kbd>select</span><span><kbd>/</kbd>filter logs</span><span><kbd>e</kbd>env wiring</span><span><kbd>r</kbd>restart</span><span><kbd>q</kbd>quit</span></p>
-          <button class="copy" type="button" id="replay">Replay</button>
+          <p class="keys" data-zh="<span><kbd>0–9</kbd>选择</span><span><kbd>/</kbd>筛选日志</span><span><kbd>e</kbd>环境变量连接</span><span><kbd>r</kbd>重启</span><span><kbd>q</kbd>退出</span>"><span><kbd>0–9</kbd>select</span><span><kbd>/</kbd>filter logs</span><span><kbd>e</kbd>env wiring</span><span><kbd>r</kbd>restart</span><span><kbd>q</kbd>quit</span></p>
+          <button class="copy" type="button" id="replay" data-zh="重播">Replay</button>
         </div>
       </div>
     </div>
@@ -624,29 +654,29 @@ pre.out { position: relative; }
   <section class="sheet stage host" id="host" aria-labelledby="host-title">
     <span class="mark" aria-hidden="true"><b>4</b></span>
     <div class="row">
-      <h2 id="host-title">Host.</h2>
-      <div class="say"><p>Every app is local only until you choose. The hosting planner says what each app needs, why, and which generated files to use.</p></div>
+      <h2 id="host-title" data-zh="托管。">Host.</h2>
+      <div class="say"><p data-zh="在你做出选择之前，每个应用都只在本地运行。托管规划器会说明每个应用需要什么、为什么，以及该用哪些生成的文件。">Every app is local only until you choose. The hosting planner says what each app needs, why, and which generated files to use.</p></div>
     </div>
     <div class="row body">
       <div class="table">
         <table class="ruled host-table">
-          <thead><tr><th scope="col">App</th><th scope="col">Now</th><th scope="col">Suggested</th><th scope="col">Why</th><th scope="col">Alternatives</th></tr></thead>
+          <thead><tr><th scope="col" data-zh="应用">App</th><th scope="col" data-zh="当前">Now</th><th scope="col" data-zh="建议">Suggested</th><th scope="col" data-zh="原因">Why</th><th scope="col" data-zh="备选">Alternatives</th></tr></thead>
           <tbody>
-            <tr><td data-label="App">client</td><td class="m" data-label="Now">Local only</td><td data-label="Suggested">Static / CDN</td><td data-label="Why">React 19 + Vite builds to static files (HTML, JS, CSS); a CDN serves them without a server.</td><td class="m" data-label="Alternatives">PaaS, VPS</td></tr>
-            <tr><td data-label="App">api</td><td class="m" data-label="Now">Local only</td><td data-label="Suggested">PaaS</td><td data-label="Why">Easiest path for an API + database (PostgreSQL 16).</td><td class="m" data-label="Alternatives">VPS, cloud VM, managed containers</td></tr>
+            <tr><td data-label="App">client</td><td class="m" data-label="Now" data-zh="仅本地">Local only</td><td data-label="Suggested" data-zh="静态 / CDN">Static / CDN</td><td data-label="Why" data-zh="React 19 + Vite 构建为静态文件（HTML、JS、CSS），CDN 无需服务器即可提供服务。">React 19 + Vite builds to static files (HTML, JS, CSS); a CDN serves them without a server.</td><td class="m" data-label="Alternatives" data-zh="PaaS、VPS">PaaS, VPS</td></tr>
+            <tr><td data-label="App">api</td><td class="m" data-label="Now" data-zh="仅本地">Local only</td><td data-label="Suggested" data-zh="PaaS">PaaS</td><td data-label="Why" data-zh="API + 数据库（PostgreSQL 16）最省事的方案。">Easiest path for an API + database (PostgreSQL 16).</td><td class="m" data-label="Alternatives" data-zh="VPS、云虚拟机、托管容器">VPS, cloud VM, managed containers</td></tr>
           </tbody>
         </table>
-        <p class="cap"><b>Fig. 5</b> <code>lazystack hosting</code> for acme-platform. Your choice is saved in the blueprint and written to <code>docs/hosting.md</code>.</p>
+        <p class="cap" data-zh="<b>图 5</b> acme-platform 的 <code>lazystack hosting</code> 输出。你的选择会保存在蓝图中，并写入 <code>docs/hosting.md</code>。"><b>Fig. 5</b> <code>lazystack hosting</code> for acme-platform. Your choice is saved in the blueprint and written to <code>docs/hosting.md</code>.</p>
       </div>
-      <p class="types" aria-label="Hosting types"><span class="first">Local only</span><span>Static / CDN</span><span>Serverless</span><span>BaaS</span><span>PaaS</span><span>Self-hosted PaaS</span><span>Managed containers</span><span>Kubernetes</span><span>Cloud VM</span><span>VPS</span><span>Bare metal</span></p>
+      <p class="types" aria-label="Hosting types" data-zh="<span class=&quot;first&quot;>仅本地</span><span>静态 / CDN</span><span>Serverless</span><span>BaaS</span><span>PaaS</span><span>自托管 PaaS</span><span>托管容器</span><span>Kubernetes</span><span>云虚拟机</span><span>VPS</span><span>物理服务器</span>"><span class="first">Local only</span><span>Static / CDN</span><span>Serverless</span><span>BaaS</span><span>PaaS</span><span>Self-hosted PaaS</span><span>Managed containers</span><span>Kubernetes</span><span>Cloud VM</span><span>VPS</span><span>Bare metal</span></p>
     </div>
   </section>
 
   <section class="sheet stage upgrade" id="upgrade" aria-labelledby="up-title">
     <span class="mark" aria-hidden="true"><b>5</b></span>
     <div class="row">
-      <h2 id="up-title">Upgrade.</h2>
-      <div class="say"><p>When a release fixes a template, <code>lazystack upgrade</code> pulls the fix into your project with a three-way merge. Your edits stay.</p></div>
+      <h2 id="up-title" data-zh="升级。">Upgrade.</h2>
+      <div class="say"><p data-zh="当新版本修复了某个模板，<code>lazystack upgrade</code> 会通过三方合并把修复带进你的项目，你的修改会保留。">When a release fixes a template, <code>lazystack upgrade</code> pulls the fix into your project with a three-way merge. Your edits stay.</p></div>
     </div>
     <div class="row body">
       <div class="report">
@@ -668,11 +698,11 @@ New files (1):
 
 88 file(s) already up to date or changed only by you.
 Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
-        <p class="cap"><b>Fig. 6</b> acme-platform generated with 2.0.0, edited, then upgraded to 2.1.0.</p>
+        <p class="cap" data-zh="<b>图 6</b> 用 2.0.0 生成、经过修改、再升级到 2.1.0 的 acme-platform。"><b>Fig. 6</b> acme-platform generated with 2.0.0, edited, then upgraded to 2.1.0.</p>
         <ol class="steps">
-          <li><b>Untouched files</b><span>take the new template.</span></li>
-          <li><b>Your edits</b><span>are kept; changes on both sides are merged, with standard conflict markers where they overlap.</span></li>
-          <li><b><code>.env</code></b><span>only gains missing keys. Every changed file is backed up first.</span></li>
+          <li data-zh="<b>未改动的文件</b><span>直接采用新模板。</span>"><b>Untouched files</b><span>take the new template.</span></li>
+          <li data-zh="<b>你的修改</b><span>会被保留；两边都有的改动会被合并，重叠处使用标准冲突标记。</span>"><b>Your edits</b><span>are kept; changes on both sides are merged, with standard conflict markers where they overlap.</span></li>
+          <li data-zh="<b><code>.env</code></b><span>只会补充缺失的键。每个被修改的文件都会先备份。</span>"><b><code>.env</code></b><span>only gains missing keys. Every changed file is backed up first.</span></li>
         </ol>
       </div>
       <div class="diff">
@@ -693,51 +723,51 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
 <span class="d">14</span> ENV PORT=3000
 <span class="d">15</span> CMD ["npm", "start"]
 <span class="d">16</span> <span class="b">ENV VITE_APP_TITLE="Acme"</span>   <span class="d"># yours, kept</span></pre>
-        <p class="cap"><b>Fig. 7</b> apps/client/Dockerfile after the merge: the 2.1.0 build fix and the user’s own line.</p>
+        <p class="cap" data-zh="<b>图 7</b> 合并后的 apps/client/Dockerfile：包含 2.1.0 的构建修复和用户自己加的一行。"><b>Fig. 7</b> apps/client/Dockerfile after the merge: the 2.1.0 build fix and the user’s own line.</p>
       </div>
     </div>
   </section>
 
   <section class="sheet plain" id="catalog" aria-labelledby="cat-title">
     <div class="row">
-      <h2 id="cat-title">The catalog.</h2>
+      <h2 id="cat-title" data-zh="框架目录。">The catalog.</h2>
       <div class="say"><p data-zh="38 种语言、195 个框架、47 种数据库与开发服务、15 种目录架构与 32 种测试工具。">195 frameworks in 38 languages, 47 databases and services, 15 architecture layouts and 32 testing tools.</p></div>
     </div>
     <div class="row body">
       <div class="cat-langs">
         <table class="ruled">
-          <thead><tr><th scope="col">Language</th><th scope="col">#</th><th scope="col">Frameworks</th></tr></thead>
-          <tbody><tr><td>JavaScript / TypeScript</td><td>60</td><td>Vanilla HTML5 / CSS3 / JS, Vanilla Node.js (http), Deno 2.0 (Native Server / Oak), Deno (Fresh Framework), Bun (ElysiaJS), Express, Fastify, NestJS, Hono, Next.js (App Router), Nuxt 3 (Vue Fullstack), Remix / React Router v7, SvelteKit, Astro (Content &amp; Islands), React 19 + Vite, React + MUI (Material UI), Vue.js 3 + Vite, Angular 18+, SolidJS + Vite, Qwik + Qwik City, HTMX + Modern Web, Inferno (React-Compatible), Ionic (Capacitor Mobile), Capacitor (Web to Native), Electron Desktop Client, React Native (Expo), Google Apps Script, AssemblyScript (Wasm), TanStack Start (React), SolidStart, Lit (Web Components), Quasar (Vite), Svelte + Vite, Preact + Vite, Gatsby, Vike (React), RedwoodJS, Blitz.js, Meteor, Next.js + tRPC, AdonisJS, Koa, Bun (Bun.serve), Eleventy, Docusaurus, VitePress, Alpine.js + Vite, React + Tailwind + shadcn/ui, Astro Starlight (Docs), Cloudflare Workers (Hono), Browser Extension (WXT), Nitro (UnJS), hapi, Directus (headless CMS), Ember.js (Octane), Strapi 5 (headless CMS), Payload 3 (headless CMS), Feathers 5, LoopBack 4, Encore.ts</td></tr><tr><td>Python</td><td>23</td><td>Vanilla Python (WSGI), Python (FastAPI), Python (Django), Python (Flask), Reflex (Python Full-Stack UI), NiceGUI (Python Web UI), Anvil (Hosted Python Full-Stack), Python (Litestar), Python (Sanic), Python (Starlette), Python (Tornado), Python (Pyramid), Python (Streamlit), Python (Gradio), Python (Django Ninja), Python (Plotly Dash), Python (FastHTML), MkDocs Material, Python (Quart), Python (Falcon ASGI), Python (aiohttp), Python (Bottle), Python (Robyn)</td></tr><tr><td>Rust</td><td>15</td><td>Rust (Actix-Web), Rust (Axum), Rust (GPUI Desktop), Rust (Dioxus), Rust (Slint Desktop), Rust (Bevy Game Engine), Rust (Yew WebAssembly), Rust (Leptos WebAssembly), Tauri Desktop App (Rust + Web), Rust (Poem OpenAPI), Rust (Rocket), Rust (Loco), Rust (Warp), Rust (Salvo), Rust (Topcoat)</td></tr><tr><td>Go</td><td>11</td><td>Vanilla Go (net/http), Go (Gin), Go (Fiber), Go (Echo), Go (Chi Router), Go (Goravel), Hugo, Go (templ + HTMX), Go (Beego), Go (Iris), Go (Buffalo)</td></tr><tr><td>Java</td><td>10</td><td>Vanilla Java (JDK HttpServer), Java (Spring Boot 3), Java (JavaFX Desktop), Java (Swing Desktop), Java (Quarkus), Java (Micronaut), Java (Javalin), Java (Eclipse Vert.x), Java (Jakarta EE / WildFly), Java (Vaadin Flow)</td></tr><tr><td>PHP</td><td>10</td><td>Vanilla PHP, PHP (Laravel 12), PHP (Symfony 7), PHP (Slim 4), WordPress, PHP (CodeIgniter 4), PHP (CakePHP 5), Laravel + Inertia (React), Laravel + Livewire, PHP (Phalcon)</td></tr><tr><td>Dart</td><td>5</td><td>Dart (Flutter Web &amp; Multiplatform), Dart (Shelf), Dart (Serverpod), Dart (Jaspr), Dart (Dart Frog)</td></tr><tr><td>Kotlin</td><td>5</td><td>Kotlin/JS Browser Frontend, Kotlin (Ktor / Spring Boot), Compose Multiplatform (Desktop), Android (Jetpack Compose), Kotlin (Spring Boot)</td></tr><tr><td>Ruby</td><td>5</td><td>Ruby (Ruby on Rails 7/8), Jekyll, Ruby (Sinatra), Ruby (Hanami 2), Ruby (Roda)</td></tr><tr><td>C#</td><td>4</td><td>C# (ASP.NET Core Web API), C# (Blazor Server/WASM), C# (.NET MAUI), C# (Razor Pages)</td></tr><tr><td>Swift</td><td>3</td><td>SwiftUI Apple Client, Swift (Vapor 4), Swift (Hummingbird 2)</td></tr><tr><td>Goose</td><td>2</td><td>Goose (Vanilla), Goose (HTTP)</td></tr><tr><td>R</td><td>2</td><td>R (Plumber API), R (Shiny)</td></tr><tr><td>And 21 more</td><td>21</td><td>Assembly (x86_64 NASM), Bash Shell Worker / CLI Service, C (libmicrohttpd / POSIX), C++ (Drogon Framework), Clojure (Ring / Kit), Crystal (Kemal), Elixir (Phoenix LiveView), Elm (Browser.element), Erlang (Cowboy), F# (Giraffe), Gleam (Wisp), Haskell (Scotty / Servant), Julia (Genie.jl), Lua (OpenResty / Lapis), Nim (HappyX), OCaml (Dream), Perl (Mojolicious), Scala (Play Framework), SQL Migration &amp; Seeder Service, V (veb), Zig (HTTP / Zap)</td></tr></tbody>
+          <thead><tr><th scope="col" data-zh="语言">Language</th><th scope="col">#</th><th scope="col" data-zh="框架">Frameworks</th></tr></thead>
+          <tbody><tr><td>JavaScript / TypeScript</td><td>60</td><td>Vanilla HTML5 / CSS3 / JS, Vanilla Node.js (http), Deno 2.0 (Native Server / Oak), Deno (Fresh Framework), Bun (ElysiaJS), Express, Fastify, NestJS, Hono, Next.js (App Router), Nuxt 3 (Vue Fullstack), Remix / React Router v7, SvelteKit, Astro (Content &amp; Islands), React 19 + Vite, React + MUI (Material UI), Vue.js 3 + Vite, Angular 18+, SolidJS + Vite, Qwik + Qwik City, HTMX + Modern Web, Inferno (React-Compatible), Ionic (Capacitor Mobile), Capacitor (Web to Native), Electron Desktop Client, React Native (Expo), Google Apps Script, AssemblyScript (Wasm), TanStack Start (React), SolidStart, Lit (Web Components), Quasar (Vite), Svelte + Vite, Preact + Vite, Gatsby, Vike (React), RedwoodJS, Blitz.js, Meteor, Next.js + tRPC, AdonisJS, Koa, Bun (Bun.serve), Eleventy, Docusaurus, VitePress, Alpine.js + Vite, React + Tailwind + shadcn/ui, Astro Starlight (Docs), Cloudflare Workers (Hono), Browser Extension (WXT), Nitro (UnJS), hapi, Directus (headless CMS), Ember.js (Octane), Strapi 5 (headless CMS), Payload 3 (headless CMS), Feathers 5, LoopBack 4, Encore.ts</td></tr><tr><td>Python</td><td>23</td><td>Vanilla Python (WSGI), Python (FastAPI), Python (Django), Python (Flask), Reflex (Python Full-Stack UI), NiceGUI (Python Web UI), Anvil (Hosted Python Full-Stack), Python (Litestar), Python (Sanic), Python (Starlette), Python (Tornado), Python (Pyramid), Python (Streamlit), Python (Gradio), Python (Django Ninja), Python (Plotly Dash), Python (FastHTML), MkDocs Material, Python (Quart), Python (Falcon ASGI), Python (aiohttp), Python (Bottle), Python (Robyn)</td></tr><tr><td>Rust</td><td>15</td><td>Rust (Actix-Web), Rust (Axum), Rust (GPUI Desktop), Rust (Dioxus), Rust (Slint Desktop), Rust (Bevy Game Engine), Rust (Yew WebAssembly), Rust (Leptos WebAssembly), Tauri Desktop App (Rust + Web), Rust (Poem OpenAPI), Rust (Rocket), Rust (Loco), Rust (Warp), Rust (Salvo), Rust (Topcoat)</td></tr><tr><td>Go</td><td>11</td><td>Vanilla Go (net/http), Go (Gin), Go (Fiber), Go (Echo), Go (Chi Router), Go (Goravel), Hugo, Go (templ + HTMX), Go (Beego), Go (Iris), Go (Buffalo)</td></tr><tr><td>Java</td><td>10</td><td>Vanilla Java (JDK HttpServer), Java (Spring Boot 3), Java (JavaFX Desktop), Java (Swing Desktop), Java (Quarkus), Java (Micronaut), Java (Javalin), Java (Eclipse Vert.x), Java (Jakarta EE / WildFly), Java (Vaadin Flow)</td></tr><tr><td>PHP</td><td>10</td><td>Vanilla PHP, PHP (Laravel 12), PHP (Symfony 7), PHP (Slim 4), WordPress, PHP (CodeIgniter 4), PHP (CakePHP 5), Laravel + Inertia (React), Laravel + Livewire, PHP (Phalcon)</td></tr><tr><td>Dart</td><td>5</td><td>Dart (Flutter Web &amp; Multiplatform), Dart (Shelf), Dart (Serverpod), Dart (Jaspr), Dart (Dart Frog)</td></tr><tr><td>Kotlin</td><td>5</td><td>Kotlin/JS Browser Frontend, Kotlin (Ktor / Spring Boot), Compose Multiplatform (Desktop), Android (Jetpack Compose), Kotlin (Spring Boot)</td></tr><tr><td>Ruby</td><td>5</td><td>Ruby (Ruby on Rails 7/8), Jekyll, Ruby (Sinatra), Ruby (Hanami 2), Ruby (Roda)</td></tr><tr><td>C#</td><td>4</td><td>C# (ASP.NET Core Web API), C# (Blazor Server/WASM), C# (.NET MAUI), C# (Razor Pages)</td></tr><tr><td>Swift</td><td>3</td><td>SwiftUI Apple Client, Swift (Vapor 4), Swift (Hummingbird 2)</td></tr><tr><td>Goose</td><td>2</td><td>Goose (Vanilla), Goose (HTTP)</td></tr><tr><td>R</td><td>2</td><td>R (Plumber API), R (Shiny)</td></tr><tr><td data-zh="以及另外 21 种">And 21 more</td><td>21</td><td>Assembly (x86_64 NASM), Bash Shell Worker / CLI Service, C (libmicrohttpd / POSIX), C++ (Drogon Framework), Clojure (Ring / Kit), Crystal (Kemal), Elixir (Phoenix LiveView), Elm (Browser.element), Erlang (Cowboy), F# (Giraffe), Gleam (Wisp), Haskell (Scotty / Servant), Julia (Genie.jl), Lua (OpenResty / Lapis), Nim (HappyX), OCaml (Dream), Perl (Mojolicious), Scala (Play Framework), SQL Migration &amp; Seeder Service, V (veb), Zig (HTTP / Zap)</td></tr></tbody>
         </table>
       </div>
       <div class="cat-side">
-        <div class="list"><h3>Databases and services</h3><ul><li>Relational<span>PostgreSQL 16, MySQL 8.4 LTS, MariaDB 11 +2</span></li><li>Message brokers<span>RabbitMQ, Apache Kafka, Eclipse Mosquitto +2</span></li><li>BaaS<span>Supabase, Firebase, Appwrite +2</span></li><li>Cache<span>Redis 7, Valkey 8, Memcached +1</span></li><li>Search<span>Meilisearch, OpenSearch, Typesense +1</span></li><li>Cloud databases<span>PlanetScale, Neon, Turso +1</span></li><li>Analytics<span>ClickHouse OLAP, InfluxDB 2, TimescaleDB</span></li><li>Document<span>MongoDB 7, SurrealDB v2</span></li><li>Vector<span>Qdrant Vector DB, pgvector</span></li><li>Object storage<span>MinIO, SeaweedFS</span></li><li>Dev tools<span>Mailpit, LocalStack</span></li><li>Embedded<span>SQLite</span></li><li>Graph<span>Neo4j Graph Database</span></li><li>Auth<span>Keycloak</span></li><li>Key-value<span>DynamoDB Local</span></li><li>Observability<span>Grafana LGTM</span></li><li>Local AI<span>Ollama</span></li><li>Workflows<span>Temporal</span></li></ul></div>
+        <div class="list"><h3 data-zh="数据库与服务">Databases and services</h3><ul><li data-zh="关系型<span>PostgreSQL 16, MySQL 8.4 LTS, MariaDB 11 +2</span>">Relational<span>PostgreSQL 16, MySQL 8.4 LTS, MariaDB 11 +2</span></li><li data-zh="消息队列<span>RabbitMQ, Apache Kafka, Eclipse Mosquitto +2</span>">Message brokers<span>RabbitMQ, Apache Kafka, Eclipse Mosquitto +2</span></li><li data-zh="BaaS<span>Supabase, Firebase, Appwrite +2</span>">BaaS<span>Supabase, Firebase, Appwrite +2</span></li><li data-zh="缓存<span>Redis 7, Valkey 8, Memcached +1</span>">Cache<span>Redis 7, Valkey 8, Memcached +1</span></li><li data-zh="搜索<span>Meilisearch, OpenSearch, Typesense +1</span>">Search<span>Meilisearch, OpenSearch, Typesense +1</span></li><li data-zh="云数据库<span>PlanetScale, Neon, Turso +1</span>">Cloud databases<span>PlanetScale, Neon, Turso +1</span></li><li data-zh="分析<span>ClickHouse OLAP, InfluxDB 2, TimescaleDB</span>">Analytics<span>ClickHouse OLAP, InfluxDB 2, TimescaleDB</span></li><li data-zh="文档型<span>MongoDB 7, SurrealDB v2</span>">Document<span>MongoDB 7, SurrealDB v2</span></li><li data-zh="向量<span>Qdrant Vector DB, pgvector</span>">Vector<span>Qdrant Vector DB, pgvector</span></li><li data-zh="对象存储<span>MinIO, SeaweedFS</span>">Object storage<span>MinIO, SeaweedFS</span></li><li data-zh="开发工具<span>Mailpit, LocalStack</span>">Dev tools<span>Mailpit, LocalStack</span></li><li data-zh="嵌入式<span>SQLite</span>">Embedded<span>SQLite</span></li><li data-zh="图数据库<span>Neo4j Graph Database</span>">Graph<span>Neo4j Graph Database</span></li><li data-zh="认证<span>Keycloak</span>">Auth<span>Keycloak</span></li><li data-zh="键值<span>DynamoDB Local</span>">Key-value<span>DynamoDB Local</span></li><li data-zh="可观测性<span>Grafana LGTM</span>">Observability<span>Grafana LGTM</span></li><li data-zh="本地 AI<span>Ollama</span>">Local AI<span>Ollama</span></li><li data-zh="工作流<span>Temporal</span>">Workflows<span>Temporal</span></li></ul></div>
       </div>
       <div class="cat-more">
-        <div class="list"><h3>Stack presets</h3><ul><li>T3 Next.js Stack</li><li>FastAPI + React Stack</li><li>Modern MERN Stack</li><li>Go Echo + Vue 3</li><li>Rust Axum High-Perf</li></ul></div>
-        <div class="list layouts"><h3>Architecture layouts</h3><ul><li>Standard Monorepo</li><li>Microservices Decoupled</li><li>Domain-Driven Design (DDD)</li><li>Polyglot</li><li>Modular Monolith</li><li>Hexagonal / Ports &amp; Adapters</li><li>Serverless &amp; Cloud-Native</li><li>Event-Driven Services</li><li>Data Platform</li><li>AI / ML &amp; LLM Platform</li><li>Clean Architecture / Onion</li><li>CQRS &amp; Event Sourcing</li><li>JAMstack &amp; Edge Platform</li><li>Mobile &amp; Cross-Platform Monorepo</li><li>Custom Structure</li></ul></div>
+        <div class="list"><h3 data-zh="技术栈预设">Stack presets</h3><ul><li data-zh="T3 Next.js 技术栈">T3 Next.js Stack</li><li data-zh="FastAPI + React 技术栈">FastAPI + React Stack</li><li data-zh="现代 MERN 技术栈">Modern MERN Stack</li><li data-zh="Go Echo + Vue 3">Go Echo + Vue 3</li><li data-zh="Rust Axum 高性能">Rust Axum High-Perf</li></ul></div>
+        <div class="list layouts"><h3 data-zh="目录架构">Architecture layouts</h3><ul><li data-zh="标准 Monorepo">Standard Monorepo</li><li data-zh="解耦微服务">Microservices Decoupled</li><li data-zh="领域驱动设计（DDD）">Domain-Driven Design (DDD)</li><li data-zh="多语言混合">Polyglot</li><li data-zh="模块化单体">Modular Monolith</li><li data-zh="六边形 / 端口与适配器">Hexagonal / Ports &amp; Adapters</li><li data-zh="Serverless 与云原生">Serverless &amp; Cloud-Native</li><li data-zh="事件驱动服务">Event-Driven Services</li><li data-zh="数据平台">Data Platform</li><li data-zh="AI / ML 与大模型平台">AI / ML &amp; LLM Platform</li><li data-zh="整洁架构 / 洋葱架构">Clean Architecture / Onion</li><li data-zh="CQRS 与事件溯源">CQRS &amp; Event Sourcing</li><li data-zh="JAMstack 与边缘平台">JAMstack &amp; Edge Platform</li><li data-zh="移动与跨平台 Monorepo">Mobile &amp; Cross-Platform Monorepo</li><li data-zh="自定义结构">Custom Structure</li></ul></div>
       </div>
     </div>
   </section>
 
   <section class="sheet plain" id="cli" aria-labelledby="cli-title">
     <div class="row">
-      <h2 id="cli-title">The CLI.</h2>
-      <div class="say"><p>The same generator in your terminal. A JSON blueprint describes the stack; every command reads it.</p></div>
+      <h2 id="cli-title" data-zh="命令行工具。">The CLI.</h2>
+      <div class="say"><p data-zh="终端里的同一个生成器。一份 JSON 蓝图描述整个技术栈，每条命令都读取它。">The same generator in your terminal. A JSON blueprint describes the stack; every command reads it.</p></div>
     </div>
     <div class="row body">
       <div class="cli-table">
         <table class="ruled cli-rows">
-          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <thead><tr><th scope="col" data-zh="命令">Command</th><th scope="col" data-zh="作用">What it does</th></tr></thead>
           <tbody>
-            <tr><td><code>npx lazystack init</code></td><td>Create a blueprint from a preset (interactive in a terminal)</td></tr>
-            <tr><td><code>validate · plan · doctor · ports</code></td><td>Check a blueprint, preview the tree, check toolchains, find busy ports</td></tr>
-            <tr><td><code>hosting</code></td><td>Suggest hosting per app; <code>--types</code> compares all eleven</td></tr>
-            <tr><td><code>scaffold -c lazystack.json</code></td><td>Generate the project (<code>--dry-run</code> to preview)</td></tr>
-            <tr><td><code>dev</code></td><td>Start the stack with the dashboard (<code>--plain</code> for plain logs, <code>--docker</code> for containers)</td></tr>
-            <tr><td><code>import · add · apply</code></td><td>Read an existing project, add an app, apply an edited blueprint; your code is never overwritten</td></tr>
-            <tr><td><code>upgrade</code></td><td>Pull template fixes into a generated project (<code>--dry-run</code>, <code>--from 2.0.0</code> for older projects)</td></tr>
-            <tr><td><code>list · presets · search</code></td><td>Browse the catalog (<code>--json</code> for scripts)</td></tr>
+            <tr><td><code>npx lazystack init</code></td><td data-zh="从预设创建蓝图（在终端中为交互式）">Create a blueprint from a preset (interactive in a terminal)</td></tr>
+            <tr><td><code>validate · plan · doctor · ports</code></td><td data-zh="检查蓝图、预览目录树、检查工具链、查找被占用的端口">Check a blueprint, preview the tree, check toolchains, find busy ports</td></tr>
+            <tr><td><code>hosting</code></td><td data-zh="为每个应用推荐托管方式；<code>--types</code> 对比全部 11 种">Suggest hosting per app; <code>--types</code> compares all eleven</td></tr>
+            <tr><td><code>scaffold -c lazystack.json</code></td><td data-zh="生成项目（<code>--dry-run</code> 仅预览）">Generate the project (<code>--dry-run</code> to preview)</td></tr>
+            <tr><td><code>dev</code></td><td data-zh="带仪表盘启动整个技术栈（<code>--plain</code> 输出纯日志，<code>--docker</code> 使用容器）">Start the stack with the dashboard (<code>--plain</code> for plain logs, <code>--docker</code> for containers)</td></tr>
+            <tr><td><code>import · add · apply</code></td><td data-zh="读取现有项目、添加应用、应用修改后的蓝图；你的代码永远不会被覆盖">Read an existing project, add an app, apply an edited blueprint; your code is never overwritten</td></tr>
+            <tr><td><code>upgrade</code></td><td data-zh="把模板修复拉进已生成的项目（<code>--dry-run</code>；旧项目用 <code>--from 2.0.0</code>）">Pull template fixes into a generated project (<code>--dry-run</code>, <code>--from 2.0.0</code> for older projects)</td></tr>
+            <tr><td><code>list · presets · search</code></td><td data-zh="浏览框架目录（<code>--json</code> 供脚本使用）">Browse the catalog (<code>--json</code> for scripts)</td></tr>
           </tbody>
         </table>
       </div>
@@ -749,26 +779,26 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
       <h2 id="close-title" data-zh="下载 4.1.1">Get 4.1.1.</h2>
       <div class="actions">
         <a class="dl" data-os="linux" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack-4.1.1.AppImage">
-          <div><strong>Download for Linux</strong><span>AppImage · <code>chmod +x</code> and run</span></div>
+          <div><strong data-zh="下载 Linux 版">Download for Linux</strong><span data-zh="AppImage · <code>chmod +x</code> 后运行">AppImage · <code>chmod +x</code> and run</span></div>
           <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v17M6 13l8 8 8-8M4 25h20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
         </a>
-        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack.4.1.1.exe"><strong>Windows</strong><span>portable .exe, unsigned</span></a>
-        <div class="npx"><code>npx lazystack</code><button class="copy" type="button" data-copy="npx lazystack">Copy</button></div>
-        <div class="mac"><span class="mac-os">macOS</span><span class="mac-why">No build yet. Signing a Mac app takes a Mac and $99 a year, and I have neither. Sponsor me a MacBook and it ships.</span><span class="mac-sign" title="Any MacBook. Even the one with the butterfly keyboard.">Will code for MacBook</span></div>
+        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack.4.1.1.exe" data-zh="<strong>Windows</strong><span>便携版 .exe，未签名</span>"><strong>Windows</strong><span>portable .exe, unsigned</span></a>
+        <div class="npx"><code>npx lazystack</code><button class="copy" type="button" data-copy="npx lazystack" data-zh="复制">Copy</button></div>
+        <div class="mac"><span class="mac-os" data-zh="macOS">macOS</span><span class="mac-why" data-zh="暂无构建。为 Mac 应用签名需要一台 Mac 和每年 99 美元，而我两样都没有。赞助我一台 MacBook，它就会上线。">No build yet. Signing a Mac app takes a Mac and $99 a year, and I have neither. Sponsor me a MacBook and it ships.</span><span class="mac-sign" title="Any MacBook. Even the one with the butterfly keyboard." data-zh="写代码换 MacBook">Will code for MacBook</span></div>
       </div>
-      <p class="req">To run generated projects you need Docker and the toolchains of the frameworks you pick; the Host Auditor and <code>lazystack doctor</code> show what’s missing. Windows may warn on first launch because the build isn’t signed.</p>
+      <p class="req" data-zh="运行生成的项目需要 Docker 以及你所选框架的工具链；「主机检测」和 <code>lazystack doctor</code> 会列出缺少的部分。由于构建未签名，Windows 首次启动时可能会弹出警告。">To run generated projects you need Docker and the toolchains of the frameworks you pick; the Host Auditor and <code>lazystack doctor</code> show what’s missing. Windows may warn on first launch because the build isn’t signed.</p>
     </div>
     <div class="row foot">
-      <p class="l">LazyStack 4.1.1 · MIT License · by Ian-nwb</p>
+      <p class="l" data-zh="LazyStack 4.1.1 · MIT 许可 · 作者 Ian-nwb">LazyStack 4.1.1 · MIT License · by Ian-nwb</p>
       <nav aria-label="Project links">
         <a href="https://github.com/Ian-nwb/LazyStack">GitHub</a>
-        <a href="https://github.com/Ian-nwb/LazyStack#user-guide">User guide</a>
-        <a href="https://github.com/Ian-nwb/LazyStack/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/Ian-nwb/LazyStack#user-guide" data-zh="用户指南">User guide</a>
+        <a href="https://github.com/Ian-nwb/LazyStack/blob/main/CHANGELOG.md" data-zh="更新日志">Changelog</a>
         <a href="https://www.npmjs.com/package/lazystack">npm</a>
-        <a href="https://github.com/Ian-nwb/LazyStack/releases/latest">All releases</a>
-        <a href="index.legacy.html">Previous page</a>
-        <a href="https://ian-nwb.github.io/LazyStack/">GitHub Pages</a>
-        <a href="https://lazystack-showcase.vercel.app/">Vercel mirror</a>
+        <a href="https://github.com/Ian-nwb/LazyStack/releases/latest" data-zh="全部版本">All releases</a>
+        <a href="index.legacy.html" data-zh="旧版页面">Previous page</a>
+        <a href="https://ian-nwb.github.io/LazyStack/" data-zh="GitHub Pages">GitHub Pages</a>
+        <a href="https://lazystack-showcase.vercel.app/" data-zh="Vercel 镜像">Vercel mirror</a>
       </nav>
     </div>
   </section>
@@ -790,18 +820,19 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
       const appImage = main.href
       main.href = other.href
       other.href = appImage
-      main.querySelector('strong').textContent = 'Download for Windows'
-      main.querySelector('span').textContent = 'portable .exe · 4.1.1'
-      other.querySelector('strong').textContent = 'Linux'
-      other.querySelector('span').textContent = 'AppImage'
+      const mainTitle = main.querySelector('strong'), mainNote = main.querySelector('span')
+      mainTitle.textContent = 'Download for Windows'; mainTitle.dataset.zh = '下载 Windows 版'
+      mainNote.textContent = 'portable .exe · 4.1.1'; mainNote.dataset.zh = '便携版 .exe · 4.1.1'
+      other.innerHTML = '<strong>Linux</strong><span>AppImage</span>'; other.dataset.zh = other.innerHTML
     }
   }
 
   for (const button of document.querySelectorAll('[data-copy]')) {
     button.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = 'Copied' }
-      catch { button.textContent = 'Select it' }
-      setTimeout(() => { button.textContent = 'Copy' }, 1600)
+      const zh = document.documentElement.lang === 'zh-CN'
+      try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = zh ? '已复制' : 'Copied' }
+      catch { button.textContent = zh ? '请手动选择' : 'Select it' }
+      setTimeout(() => { button.textContent = zh ? '复制' : 'Copy' }, 1600)
     })
   }
 
