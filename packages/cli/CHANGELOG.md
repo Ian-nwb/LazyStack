@@ -1,5 +1,10 @@
 # LazyStack CLI changelog
 
+## 4.2.0
+
+- Added 5 frameworks (200 frameworks in total): Spring Boot (Groovy), Micronaut (Groovy), Grails, Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal fpWeb) (`list`, `search`, `scaffold`, `import`).
+- `doctor` checks for `fpc`.
+
 ## 4.1.1
 
 - Fixed the Rune starter's HTTP handling (drains request headers; JSON-safe error bodies).

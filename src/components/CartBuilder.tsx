@@ -7,6 +7,7 @@ import { validateFolderName } from '../utils/pathValidation'
 import { getTechIconUrl } from '../utils/techIcons'
 import { ServiceOptionsPanel } from './ServiceOptionsPanel'
 import { useI18n, useTr } from '../i18n'
+import { TECH_DESC_ZH } from '../data/frameworksZh'
 
 interface CartBuilderProps {
   apps: CartApp[]
@@ -18,7 +19,8 @@ interface CartBuilderProps {
 
 export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databases, structureConfig, onApplyPreset }) => {
   const tr = useTr()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
+  const describe = (tech: { id: string; description: string }) => (lang === 'zh' && TECH_DESC_ZH[tech.id]) || tech.description
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -184,7 +186,8 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
   const filteredCatalog = TECH_CATALOG.filter((tech, idx, arr) => {
     const matchesSearch = tech.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           tech.language.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          tech.description.toLowerCase().includes(searchQuery.toLowerCase())
+                          tech.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          describe(tech).toLowerCase().includes(searchQuery.toLowerCase())
     const matchesCategory = selectedCategory === 'all'
       ? true
       : selectedCategory === 'experimental'
@@ -709,7 +712,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                         {tech.name}
                       </h4>
                       <p className="text-[11px] text-zinc-400 mt-1 line-clamp-2">
-                        {tech.description}
+                        {describe(tech)}
                       </p>
 
                       {/* Prerequisites indicators in modal */}

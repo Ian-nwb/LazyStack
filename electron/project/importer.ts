@@ -162,6 +162,9 @@ const PY_RULES: Rule[] = [
   [/^\s*taichi\b/im, 'python-taichi']
 ]
 const JVM_RULES: Rule[] = [
+  [/org\.apache\.grails|grails-gradle-plugin/, 'groovy-grails'],
+  [/micronaut-runtime-groovy/, 'groovy-micronaut'],
+  [/id\s*\(?\s*['"]groovy['"][\s\S]*org\.springframework\.boot/, 'groovy-springboot'],
   [/io\.quarkus/, 'java-quarkus'],
   [/io\.micronaut/, 'java-micronaut'],
   [/io\.javalin/, 'java-javalin'],
@@ -295,6 +298,9 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   if (has('Gemfile') && /\bsinatra\b/.test(await file('Gemfile')) && !/\brails\b/.test(await file('Gemfile'))) return { techId: 'ruby-sinatra', confidence: 'high', evidence: 'Gemfile requires sinatra' }
   if (has('Gemfile')) return /\brails\b/.test(await file('Gemfile')) ? { techId: 'ruby-rails', confidence: 'high', evidence: 'Gemfile requires rails' } : null
   if (has('mix.exs')) return /phoenix|plug/.test(await file('mix.exs')) ? { techId: 'elixir-phoenix', confidence: 'high', evidence: 'mix.exs requires Phoenix/Plug' } : null
+  const vbproj = entries.find(entry => entry.endsWith('.vbproj'))
+  if (vbproj && /Sdk\.Web/.test(await file(vbproj))) return { techId: 'vb-aspnet', confidence: 'high', evidence: `${vbproj} uses the Web SDK` }
+  if (entries.some(entry => entry.endsWith('.lpr') || entry.endsWith('.lpi')) && /fphttpapp|fpwebfile|httproute/i.test(await file(entries.find(entry => entry.endsWith('.lpr')) || ''))) return { techId: 'pascal-fpweb', confidence: 'high', evidence: 'Pascal program uses fpWeb' }
   const csproj = entries.find(entry => entry.endsWith('.csproj'))
   if (csproj) {
     const text = await file(csproj)

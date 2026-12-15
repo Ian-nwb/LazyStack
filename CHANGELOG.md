@@ -5,6 +5,20 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.0] - 2026-12-15
+
+### Added
+- **5 new frameworks** (200 frameworks in total):
+  - **Groovy**: **Spring Boot** (`groovy-springboot`), **Micronaut** (`groovy-micronaut`) and Apache **Grails 8** (`groovy-grails`), all on Gradle 9 and based on the official start.spring.io, launch.micronaut.io and Grails forge layouts
+  - **Visual Basic**: ASP.NET Core minimal API (`vb-aspnet`, .NET 10)
+  - **Object Pascal**: Free Pascal fpWeb HTTP service (`pascal-fpweb`)
+- Environment audit checks `fpc`.
+- Chinese descriptions for all 200 frameworks in the framework picker (search matches them too).
+
+### Fixed
+- Chinese UI: the remaining Electron views (app options, databases, structure, ports map, diagrams, hosting planner, host auditor) are now translated.
+- Light mode: pale accent text and the Host Auditor icons are readable; the showcase's code panels, table hovers and hosting tiers follow the theme, and the showcase is fully translated.
+
 ## [4.1.1] - 2026-12-15
 
 ### Fixed

@@ -732,6 +732,19 @@ export const MONITORED_BINARIES: Array<{
     }
   },
   {
+    id: 'fpc',
+    name: 'Free Pascal Compiler',
+    binary: 'fpc',
+    category: 'compiler',
+    versionFlag: '-iV',
+    installCommand: {
+      linuxApt: 'apt-get install -y fpc',
+      linuxPacman: 'pacman -S --noconfirm fpc',
+      linuxDnf: 'dnf install -y fpc',
+      macosBrew: 'brew install fpc'
+    }
+  },
+  {
     id: 'moon',
     name: 'MoonBit (moon)',
     binary: 'moon',

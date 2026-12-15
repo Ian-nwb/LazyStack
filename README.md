@@ -30,14 +30,14 @@
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 4.1.1.** 4.1.1 fixes the Rune starter and adds setup guides for more host-only frameworks. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
+**Current version: 4.2.0.** Reaches 200 frameworks with Groovy (Spring Boot, Micronaut, Grails), Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal), and completes the Chinese UI, including framework descriptions. 4.1.0 added 6 frameworks (200 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
 
 ## Download
 
 | Platform | Package |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.1.1.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack-4.1.1.AppImage) |
-| Windows x64 | [`LazyStack.4.1.1.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack.4.1.1.exe) (portable) |
+| Linux x64 | [`LazyStack-4.2.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.2.0/LazyStack-4.2.0.AppImage) |
+| Windows x64 | [`LazyStack.4.2.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.2.0/LazyStack.4.2.0.exe) (portable) |
 | macOS |package not yet available (sponsor me a Macbook for app signature) |
 
 The CLI is on npm: `npx lazystack --help`.
@@ -112,9 +112,9 @@ Based on Flavio Copes's [Where to host your app](https://flaviocopes.com/where-t
 
 ## Supported frameworks, databases and tools
 
-LazyStack ships **195 frameworks** in 38 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 8 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
+LazyStack ships **200 frameworks** in 41 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 8 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
 
-### Frameworks (195)
+### Frameworks (200)
 
 | Language | Frameworks and app types |
 | --- | --- |
@@ -129,6 +129,7 @@ LazyStack ships **195 frameworks** in 38 languages, **47 databases and services*
 | Ruby | Ruby (Ruby on Rails 7/8) (full-stack), Jekyll (static site), Ruby (Sinatra) (backend), Ruby (Hanami 2) (backend), Ruby (Roda) (backend) |
 | C# | C# (ASP.NET Core Web API) (backend), C# (Blazor Server/WASM) (full-stack), C# (.NET MAUI) (desktop/mobile), C# (Razor Pages) (full-stack) |
 | Cangjie | Cangjie (stdx net.http) (backend), Cangjie (CJoy) (backend), Cangjie (Spire 天擎) (backend) |
+| Groovy | Groovy (Spring Boot) (backend), Groovy (Micronaut) (backend), Grails (backend) |
 | Swift | SwiftUI Apple Client (desktop/mobile), Swift (Vapor 4) (backend), Swift (Hummingbird 2) (backend) |
 | Goose | Goose (Vanilla) (worker), Goose (HTTP) (backend, experimental) |
 | HTML / CSS / JS | Vanilla HTML5 / CSS3 / JS (frontend), HTMX + Modern Web (frontend) |
@@ -150,11 +151,13 @@ LazyStack ships **195 frameworks** in 38 languages, **47 databases and services*
 | Lua | Lua (OpenResty / Lapis) (backend) |
 | MoonBit | MoonBit (worker) |
 | Nim | Nim (HappyX) (backend) |
+| Object Pascal | Object Pascal (Free Pascal fpWeb) (backend) |
 | OCaml | OCaml (Dream) (backend) |
 | Perl | Perl (Mojolicious) (backend) |
 | Scala | Scala (Play Framework) (backend) |
 | SQL | SQL Migration & Seeder Service (worker) |
 | V | V (veb) (backend) |
+| Visual Basic | Visual Basic (ASP.NET Core) (backend) |
 | Zig | Zig (HTTP / Zap) (backend) |
 
 ### Databases, brokers and cloud services (47)

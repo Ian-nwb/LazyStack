@@ -29,14 +29,14 @@
 
 LazyStack 是一款用于快速启动多语言全栈项目的桌面应用与命令行工具。你可以将 React 前端、FastAPI 服务、Go 微服务、Expo 移动应用与 PostgreSQL、Redis 自由组合，选择一种架构布局，即可生成遵循各框架原生规范的项目树，并通过 `npm run dev` 一键启动整个技术栈。
 
-**当前版本：4.1.1。** 4.1.1 修复 Rune 模板并为更多仅限本机运行的框架补充手动配置指引。4.1.0 新增 6 个框架（总计 **195 个框架**）：Rust 上的 **Rune** 脚本、华为**仓颉**（stdx net.http）及 **CJoy**、**Spire 天擎** Web 框架、**MoonBit**，以及 Python **Taichi** GPU 计算；环境检测新增 MoonBit 与仓颉工具链。4.0.0（中文生态更新）新增 Hertz、Kitex、Kratos、Apache Dubbo、Modern.js、UmiJS、Egg.js、MidwayJS、Hippy、ArkUI、Lynx 与 Laravel (Go/Rust)，并加入简体中文界面。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
+**当前版本：4.2.0。** 框架总数达到 200：新增 Groovy（Spring Boot、Micronaut、Grails）、Visual Basic（ASP.NET Core）与 Object Pascal（Free Pascal），并完成中文界面（含全部框架描述）。4.1.0 新增 6 个框架（总计 **200 个框架**）：Rust 上的 **Rune** 脚本、华为**仓颉**（stdx net.http）及 **CJoy**、**Spire 天擎** Web 框架、**MoonBit**，以及 Python **Taichi** GPU 计算；环境检测新增 MoonBit 与仓颉工具链。4.0.0（中文生态更新）新增 Hertz、Kitex、Kratos、Apache Dubbo、Modern.js、UmiJS、Egg.js、MidwayJS、Hippy、ArkUI、Lynx 与 Laravel (Go/Rust)，并加入简体中文界面。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 下载
 
 | 平台 | 安装包 |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.1.1.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack-4.1.1.AppImage) |
-| Windows x64 | [`LazyStack.4.1.1.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.1.1/LazyStack.4.1.1.exe)（便携版） |
+| Linux x64 | [`LazyStack-4.2.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.2.0/LazyStack-4.2.0.AppImage) |
+| Windows x64 | [`LazyStack.4.2.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.2.0/LazyStack.4.2.0.exe)（便携版） |
 | macOS | 暂未提供（需要签名证书） |
 
 CLI 已发布至 npm：`npx lazystack --help`。

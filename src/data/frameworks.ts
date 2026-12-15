@@ -386,7 +386,7 @@ export const TECH_CATALOG: TechItem[] = [
     category: 'backend',
     role: 'backend',
     defaultPort: 5000,
-    description: 'Enterprise cross-platform RESTful Web API on .NET 9.',
+    description: 'Enterprise cross-platform RESTful Web API on .NET 10.',
     badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
     requires: [
       { binary: 'dotnet', label: '.NET SDK', installHint: 'https://dot.net/download' }
@@ -2695,6 +2695,74 @@ export const TECH_CATALOG: TechItem[] = [
     requires: [
       { binary: 'rustc', label: 'Rust Compiler', installHint: 'https://rustup.rs/' },
       { binary: 'cargo', label: 'Cargo (Rust PM)', installHint: 'Installed with rustup' }
+    ]
+  },
+  {
+    id: 'groovy-springboot',
+    name: 'Groovy (Spring Boot)',
+    language: 'Groovy',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Spring Boot 4 REST service written in Groovy 4, built with the Gradle Groovy DSL (start.spring.io layout).',
+    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    requires: [
+      { binary: 'java', label: 'Java JDK 21+', installHint: 'https://adoptium.net or apt install openjdk-21-jdk' },
+      { binary: 'gradle', label: 'Gradle 9', installHint: 'https://gradle.org/install/ or sdk install gradle' }
+    ]
+  },
+  {
+    id: 'groovy-micronaut',
+    name: 'Groovy (Micronaut)',
+    language: 'Groovy',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Micronaut 5 service in Groovy: compile-time DI, Netty HTTP server and declarative HTTP client tests.',
+    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    requires: [
+      { binary: 'java', label: 'Java JDK 21+', installHint: 'https://adoptium.net or apt install openjdk-21-jdk' },
+      { binary: 'gradle', label: 'Gradle 9', installHint: 'https://gradle.org/install/ or sdk install gradle' }
+    ]
+  },
+  {
+    id: 'groovy-grails',
+    name: 'Grails',
+    language: 'Groovy',
+    category: 'fullstack',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Apache Grails 8 REST API: convention-over-configuration Groovy framework on Spring Boot with GORM and JSON views.',
+    badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+    requires: [
+      { binary: 'java', label: 'Java JDK 21+', installHint: 'https://adoptium.net or apt install openjdk-21-jdk' },
+      { binary: 'gradle', label: 'Gradle 9', installHint: 'https://gradle.org/install/ or sdk install gradle' }
+    ]
+  },
+  {
+    id: 'vb-aspnet',
+    name: 'Visual Basic (ASP.NET Core)',
+    language: 'Visual Basic',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 5000,
+    description: 'ASP.NET Core minimal API written in Visual Basic .NET on .NET 10.',
+    badgeColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+    requires: [
+      { binary: 'dotnet', label: '.NET 10 SDK', installHint: 'https://dotnet.microsoft.com/download' }
+    ]
+  },
+  {
+    id: 'pascal-fpweb',
+    name: 'Object Pascal (Free Pascal fpWeb)',
+    language: 'Object Pascal',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 8080,
+    description: 'Free Pascal HTTP service on the standard fpWeb units (fphttpapp + httproute); opens in Lazarus, Delphi-style Object Pascal.',
+    badgeColor: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
+    requires: [
+      { binary: 'fpc', label: 'Free Pascal Compiler 3.2+', installHint: 'apt install fpc / brew install fpc / https://www.freepascal.org/download.html' }
     ]
   },
   {
