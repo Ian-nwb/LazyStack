@@ -279,6 +279,7 @@ pre.out .b { color: var(--paper); font-weight: 700; }
 .list li span { color: var(--mute); text-align: right; }
 .cli-table { grid-column: 1 / 13; overflow-x: auto; }
 .cli-table td:first-child { width: 22em; font-weight: 400; }
+.sf-open { margin-top: 32px; max-width: 640px; }
 .cli-table td:first-child code { font-weight: 700; font-size: .9375rem; }
 .ruled td code { white-space: nowrap; }
 
@@ -774,6 +775,30 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
     </div>
   </section>
 
+  <section class="sheet plain" id="stackforge" aria-labelledby="sf-title">
+    <div class="row">
+      <h2 id="sf-title" data-zh="先估算。">Size it first.</h2>
+      <div class="say"><p data-zh="还没决定用哪个技术栈？StackForge 是我做的另一个工具：在浏览器里搭配技术栈，先看清性能和费用，再用 LazyStack 生成项目。">Not sure which stack to pick? StackForge is my other tool: put a stack together in the browser, see how it should perform and what it costs, then generate it with LazyStack.</p></div>
+    </div>
+    <div class="row body">
+      <div class="cli-table">
+        <table class="ruled cli-rows">
+          <thead><tr><th scope="col" data-zh="问题">Question</th><th scope="col" data-zh="StackForge 的回答">What StackForge tells you</th></tr></thead>
+          <tbody>
+            <tr><td data-zh="它会有多快？">How fast will it be?</td><td data-zh="面向网页和移动用户的响应时间与页面加载时间，给出估算值和可能范围">Response time and page load, for web and mobile users, as a value and a likely range</td></tr>
+            <tr><td data-zh="我需要什么服务器？">What server do I need?</td><td data-zh="根据每日用户数给出所需的 CPU 核心数和内存，支持 Serverless、PaaS、容器、VPS 和物理服务器">CPU cores and memory for your daily users, on serverless, PaaS, containers, VPS or bare metal</td></tr>
+            <tr><td data-zh="要花多少钱？">What will it cost?</td><td data-zh="每月托管费用和开发时间">Monthly hosting cost and build time</td></tr>
+            <tr><td data-zh="哪个技术栈更好？">Which stack is better?</td><td data-zh="两个技术栈并排对比，还能保存架构图">Two stacks side by side, plus an architecture diagram you can save</td></tr>
+          </tbody>
+        </table>
+        <a class="dl sf-open" href="https://system-design-software.vercel.app">
+          <div><strong data-zh="打开 StackForge">Open StackForge</strong><span data-zh="免费，在浏览器中运行，无需注册。结果为估算值，并非基准测试。">Free, runs in your browser, no account. Results are estimates, not benchmarks.</span></div>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 22 22 6M9 6h13v13" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section class="sheet" aria-labelledby="close-title">
     <div class="row close">
       <h2 id="close-title" data-zh="下载 4.3.0">Get 4.3.0.</h2>
@@ -795,6 +820,7 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
         <a href="https://github.com/Ian-nwb/LazyStack#user-guide" data-zh="用户指南">User guide</a>
         <a href="https://github.com/Ian-nwb/LazyStack/blob/main/CHANGELOG.md" data-zh="更新日志">Changelog</a>
         <a href="https://www.npmjs.com/package/lazystack">npm</a>
+        <a href="https://system-design-software.vercel.app">StackForge</a>
         <a href="https://github.com/Ian-nwb/LazyStack/releases/latest" data-zh="全部版本">All releases</a>
         <a href="index.legacy.html" data-zh="旧版页面">Previous page</a>
         <a href="https://ian-nwb.github.io/LazyStack/" data-zh="GitHub Pages">GitHub Pages</a>
