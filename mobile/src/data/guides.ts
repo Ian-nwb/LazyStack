@@ -75,6 +75,15 @@ export const GUIDES: Guide[] = [
       { h: 'Safe to repeat', p: ['Networks drop answers, so the caller will ask again. Send an Idempotency-Key with payments and orders, store it with the result and return the same answer the second time.'] }
     ], related: ['microservices', 'queues']
   },
+  {
+    id: 'queues', title: 'Queues and events', group: 'Architecture', lead: 'Answer now, do the work later, and survive busy moments.',
+    sections: [
+      { h: 'Why', p: ['A sign-up that sends mail, makes a thumbnail and tells the sales system takes seconds. Put those in a queue and answer in milliseconds. In a rush the queue grows, and the workers catch up afterwards.'] },
+      { h: 'Which one', table: [['Redis or your database', 'Small apps; you have it already'], ['RabbitMQ', 'Jobs, priorities, routing'], ['Kafka or Redpanda', 'Streams that many read, and can read again'], ['NATS', 'Light messages between services'], ['Temporal', 'Long processes with many steps']] },
+      { h: 'Rules', do: ['A message can arrive twice. Make the work safe to repeat.', 'Limit retries, then move the message to a dead-letter queue and raise an alarm.', 'Save the data and the event in one transaction with an outbox table.', 'Watch the age of the oldest message.'] },
+      { h: 'How many workers', p: ['Workers = jobs per second × seconds per job, plus a third. 20 jobs a second at 0.5 seconds each need 10 busy workers, so run 13.'] }
+    ], related: ['microservices', 'concurrency']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
