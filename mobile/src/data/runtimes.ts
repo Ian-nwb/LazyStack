@@ -125,6 +125,13 @@ export const RUNTIMES = {
     tips: ['Measure a release build with optimisation turned on.', 'Run the sanitizers in CI for C and C++.', 'Set the number of threads to the number of cores.', 'Put a reverse proxy in front for TLS and slow clients.'],
     services: 'Tiny and fast, but you build tracing, retries and health checks yourself more often.', slots: null
   },
+  fiber: {
+    name: 'Fibers', model: 'Light fibers take turns, normally on one core.',
+    how: 'Each request runs in a fiber, a very light thread that gives way while it waits. By default the fibers share one thread, so one process uses one core.',
+    limit: 'CPU work holds up the other fibers.',
+    tips: ['Start one process per core on the same port with reuse_port.', 'Build with --release before you measure.', 'Set the database pool size in the connection URL.'],
+    services: 'Small binaries with little memory. Check that a client library exists for your broker and tracing.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
