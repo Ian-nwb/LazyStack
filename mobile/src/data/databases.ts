@@ -146,4 +146,11 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Keep shards between 10 and 50 GB, and do not make many small ones.', 'Give the heap half the memory, at most about 31 GB.', 'Write with the bulk API.', 'Set mappings yourself; guessed ones cause trouble.'],
     services: 'Use it for search and logs and never as the only copy of the data.', cap: assumed(100, 1000, 'core', { ms: 8 })
   },
+  elasticsearch: {
+    use: 'Search with fine control over ranking, plus logs and vectors.',
+    concurrency: 'A search thread pool with a queue. When the queue is full, requests get error 429.',
+    tips: ['Use filter context where you need no score; it is cached.', 'Raise refresh_interval while loading much data.', 'Use search_after for deep pages.', 'Keep shards between 10 and 50 GB.'],
+    services: 'Fill it through a queue so a slow index never slows down orders.',
+    figures: [{ value: '717/s', label: 'vector searches at 0.95 precision, 1M vectors (measured by a competitor)', ...QDRANT }], cap: assumed(100, 1000, 'core', { ms: 8 })
+  },
 }
