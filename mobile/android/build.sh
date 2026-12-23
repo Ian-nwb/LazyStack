@@ -10,6 +10,7 @@ newest() { find "$1" -mindepth 1 -maxdepth 1 -type d -name "$2" | sort -V | tail
 tools="$(newest "$sdk/build-tools" '3[5-9]*')"
 platform="$(newest "$sdk/platforms" 'android-3[5-9]*')"
 [ -n "$tools" ] && [ -n "$platform" ] || { echo "Install build-tools 35+ and platform 35+ with sdkmanager." >&2; exit 1; }
+command -v "${JAVAC:-javac}" >/dev/null || { echo "No Java compiler found (a JRE is not enough). Install a JDK, or set JAVAC=/path/to/javac." >&2; exit 1; }
 [ -f ../dist/index.html ] || { echo "Run npm run mobile:build first." >&2; exit 1; }
 version="$(node -p "require('../../package.json').version")"
 IFS=. read -r major minor patch <<< "${version%%-*}"

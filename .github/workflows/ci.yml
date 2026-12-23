@@ -42,6 +42,10 @@ jobs:
       - name: Mobile app (wiki coverage, stack calculator, build)
         run: npm run mobile:test && npm run mobile:build
 
+      # The runner has the Android SDK and a JDK. Signed with a throwaway debug key, so never publish this one.
+      - name: Pack the Android app
+        run: mobile/android/build.sh
+
       - name: Verify README catalog matches the data files
         run: npm run docs:catalog -- --check
 

@@ -579,7 +579,7 @@ using ${isTS ? 'TypeScript (compiled to JS via tsc)' : 'JavaScript'} and pushed 
 
 \`\`\`bash
 # 1. Install dependencies
-${isTS ? 'npm install\n\n# 2. Log in to clasp\nnpx clasp login\n\n# 3. Create or link a script project\nnpx clasp create --type standalone --title "${folderName}"\n# or link an existing project:\n# npx clasp clone <SCRIPT_ID>\n\n# 4. Build TypeScript and push\nnpm run push' : '# Install clasp globally if needed\nnpm install\n\n# Log in\nnpx clasp login\n\n# Create or link a script project\nnpx clasp create --type standalone --title "${folderName}"\n# or: npx clasp clone <SCRIPT_ID>\n\n# Push to Google\nnpm run push'}
+${isTS ? 'npm install\n\n# 2. Log in to clasp\nnpx clasp login\n\n# 3. Create or link a script project\nnpx clasp create --type standalone --title "' + folderName + '"\n# or link an existing project:\n# npx clasp clone <SCRIPT_ID>\n\n# 4. Build TypeScript and push\nnpm run push' : '# Install clasp globally if needed\nnpm install\n\n# Log in\nnpx clasp login\n\n# Create or link a script project\nnpx clasp create --type standalone --title "' + folderName + '"\n# or: npx clasp clone <SCRIPT_ID>\n\n# Push to Google\nnpm run push'}
 \`\`\`
 
 ## Resources
