@@ -277,3 +277,16 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
   convex: { use: 'Realtime apps in TypeScript where queries update by themselves.', concurrency: 'Functions are transactions; conflicts are retried for you.', tips: ['Use withIndex and not filter for large tables.', 'Keep functions short; use actions for outside calls.', 'Check arguments with validators.'], services: 'Best as the one backend of an app; others call it through HTTP actions.', cap: assumed(1000, 500, 'instance', { ms: 15 }) },
   pocketbase: { use: 'A whole backend in one file: database, logins, files and admin page.', concurrency: 'SQLite inside: many readers and one writer, on one server.', tips: ['Set API rules for every collection.', 'Pass skipTotal=1 to lists that do not need the count.', 'Back up pb_data.'], services: 'Fine for small products. It runs on one server, so it grows with a bigger machine and not with more copies.', cap: assumed(5000, 500, 'instance', { ms: 1 }) }
 }
+
+const NGINX = { source: 'NGINX blog', url: 'https://blog.nginx.org/blog/testing-the-performance-of-nginx-and-nginx-plus-web-servers' }
+export interface ProxyNote extends ServiceNote { id: 'nginx' | 'caddy' | 'traefik' | 'apache'; name: string }
+export const PROXIES: ProxyNote[] = [
+  {
+    id: 'nginx', name: 'NGINX', use: 'The standard front door: TLS, static files, load balancing and caching with very little memory.',
+    concurrency: 'One event loop per core, each holding thousands of connections. Slow clients cost almost nothing, so your app never waits for them.',
+    tips: ['Reuse connections to your app with keepalive in the upstream block.', 'Set proxy_read_timeout and client_max_body_size.', 'Turn on gzip or brotli for text.', 'Send long-lived cache headers for hashed files.', 'Limit logins with limit_req.'],
+    services: 'Routes by path or host to each service. For many changing services, Traefik or a Kubernetes ingress saves work.',
+    figures: [{ value: '145,551/s', label: 'empty responses on 1 core over HTTP', ...NGINX }, { value: '74,091/s', label: '1 KB files on 1 core', ...NGINX }, { value: '1.32M/s', label: '1 KB files on 32 cores', ...NGINX }],
+    cap: { r: 37000, w: 37000, per: 'core', basis: 'published', ms: 0.05, why: 'Half of the 74,091 one-kilobyte files per second and core that NGINX published, because a proxy also talks to your app.' }
+  },
+]
