@@ -1,0 +1,37 @@
+/** A published figure, always with where it was printed. */
+export interface Figure { value: string; label: string; source: string; url: string }
+
+export interface ServiceNote {
+  use: string
+  concurrency: string
+  tips: string[]
+  services: string
+  figures?: Figure[]
+  /** Builder model. r/w = simple reads/writes per second for one core, or for the whole instance with `per: 'instance'`. */
+  cap?: { r: number; w: number; per: 'core' | 'instance'; basis: 'measured' | 'published' | 'assumed'; why: string; /** Copies help reads only (one primary takes the writes). */ primary?: boolean; ms?: number }
+}
+
+const TFB = { source: 'TechEmpower Round 23, March 2025', url: 'https://www.techempower.com/benchmarks/#section=data-r23' }
+const REDIS = { source: 'Redis documentation', url: 'https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/' }
+const DRAGON = { source: 'Dragonfly README', url: 'https://github.com/dragonflydb/dragonfly' }
+const KAFKA = { source: 'LinkedIn Engineering, 2014', url: 'https://engineering.linkedin.com/kafka/benchmarking-apache-kafka-2-million-writes-second-three-cheap-machines' }
+const QDRANT = { source: 'Qdrant benchmarks (run by Qdrant)', url: 'https://qdrant.tech/benchmarks/' }
+const TYPESENSE = { source: 'Typesense README', url: 'https://github.com/typesense/typesense' }
+const SEAWEED = { source: 'SeaweedFS README', url: 'https://github.com/seaweedfs/seaweedfs' }
+const VALKEY = { source: 'Valkey blog, 8.0 release candidate', url: 'https://valkey.io/blog/valkey-8-0-0-rc1/' }
+const RABBIT = { source: 'RabbitMQ blog, 3.12', url: 'https://www.rabbitmq.com/blog/2023/05/17/rabbitmq-3.12-performance-improvements' }
+const SCYLLA = { source: 'ScyllaDB documentation', url: 'https://docs.scylladb.com/manual/master/operating-scylla/procedures/tips/benchmark-tips.html' }
+const SQLITE = { source: 'SQLite: when to use', url: 'https://www.sqlite.org/whentouse.html' }
+
+const PG_CAP = { r: 25900, w: 6500, per: 'core' as const, basis: 'measured' as const, primary: true, why: 'Reads: 1,448,274 single-row queries per second on 56 cores (TechEmpower). Writes: assumed to cost four times as much.' }
+const assumed = (r: number, w: number, per: 'core' | 'instance' = 'core', extra: object = {}) => ({ r, w, per, basis: 'assumed' as const, why: 'A cautious assumption. No comparable published result was found, so set your own number after a test.', ...extra })
+
+export const DATABASE_NOTES: Record<string, ServiceNote> = {
+  postgres: {
+    use: 'The safe default for almost any product: relations, JSON, full-text search and extensions in one database.',
+    concurrency: 'Each connection is a process of its own, and the default limit is 100. Readers do not block writers, because each sees its own version of the rows. Many quick requests over few connections beat many connections.',
+    tips: ['Put PgBouncer or your framework\'s pool in front; start near 2 × cores connections in total.', 'Read plans with EXPLAIN (ANALYZE, BUFFERS) and index what you filter and join on.', 'Set shared_buffers to about a quarter of the memory.', 'Page by key (WHERE id > last) and not with a large OFFSET.', 'Turn on pg_stat_statements to find your costliest queries.', 'Leave autovacuum on; make it more eager on busy tables.'],
+    services: 'Give each service its own database or schema and user. Other services ask its API and never read its tables. Use an outbox table to publish events safely.',
+    figures: [{ value: '1.45M/s', label: 'single-row reads, the best of 425 framework setups, on 56 cores', ...TFB }, { value: '59K/s', label: 'requests that each update 20 rows', ...TFB }], cap: PG_CAP
+  },
+}
