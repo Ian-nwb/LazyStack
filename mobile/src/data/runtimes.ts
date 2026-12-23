@@ -111,6 +111,13 @@ export const RUNTIMES = {
     tips: ['Build with -c release before you measure.', 'Use the async database drivers.', 'Protect shared state with actors.', 'Deploy on the slim Swift runtime image.'],
     services: 'Low memory and quick start. A good fit when your apps are already in Swift.', slots: null
   },
+  dart: {
+    name: 'Dart isolate', model: 'One event loop per isolate; isolates share nothing.',
+    how: 'Dart runs code on one thread per isolate, much like Node. For more cores, start several isolates that listen on the same port with shared: true.',
+    limit: 'CPU work in the main isolate stops every request there.',
+    tips: ['Compile with dart compile exe for quick start and low memory.', 'Start one isolate per core.', 'Use Isolate.run for heavy work.', 'Share model classes with your Flutter app through a package.'],
+    services: 'Compiled binaries are small and start fast. Few ready-made libraries for tracing and brokers, so check first.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
