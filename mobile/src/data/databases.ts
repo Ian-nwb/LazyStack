@@ -243,4 +243,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
   mailpit: { use: 'Catching all mail in development, so nobody gets a test message.', concurrency: 'Made for development. Not a mail server.', tips: ['Open its web page to see each mail.', 'Use its API in tests to check that a mail was sent.'], services: 'Let all services send to the same Mailpit in development.' },
   localstack: { use: 'Trying AWS services such as S3, SQS and Lambda on your own machine.', concurrency: 'One container pretends to be many services. Its speed says nothing about AWS.', tips: ['Start only the services you need.', 'Create resources with an init script.', 'Set a dummy region and keys.'], services: 'Point each AWS client at one endpoint with AWS_ENDPOINT_URL.' },
   'otel-lgtm': { use: 'Logs, metrics and traces of all your apps in one container while you develop.', concurrency: 'Collects in the background and does not slow requests down.', tips: ['Start with automatic instrumentation.', 'Send a sample of traces when there is much traffic.', 'Put the trace id in each log line.', 'Use separate Grafana, Loki, Tempo and Mimir in production.'], services: 'The first thing to add when you have more than two services. A trace shows which one is slow.' },
+  ollama: {
+    use: 'Running language models on your own machine.',
+    concurrency: 'Few requests at a time; more wait in line. OLLAMA_NUM_PARALLEL sets how many share one model.',
+    tips: ['Choose a model that fits fully in GPU memory; it is many times faster.', 'Use smaller quantised versions such as Q4.', 'Set keep_alive so the model stays loaded.', 'Stream the answer.'],
+    services: 'Put a queue in front, with one service that owns the prompts.', cap: assumed(1, 1, 'instance', { ms: 2000 })
+  },
 }
