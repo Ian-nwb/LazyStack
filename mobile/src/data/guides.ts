@@ -1,8 +1,20 @@
 /** Short lessons. `do` is a list of steps or rules, `table` rows are label and text. */
 export interface Section { h: string; p?: string[]; do?: string[]; table?: [string, string][]; code?: string }
-export interface Guide { id: string; title: string; lead: string; group: 'Speed' | 'Architecture' | 'Running it' | 'LazyStack'; sections: Section[]; related?: string[] }
+export interface Guide { id: string; title: string; lead: string; group: 'This app' | 'Speed' | 'Architecture' | 'Running it' | 'LazyStack'; sections: Section[]; related?: string[] }
 
 export const GUIDES: Guide[] = [
+  {
+    id: 'pocket', title: 'How this app works', group: 'This app', lead: 'Look something up, compare speeds, or build a stack and see how far it gets.',
+    sections: [
+      { h: 'The four tabs', table: [['Library', 'A page for every framework, database, proxy, layout and testing tool: what it is for, tips and starter code.'], ['Performance', 'Rank them by capacity, response time, concurrency and more.'], ['Guides', 'Short lessons, such as caching or queues.'], ['Build', 'Put a stack together and see how much it can carry, what it costs and what to improve.']] },
+      { h: 'Build a stack', do: ['Tap Add part and choose a backend, then a database. Each part links itself to the right place. Or start from a template with the folder button.', 'Set your traffic. Type the exact number of users a day, or slide for a rough one. Switch to Requests/s if you know that number.', 'Tap Where will it run and choose a host. Your own server is under Self-hosted.', 'Read the three numbers at the bottom, then tap them for the full estimate.'] },
+      { h: 'On the canvas', table: [['Move a part', 'Drag it.'], ['Look around', 'Drag the background with one finger, zoom with two.'], ['Link two parts', 'Drag from the dot under a part to another one. Or tap the dot, then the other part.'], ['Change a part', 'Tap it to set copies, cores, its name and its own host.'], ['Change a link', 'Tap it to set queries for each request, or its share of the traffic.'], ['Colours', 'Amber is over 70% busy. Red is more than it can take.'], ['Mistakes', 'Undo is at the top.']] },
+      { h: 'The estimate', table: [['Speed', 'What it can carry, response times, the busiest part, and fixes you can apply with one tap. Auto-size adds copies and cores until nothing is over 70% busy.'], ['Traffic', 'How users become requests, and the mix of reads and writes.'], ['Hosting', 'Cost, the servers and size you need, memory and uptime.'], ['Devices', 'How long people wait for the first screen on Wi-Fi, 5G, 4G or 3G.'], ['Plan', 'Your goals, time to build, advice, and a comparison with a saved stack.']] },
+      { h: 'What the words mean', table: [['Requests/s', 'How many requests arrive each second at the busiest time.'], ['Slowest 5%', '95 of 100 answers are quicker than this.'], ['Copies', 'The same app running several times to share the work.'], ['Cold start', 'The extra wait when a serverless host has to start your code first.'], ['Uptime', 'The share of the year in which everything works.']] },
+      { h: 'How far to trust it', p: ['Measured means a public benchmark ran it. Published means its makers or users reported it. Borrowed comes from a related framework. Assumed is a guess. Prices, memory, uptime and build time are always rough.', 'Use it to compare ideas and find the weak part early. Then test your own app and type in your real numbers: tap a part and fill in its requests per second.'] },
+      { h: 'Take it with you', do: ['Share gives you a command. Run it on your computer and LazyStack makes the whole project.', 'You can also save a report, a diagram, a Docker Compose file or a project file.', 'Everything works offline, and your stacks stay on this phone.'] }
+    ], related: ['lazystack-start', 'rps', 'load-testing']
+  },
   {
     id: 'rps', title: 'Requests per second, explained', group: 'Speed', lead: 'What the speed numbers mean, and why your app will be slower than them.',
     sections: [

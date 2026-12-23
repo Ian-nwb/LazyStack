@@ -10,6 +10,7 @@ import { DATABASE_CATALOG } from '../../src/data/databases'
 import bench from './data/bench.json'
 import { DATABASE_NOTES, PROXIES } from './data/databases'
 import { FRAMEWORK_NOTES } from './data/frameworks'
+import { DISTANCES, OTHER_HOST_MS, REF_GHZ, SMT_GAIN, hostById, serviceOf, type Distance, type Hardware, type Host, type Team } from './data/planning'
 import { RUNTIMES, type Runtime } from './data/runtimes'
 
 export type NodeKind = 'users' | 'tech' | 'db' | 'proxy'
@@ -30,10 +31,40 @@ export interface StackNode {
   perCore?: number
   /** Your own limit of requests in progress per copy. */
   slots?: number
+  /** Your own name for it, such as "orders". */
+  name?: string
+  /** Where it runs, when that is not the stack's own host. */
+  host?: string
 }
 /** `calls`: queries or calls per request. From users, clients and proxies it is the share of the traffic instead. */
 export interface StackEdge { id: string; from: string; to: string; calls: number }
-export interface Scenario { rps: number; reads: number; weight: number }
+/** The sum behind `rps` when it starts from people. */
+export interface Traffic { by: 'users' | 'rps'; daily: number; actions: number; requests: number; peak: number }
+export interface Goals { cost?: number; p95?: number; weeks?: number }
+export interface Scenario {
+  /** Requests per second at the busiest time. With `traffic.by` users it is worked out from them. */
+  rps: number
+  reads: number
+  weight: number
+  traffic?: Traffic
+  distance?: Distance
+  network?: string
+  /** Size of a typical answer. */
+  payloadKb?: number
+  host?: string
+  hardware?: Hardware
+  /** Servers you run; at least what the load needs when empty. */
+  servers?: number
+  team?: Team
+  goals?: Goals
+}
+export const DEFAULT_TRAFFIC: Traffic = { by: 'users', daily: 50000, actions: 20, requests: 3, peak: 4 }
+export const averageRps = (t: Traffic) => (t.daily * t.actions * t.requests) / 86400
+export const MAX_RPS = 1e7
+/** People a day to requests per second at the busiest time. */
+export const peakRps = (t: Traffic) => Math.min(MAX_RPS, Math.max(1, Math.round(averageRps(t) * t.peak)))
+/** The other way round: people a day that this many requests per second is enough for. */
+export const dailyUsers = (rps: number, t: Traffic) => (rps * 86400) / Math.max(1e-9, t.actions * t.requests * t.peak)
 export interface Stack { nodes: StackNode[]; edges: StackEdge[]; scenario: Scenario }
 
 export type Basis = 'measured' | 'published' | 'borrowed' | 'assumed' | 'yours'
@@ -46,13 +77,13 @@ export const BENCH_CORES = bench.cores
 export const techById = new Map(TECH_CATALOG.map(tech => [tech.id, tech]))
 export const dbById = new Map(DATABASE_CATALOG.map(db => [db.id as string, db]))
 export const proxyById = new Map(PROXIES.map(proxy => [proxy.id as string, proxy]))
-export const HOP_MS = 0.5
 export const DEFAULT_WORK_MS = 1
 export const DEFAULT_JOB_MS = 50
 const CLIENTS = new Set(['browser', 'device', 'static'])
 
 export function nodeName(node: StackNode): string {
   if (node.kind === 'users') return 'Users'
+  if (node.name) return node.name
   if (node.kind === 'tech') return techById.get(node.ref)?.name || node.ref
   if (node.kind === 'proxy') return proxyById.get(node.ref)?.name || node.ref
   return dbById.get(node.ref)?.name.replace(/ \(.*/, '') || node.ref
@@ -60,6 +91,7 @@ export function nodeName(node: StackNode): string {
 /** For small places: "Python (FastAPI)" is FastAPI, "PostgreSQL 16" is PostgreSQL. */
 export function shortName(node: StackNode): string {
   const name = nodeName(node)
+  if (node.name) return node.name
   if (node.kind !== 'tech') return name.replace(/ v?\d[\d.]*( LTS)?$/, '')
   const inner = name.match(/^(?:Python|Java|Rust|Go|PHP|C\+\+|C#|F#|Ruby|Elixir|Erlang|Kotlin|Swift|Scala|Clojure|Dart|Zig|Haskell|Perl|Crystal|Lua|OCaml|Bun|R|Nim|V|Gleam|Groovy) \((.+)\)$/)?.[1]
   return (inner ?? name).replace(/ \(.*|( \+ | \/ ).*/, '').replace(/ \d[\d./]*$/, '')
@@ -77,6 +109,30 @@ export function roleOf(node: Pick<StackNode, 'kind' | 'ref'>): Role {
   const category = dbById.get(node.ref)?.category
   if (!DATABASE_NOTES[node.ref]?.cap) return 'tool'
   return category === 'cache' || node.ref === 'upstash' ? 'cache' : category === 'message-broker' ? 'queue' : 'store'
+}
+
+/** The host a part runs on. A hosted database runs at its provider; without a choice there is no host. */
+export function hostOf(stack: Stack, node: StackNode): Host | undefined {
+  if (node.kind === 'db' && serviceOf(node.ref).managed) return undefined
+  return hostById.get(node.host ?? stack.scenario.host ?? '')
+}
+export const isServerless = (stack: Stack, node: StackNode) => (roleOf(node) === 'server' || roleOf(node) === 'job') && hostOf(stack, node)?.kind === 'serverless'
+/** The size of one server: the user's own numbers for the main host, or the host's usual size. */
+export function hardwareOf(stack: Stack, host: Host): Hardware {
+  const mine = host.id === stack.scenario.host ? stack.scenario.hardware : undefined
+  return mine ?? host.hardware ?? { cores: host.cores, ghz: REF_GHZ, ipc: 1, smt: false, ramGb: host.ramMb / 1024, cost: Math.round((host.low + host.high) / 2) }
+}
+export const speedOf = ({ ghz, ipc, smt }: Hardware) => (ghz / REF_GHZ) * ipc * (smt ? SMT_GAIN : 1)
+/** Speed of one core compared with the reference. */
+export function coreSpeed(stack: Stack, node: StackNode): number {
+  const host = hostOf(stack, node)
+  return host && host.kind !== 'serverless' ? speedOf(hardwareOf(stack, host)) : 1
+}
+/** Time for one call between two parts, without the work at the other end. */
+export function hopMs(stack: Stack, from: StackNode, to: StackNode): number {
+  const near = DISTANCES[stack.scenario.distance ?? 'near'].ms
+  const [a, b] = [hostOf(stack, from), hostOf(stack, to)]
+  return a && b && a.id !== b.id ? Math.max(near, OTHER_HOST_MS) : near
 }
 
 const ownPerCore = (row: BenchRow) => row.json / (row.oneProcess ? 1 : BENCH_CORES)
@@ -118,6 +174,7 @@ export interface Result {
   flow: Record<string, number>
   ms: number
   p95: number
+  p99: number
   inFlight: number
   /** Highest traffic at which no part is over its limit. */
   capacity: number
@@ -142,12 +199,12 @@ function wait(servers: number, load: number, serviceMs: number): [number, number
   const drain = (servers * (1 - load)) / serviceMs
   return [chance / drain, (chance * (2 - chance)) / (drain * drain)]
 }
-/** 95th percentile of a lognormal with this mean and variance: a fair fit for a sum of queues. */
-function p95(mean: number, variance: number): number {
+/** 95th percentile (or another, by z) of a lognormal with this mean and variance: a fair fit for a sum of queues. */
+function p95(mean: number, variance: number, z = 1.6449): number {
   if (!Number.isFinite(mean)) return Infinity
   if (mean <= 0) return 0
   const s2 = Math.log(1 + variance / (mean * mean))
-  return Math.exp(Math.log(mean) - s2 / 2 + 1.6449 * Math.sqrt(s2))
+  return Math.exp(Math.log(mean) - s2 / 2 + z * Math.sqrt(s2))
 }
 
 /** Parents first. A link that would close a loop is never stored (see canLink). */
@@ -186,16 +243,16 @@ export function linkProblem(stack: Stack, from: string, to: string): string | nu
 
 interface Service { ms: number; servers: number; capacity: number; speed?: Speed }
 /** Time and room of a part that runs your code or forwards requests. */
-function serverModel(node: StackNode, role: Role): Service {
+function serverModel(node: StackNode, role: Role, core = 1): Service {
   const cores = Math.max(1, node.copies * node.cores)
   if (role === 'proxy') {
     const cap = proxyById.get(node.ref)!.cap!
     const speed: Speed = node.perCore ? { perCore: node.perCore, basis: 'yours', why: 'The number you set.' } : { perCore: cap.r, basis: cap.basis, why: cap.why }
-    return { ms: 1000 / speed.perCore, servers: cores, capacity: cores * speed.perCore, speed }
+    return { ms: 1000 / speed.perCore / core, servers: cores, capacity: cores * speed.perCore * core, speed }
   }
-  if (role === 'job') { const ms = node.work ?? DEFAULT_JOB_MS; return { ms, servers: cores, capacity: (cores * 1000) / ms } }
+  if (role === 'job') { const ms = (node.work ?? DEFAULT_JOB_MS) / core; return { ms, servers: cores, capacity: (cores * 1000) / ms } }
   const speed: Speed = node.perCore ? { perCore: node.perCore, basis: 'yours', why: 'The number you set.' } : techSpeed(node.ref)
-  const ms = 1000 / speed.perCore + (node.work ?? DEFAULT_WORK_MS)
+  const ms = (1000 / speed.perCore + (node.work ?? DEFAULT_WORK_MS)) / core
   return { ms, servers: cores, capacity: (cores * 1000) / ms, speed }
 }
 /** Requests in progress the part allows at once, or Infinity. */
@@ -276,7 +333,8 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, '
       const cap = note.cap!
       const units = cap.per === 'core' ? node.cores : 1
       const cost = role === 'store' ? weight : 1
-      const one = { r: (node.perCore ?? cap.r) / cost, w: (node.perCore ? (node.perCore * cap.w) / cap.r : cap.w) / cost }
+      const core = coreSpeed(stack, node)
+      const one = { r: ((node.perCore ?? cap.r) * core) / cost, w: ((node.perCore ? (node.perCore * cap.w) / cap.r : cap.w) * core) / cost }
       const r = store.get(node.id)?.r ?? 0
       const w = (store.get(node.id)?.w ?? 0) + (role === 'queue' ? arriving : 0)
       // With one primary, copies share the reads and each repeats every write.
@@ -291,7 +349,9 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, '
       v = service * service * 0.25 + wv
       result.speed = { perCore: node.perCore ?? cap.r, basis: node.perCore ? 'yours' : cap.basis, why: node.perCore ? 'The number you set.' : cap.why }
     } else if (role === 'server' || role === 'proxy' || role === 'job') {
-      const model = serverModel(node, role)
+      const model = serverModel(node, role, coreSpeed(stack, node))
+      // A serverless platform starts as many copies as it needs.
+      const free = isServerless(stack, node)
       result.speed = model.speed
       let down = 0
       let downV = 0
@@ -302,18 +362,18 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, '
         // Average calls to this part for one request here.
         const calls = (flow[edge.id] ?? 0) / arriving
         if (!calls) continue
-        down += calls * ((mean.get(edge.to) ?? 0) + HOP_MS)
+        down += calls * ((mean.get(edge.to) ?? 0) + hopMs(stack, node, target))
         downV += calls * (variance.get(edge.to) ?? 0)
       }
-      const cpu = arriving / model.capacity
+      const cpu = free ? 0 : arriving / model.capacity
       const slots = slotLimit(node)
-      const [wm, wv] = arriving ? wait(model.servers, cpu, model.ms) : [0, 0]
+      const [wm, wv] = arriving && !free ? wait(model.servers, cpu, model.ms) : [0, 0]
       const hold = model.ms + wm + down
       // With a fixed number of workers, waiting for others uses them up too.
-      const slotLoad = Number.isFinite(slots) && role === 'server' ? (arriving * (model.ms + down)) / 1000 / slots : 0
+      const slotLoad = Number.isFinite(slots) && role === 'server' && !free ? (arriving * (model.ms + down)) / 1000 / slots : 0
       result.load = Math.max(cpu, slotLoad)
       result.limit = slotLoad > cpu ? 'slots' : 'cpu'
-      result.capacity = result.load > 0 ? arriving / result.load : model.capacity
+      result.capacity = free ? Infinity : result.load > 0 ? arriving / result.load : model.capacity
       const [sm, sv] = slotLoad > cpu ? wait(slots, slotLoad, model.ms + down) : [0, 0]
       m = hold + sm
       v = model.ms * model.ms * 0.25 + wv + downV + sv
@@ -335,7 +395,7 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, '
   const users = stack.nodes.find(node => node.kind === 'users')
   const start = users ? nodes[users.id] : undefined
   const connected = Object.values(nodes).some(node => (node.role === 'server') && node.arriving > 0)
-  return { nodes, flow, ms: start?.ms ?? 0, p95: start?.p95 ?? 0, inFlight: start?.inFlight ?? 0, overloaded: Object.values(nodes).some(node => node.load >= 1), connected }
+  return { nodes, flow, ms: start?.ms ?? 0, p95: start?.p95 ?? 0, p99: start ? p95(start.ms, variance.get(start.id) ?? 0, 2.3263) : 0, inFlight: start?.inFlight ?? 0, overloaded: Object.values(nodes).some(node => node.load >= 1), connected }
 }
 
 export function solve(stack: Stack): Result {
@@ -348,7 +408,7 @@ export function solve(stack: Stack): Result {
   while (!full(high) && high < 1e9) { low = high; high *= 4 }
   for (let i = 0; i < 40; i++) { const mid = (low + high) / 2; if (full(mid)) high = mid; else low = mid }
   const edge = evaluate(stack, low * 0.999)
-  const bottleneck = Object.values(edge.nodes).sort((a, b) => b.load - a.load)[0]?.id
+  const bottleneck = high >= 1e9 ? undefined : Object.values(edge.nodes).sort((a, b) => b.load - a.load)[0]?.id
   return { ...now, capacity: high >= 1e9 ? Infinity : low, bottleneck }
 }
 
@@ -391,7 +451,7 @@ export function warnings(stack: Stack, result: Result): string[] {
       const pools = callers.reduce((sum, caller) => sum + caller.copies * caller.cores * 10, 0)
       if (pools > 100) list.push(`Pools of 10 per process could open ${pools} connections to ${name}, which allows 100 by default. Add PgBouncer or use smaller pools.`)
     }
-    if (role === 'server' && result.nodes[node.id]?.arriving && node.copies === 1) list.push(`${name} runs as one copy, so a crash or deploy stops it. Two copies fix that.`)
+    if (role === 'server' && result.nodes[node.id]?.arriving && node.copies === 1 && !isServerless(stack, node)) list.push(`${name} runs as one copy, so a crash or deploy stops it. Two copies fix that.`)
     if (role === 'job' && result.nodes[node.id]?.load >= 1) list.push(`${name} gets more jobs than it finishes, so its queue keeps growing.`)
     if (role === 'queue' && !stack.edges.some(edge => edge.from === node.id)) list.push(`Nothing reads from ${name} yet. Link it to a worker.`)
   }

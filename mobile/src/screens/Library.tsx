@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { ChevronRight, Moon, Search, Sun, X } from 'lucide-react'
+import { ChevronRight, CircleHelp, Moon, Search, Sun, X } from 'lucide-react'
 import { ENTRIES, SHELVES, find, type Entry, type Shelf } from '../catalog'
 import { GUIDES } from '../data/guides'
 import { Logo, short } from '../ui'
@@ -31,7 +31,7 @@ export function Library({ light, onTheme }: { light: boolean; onTheme: () => voi
     <div className="column">
       <header className="flex items-start justify-between gap-3">
         <div><h1 className="text-2xl font-extrabold tracking-tight">LazyStack Pocket</h1><p className="mt-1 text-zinc-400">What each part does, how fast it is, and how to use it well.</p></div>
-        <button type="button" className="btn btn-quiet btn-icon size-11 shrink-0" onClick={onTheme} aria-label={light ? 'Use dark colours' : 'Use light colours'}>{light ? <Moon size={20} /> : <Sun size={20} />}</button>
+        <a className="btn btn-quiet btn-icon size-11 shrink-0" href="#/guide/pocket" aria-label="How it works"><CircleHelp size={20} /></a><button type="button" className="btn btn-quiet btn-icon size-11 shrink-0" onClick={onTheme} aria-label={light ? 'Use dark colours' : 'Use light colours'}>{light ? <Moon size={20} /> : <Sun size={20} />}</button>
       </header>
       <div className="sticky top-0 z-10 -mx-4 mt-4 bg-surface-950 px-4 pt-2 pb-1">
         <label className="relative block"><span className="sr-only">Search the library</span><Search size={18} className="pointer-events-none absolute left-3 top-3.5 text-zinc-400" aria-hidden />

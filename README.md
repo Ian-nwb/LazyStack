@@ -402,11 +402,14 @@ cd projects/my-api && npx lazystack dev                          # databases in 
 A small companion app for your phone. It works offline.
 
 - **Library**: a page for each framework, database, proxy, project layout and testing tool in LazyStack. It covers what the tool is for, how it handles many requests at once, tips, its place in microservices, and starter code.
-- **Speed**: requests per second for 65 frameworks, measured by [TechEmpower in Round 23](https://www.techempower.com/benchmarks/#section=data-r23). Compare two of them from 16 to 512 connections.
+- **Performance**: rank frameworks by capacity, response time, concurrency, scaling, work per core or parallel requests, and filter by language and number of connections. Speeds of 65 frameworks were measured by [TechEmpower in Round 23](https://www.techempower.com/benchmarks/#section=data-r23). Databases and proxies have their own lists.
 - **Guides**: short lessons on RPS, concurrency, caching, database pools, queues, microservices, scaling and LazyStack itself.
-- **Build**: drag parts onto a canvas and link them. It estimates how much traffic the stack can carry, names the part that fills up first and tries out fixes. Share gives you a `lazystack scaffold --code` command that creates the project on your computer.
+- **Build**: add parts, move them on a canvas and link them. Type or slide the number of users a day, or requests per second. It estimates how much traffic the stack can carry, names the part that fills up first and tries out fixes.
+- **Hosting**: choose where it runs, for the whole stack or for each part: a VPS, an app platform, serverless, a cluster, bare metal or your own machine. You get the monthly cost, the servers and size you need, memory and uptime.
+- **Plan**: set goals for cost, speed and time, see what users wait for on Wi-Fi, 5G, 4G or 3G, and compare saved stacks.
+- **Share**: a `lazystack scaffold --code` command that creates the project on your computer, or a report, a diagram, a Docker Compose file or a project file.
 
-Each speed in the builder is marked as measured, published, borrowed from a related framework, or assumed. You can replace any of them with your own result. The estimates are a first guess, not a load test.
+Each speed in the builder is marked as measured, published, borrowed from a related framework, or assumed. You can replace any of them with your own result. Prices, memory, uptime and build time are rough estimates. All of it is a first guess, not a load test.
 
 ```bash
 npm run mobile:dev     # open the address it prints

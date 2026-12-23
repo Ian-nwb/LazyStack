@@ -20,8 +20,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /** Shows the built web app from the APK's assets. Nothing is loaded from the network. */
 public final class MainActivity extends Activity {
@@ -30,6 +33,9 @@ public final class MainActivity extends Activity {
   private static final int DARK = Color.rgb(5, 5, 5);
   private WebView web;
   private FrameLayout root;
+  private static final int SAVE = 1;
+  /** Waits here while the user chooses where to save. */
+  private String pending;
 
   @SuppressLint("SetJavaScriptEnabled")
   @Override protected void onCreate(Bundle saved) {
@@ -62,8 +68,24 @@ public final class MainActivity extends Activity {
   }
 
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-  @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+  /** Back closes an open sheet first (see phone.ts), then goes back a page, then leaves. */
+  @Override public void onBackPressed() {
+    web.evaluateJavascript("!!(window.closeSheet && window.closeSheet())", closed -> {
+      if ("true".equals(closed)) return;
+      if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    });
+  }
   @Override protected void onDestroy() { root.removeView(web); web.destroy(); super.onDestroy(); }
+
+  @Override protected void onActivityResult(int request, int result, Intent data) {
+    super.onActivityResult(request, result, data);
+    String text = pending;
+    pending = null;
+    if (request != SAVE || result != RESULT_OK || data == null || data.getData() == null || text == null) return;
+    try (OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
+      out.write(text.getBytes(StandardCharsets.UTF_8));
+    } catch (IOException | RuntimeException failed) { Toast.makeText(this, "The file could not be saved.", Toast.LENGTH_LONG).show(); }
+  }
 
   private final class Files extends WebViewClient {
     @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -100,6 +122,14 @@ public final class MainActivity extends Activity {
 
     @JavascriptInterface public void share(String title, String text) {
       runOnUiThread(() -> open(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TITLE, title).putExtra(Intent.EXTRA_TEXT, text), null)));
+    }
+
+    @JavascriptInterface public void save(String name, String type, String text) {
+      runOnUiThread(() -> {
+        pending = text;
+        try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE); }
+        catch (ActivityNotFoundException none) { pending = null; Toast.makeText(MainActivity.this, "This phone has no app to save files with.", Toast.LENGTH_LONG).show(); }
+      });
     }
   }
 }

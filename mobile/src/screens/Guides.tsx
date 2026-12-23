@@ -6,7 +6,7 @@ export const Back = ({ to, label }: { to: string; label: string }) => <a href={t
 export const Ticks = ({ items }: { items: string[] }) => <ul className="ticks">{items.map(item => <li key={item}>{item}</li>)}</ul>
 
 export function Guides() {
-  const groups: Guide['group'][] = ['Speed', 'Architecture', 'Running it', 'LazyStack']
+  const groups: Guide['group'][] = ['This app', 'Speed', 'Architecture', 'Running it', 'LazyStack']
   return (
     <div className="column">
       <h1 className="text-2xl font-extrabold tracking-tight">Guides</h1>

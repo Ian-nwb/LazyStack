@@ -44,6 +44,9 @@
   .bar-row:active { background: var(--surface-850); }
   .bar { grid-column: 1 / -1; height: 0.5rem; border-radius: 0 4px 4px 0; background: var(--text-muted); transform-origin: left; transition: width 420ms cubic-bezier(0.16, 1, 0.3, 1); }
 
+  .bar[data-hot="warm"] { background: var(--color-amber-400); }
+  .bar[data-hot="full"] { background: var(--color-rose-400); }
+
   .sheet { width: 100%; max-width: none; max-height: none; margin: auto 0 0; padding: 0; border: 0; background: transparent; color: var(--text-primary); }
   .sheet[open] { animation: sheet-in 280ms cubic-bezier(0.16, 1, 0.3, 1); }
   .sheet::backdrop { background: rgb(0 0 0 / 0.55); }
@@ -61,6 +64,9 @@
 
   /* Builder */
   .builder { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .stage { position: relative; min-height: 0; overflow: hidden; container-type: size; }
+  /* No room beside the keyboard. */
+  @container (max-height: 14rem) { .stage-hint { display: none; } }
   .canvas { position: relative; overflow: hidden; touch-action: none; background-color: var(--surface-950); background-image: radial-gradient(var(--surface-750) 1px, transparent 1px); user-select: none; -webkit-user-select: none; }
   .node { position: absolute; display: flex; align-items: center; gap: 0.5rem; width: 9.25rem; height: 3.5rem; padding: 0 0.625rem; border: 1px solid var(--surface-650); border-radius: 0.75rem; background: var(--surface-850); color: var(--text-primary); text-align: left; touch-action: none; cursor: grab; }
   .node[data-hot="warm"] { border-color: var(--color-amber-400); }
@@ -83,11 +89,14 @@
   @keyframes flow { to { stroke-dashoffset: -18; } }
   .wire-hit { fill: none; stroke: transparent; stroke-width: 28; pointer-events: stroke; cursor: pointer; }
   .wire-draft { fill: none; stroke: var(--color-white); stroke-width: 2; stroke-dasharray: 5 5; }
-  .tray { display: flex; gap: 0.5rem; overflow-x: auto; scrollbar-width: none; padding: 0.5rem 0.75rem; }
-  .tray::-webkit-scrollbar { display: none; }
-  .part { flex: none; display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--surface-650); border-radius: 0.625rem; background: var(--surface-900); font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; touch-action: pan-x; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .part { display: flex; align-items: center; gap: 0.5rem; min-width: 0; min-height: 2.75rem; padding: 0 0.75rem; border: 1px solid var(--surface-650); border-radius: 0.625rem; background: var(--surface-900); font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
   .part:active { background: var(--surface-800); }
-  .ghost { position: fixed; z-index: 50; left: 0; top: 0; pointer-events: none; background: var(--surface-800); border-color: var(--color-white); color: var(--text-primary); box-shadow: 0 10px 24px rgb(0 0 0 / 0.45); }
+  .host-badge { position: absolute; top: -0.5rem; right: -0.375rem; display: grid; place-items: center; width: 1.375rem; height: 1.375rem; border-radius: 0.4375rem; border: 1px solid var(--surface-650); background: var(--surface-900); }
+
+  .segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, auto); border: 1px solid var(--surface-650); border-radius: 0.5rem; background: var(--surface-900); overflow: hidden; }
+  .segments button { min-height: 2.625rem; padding: 0 0.375rem; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; outline-offset: -3px; }
+  .segments button + button { border-left: 1px solid var(--surface-650); }
+  .segments button[aria-pressed="true"] { background: var(--color-white); color: var(--surface-950); }
 
   .stepper { display: inline-grid; grid-template-columns: 2.75rem minmax(2.75rem, auto) 2.75rem; align-items: center; border: 1px solid var(--surface-650); border-radius: 0.5rem; text-align: center; }
   .stepper button { min-height: 2.75rem; display: grid; place-items: center; }
