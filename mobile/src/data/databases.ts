@@ -234,4 +234,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Design the keys from your questions.', 'Use Query and avoid Scan.', 'Test throttling against the real service.'],
     services: 'One table per service. DynamoDB Streams tell others about changes.', cap: assumed(3000, 1000, 'instance', { ms: 3 })
   },
+  keycloak: {
+    use: 'Logins, single sign-on and social accounts without writing them yourself.',
+    concurrency: 'Hashing passwords is slow on purpose, so logins cost far more than checking tokens.',
+    tips: ['Check tokens in your services with the public keys; do not call Keycloak each time.', 'Keep access tokens short, about 5 minutes.', 'Use a real database and start mode in production.', 'Keep the realm as an exported file in Git.'],
+    services: 'One identity provider for all services. Pass the user\'s token along and check it in each.', cap: assumed(15, 15, 'core', { ms: 60 })
+  },
 }
