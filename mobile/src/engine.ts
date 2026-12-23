@@ -3,21 +3,26 @@
  *
  * Every part is a queue with some servers: load = arriving work ÷ capacity. Waiting time follows the M/M/c queue
  * (Erlang C), and requests in progress follow Little's law. Speeds come from the data files, which say whether a
- * number was measured, published or assumed.
+ * number was measured, published or assumed. When it is known where the users and the servers are, the way between
+ * them counts too, and so does the network the users are on.
  */
 import { TECH_CATALOG } from '../../src/data/frameworks'
 import { DATABASE_CATALOG } from '../../src/data/databases'
 import bench from './data/bench.json'
 import { DATABASE_NOTES, PROXIES } from './data/databases'
 import { FRAMEWORK_NOTES } from './data/frameworks'
-import { DISTANCES, OTHER_HOST_MS, REF_GHZ, SMT_GAIN, hostById, serviceOf, type Distance, type Hardware, type Host, type Team } from './data/planning'
+import { conditionById, groupById, netById, netParts, type DeviceId } from './data/environment'
+import { EDGE_MS, REF_GHZ, SMT_GAIN, hostById, ownHost, priceAt, type Audience, type Hardware, type Host, type OwnServer } from './data/hosts'
+import { delay } from './data/places'
+import { DISTANCES, OTHER_HOST_MS, OTHER_PROVIDER_MS, serviceOf, type Distance, type Team } from './data/planning'
 import { RUNTIMES, type Runtime } from './data/runtimes'
 
-export type NodeKind = 'users' | 'tech' | 'db' | 'proxy'
+/** `net` is a connection such as 4G, and `env` a condition such as power cuts. */
+export type NodeKind = 'users' | 'net' | 'env' | 'tech' | 'db' | 'proxy'
 export interface StackNode {
   id: string
   kind: NodeKind
-  /** Catalog id; empty for users. */
+  /** Catalog id; empty for plain users. */
   ref: string
   x: number
   y: number
@@ -35,6 +40,16 @@ export interface StackNode {
   name?: string
   /** Where it runs, when that is not the stack's own host. */
   host?: string
+  /** The city: where a group of users is, or where a part with its own host runs. */
+  place?: string
+  /** Users only: their part of the traffic next to the other groups, and what they hold in their hands. */
+  share?: number
+  device?: DeviceId
+  /** Mixed networks only: percent on each. */
+  mix?: Record<string, number>
+  /** Conditions only: the number that belongs to it, and the percent something else takes over. */
+  value?: number
+  cover?: number
 }
 /** `calls`: queries or calls per request. From users, clients and proxies it is the share of the traffic instead. */
 export interface StackEdge { id: string; from: string; to: string; calls: number }
@@ -48,11 +63,15 @@ export interface Scenario {
   weight: number
   traffic?: Traffic
   distance?: Distance
-  network?: string
   /** Size of a typical answer. */
   payloadKb?: number
   host?: string
+  /** The city everything runs in, unless a part has its own host. */
+  place?: string
+  /** The user's own size for a host from the list. A custom server keeps its size in `mine`. */
   hardware?: Hardware
+  /** Custom servers. Their ids can be used wherever a host id can. */
+  mine?: OwnServer[]
   /** Servers you run; at least what the load needs when empty. */
   servers?: number
   team?: Team
@@ -82,8 +101,10 @@ export const DEFAULT_JOB_MS = 50
 const CLIENTS = new Set(['browser', 'device', 'static'])
 
 export function nodeName(node: StackNode): string {
-  if (node.kind === 'users') return 'Users'
   if (node.name) return node.name
+  if (node.kind === 'users') return groupById.get(node.ref)?.name ?? 'Users'
+  if (node.kind === 'net') return netById.get(node.ref)?.name ?? node.ref
+  if (node.kind === 'env') return conditionById.get(node.ref)?.name ?? node.ref
   if (node.kind === 'tech') return techById.get(node.ref)?.name || node.ref
   if (node.kind === 'proxy') return proxyById.get(node.ref)?.name || node.ref
   return dbById.get(node.ref)?.name.replace(/ \(.*/, '') || node.ref
@@ -92,16 +113,17 @@ export function nodeName(node: StackNode): string {
 export function shortName(node: StackNode): string {
   const name = nodeName(node)
   if (node.name) return node.name
+  const around = node.kind === 'users' ? groupById : node.kind === 'net' ? netById : node.kind === 'env' ? conditionById : undefined
+  if (around) return around.get(node.ref)?.short ?? name
   if (node.kind !== 'tech') return name.replace(/ v?\d[\d.]*( LTS)?$/, '')
   const inner = name.match(/^(?:Python|Java|Rust|Go|PHP|C\+\+|C#|F#|Ruby|Elixir|Erlang|Kotlin|Swift|Scala|Clojure|Dart|Zig|Haskell|Perl|Crystal|Lua|OCaml|Bun|R|Nim|V|Gleam|Groovy) \((.+)\)$/)?.[1]
   return (inner ?? name).replace(/ \(.*|( \+ | \/ ).*/, '').replace(/ \d[\d./]*$/, '')
 }
 export const runtimeOf = (techId: string): Runtime => RUNTIMES[FRAMEWORK_NOTES[techId]?.runtime ?? 'basic']
 
-export type Role = 'users' | 'client' | 'server' | 'job' | 'proxy' | 'cache' | 'queue' | 'store' | 'tool'
+export type Role = 'users' | 'net' | 'env' | 'client' | 'server' | 'job' | 'proxy' | 'cache' | 'queue' | 'store' | 'tool'
 export function roleOf(node: Pick<StackNode, 'kind' | 'ref'>): Role {
-  if (node.kind === 'users') return 'users'
-  if (node.kind === 'proxy') return 'proxy'
+  if (node.kind === 'users' || node.kind === 'net' || node.kind === 'env' || node.kind === 'proxy') return node.kind
   if (node.kind === 'tech') {
     const runtime = FRAMEWORK_NOTES[node.ref]?.runtime
     return CLIENTS.has(runtime) ? 'client' : runtime === 'job' ? 'job' : 'server'
@@ -111,28 +133,119 @@ export function roleOf(node: Pick<StackNode, 'kind' | 'ref'>): Role {
   return category === 'cache' || node.ref === 'upstash' ? 'cache' : category === 'message-broker' ? 'queue' : 'store'
 }
 
-/** The host a part runs on. A hosted database runs at its provider; without a choice there is no host. */
+/** What the users bring along: themselves, their connection and the app in their hands. */
+const FRONT = new Set<Role>(['users', 'net', 'client'])
+/** Parts that run somewhere of yours, or could. */
+export const runsSomewhere = (node: Pick<StackNode, 'kind' | 'ref'>) => { const role = roleOf(node); return !FRONT.has(role) && role !== 'env' }
+
+// ---------------------------------------------------------------- where things are
+export function findHost(stack: Stack, id: string | undefined): Host | undefined {
+  if (!id) return undefined
+  const own = stack.scenario.mine?.find(server => server.id === id)
+  return own ? ownHost(own) : hostById.get(id)
+}
+/** Someone else runs this database: a hosted one from the catalog, or a managed host such as Amazon RDS. */
+export const isManaged = (stack: Stack, node: StackNode) => node.kind === 'db' && (serviceOf(node.ref).managed || findHost(stack, node.host)?.kind === 'managed')
+/** A provider runs it, but as one copy without a standby. */
+export const lacksStandby = (stack: Stack, node: StackNode) => node.kind === 'db' && node.copies < 2 && !!findHost(stack, node.host)?.pair
+/** The host a part runs on. A hosted database from the catalog runs at its provider; without a choice there is no host. */
 export function hostOf(stack: Stack, node: StackNode): Host | undefined {
   if (node.kind === 'db' && serviceOf(node.ref).managed) return undefined
-  return hostById.get(node.host ?? stack.scenario.host ?? '')
+  return findHost(stack, node.host) ?? findHost(stack, stack.scenario.host)
 }
 export const isServerless = (stack: Stack, node: StackNode) => (roleOf(node) === 'server' || roleOf(node) === 'job') && hostOf(stack, node)?.kind === 'serverless'
-/** The size of one server: the user's own numbers for the main host, or the host's usual size. */
-export function hardwareOf(stack: Stack, host: Host): Hardware {
+/** The city a part runs in. Undefined when nobody chose one, or when it runs close to every user. */
+export function placeOf(stack: Stack, node: StackNode): string | undefined {
+  if (node.kind === 'db' && serviceOf(node.ref).managed) return node.place ?? stack.scenario.place
+  const host = hostOf(stack, node)
+  return !host || host.at === 'edge' ? undefined : findHost(stack, node.host) ? node.place : stack.scenario.place
+}
+export const shareOf = (node: StackNode) => node.share ?? groupById.get(node.ref)?.share ?? 1
+/** The places of all groups of users, with the share of each. Empty when none is known. */
+export function audienceOf(stack: Stack): Audience {
+  const groups = stack.nodes.filter(node => node.kind === 'users' && node.place)
+  const total = groups.reduce((sum, node) => sum + shareOf(node), 0)
+  return total ? groups.map(node => [node.place!, shareOf(node) / total]) : []
+}
+/** The size of one server: the user's own numbers for the main host, or the host's usual size and its price there. */
+export function hardwareOf(stack: Stack, host: Host, place = stack.scenario.place): Hardware {
   const mine = host.id === stack.scenario.host ? stack.scenario.hardware : undefined
-  return mine ?? host.hardware ?? { cores: host.cores, ghz: REF_GHZ, ipc: 1, smt: false, ramGb: host.ramMb / 1024, cost: Math.round((host.low + host.high) / 2) }
+  const [low, high] = priceAt(host, place)
+  return host.kind === 'custom' ? host.hardware! : mine ?? host.hardware ?? { cores: host.cores, ghz: REF_GHZ, ipc: 1, smt: false, ramGb: host.ramMb / 1024, cost: Math.round((low + high) / 2) }
 }
 export const speedOf = ({ ghz, ipc, smt }: Hardware) => (ghz / REF_GHZ) * ipc * (smt ? SMT_GAIN : 1)
 /** Speed of one core compared with the reference. */
 export function coreSpeed(stack: Stack, node: StackNode): number {
   const host = hostOf(stack, node)
-  return host && host.kind !== 'serverless' ? speedOf(hardwareOf(stack, host)) : 1
+  return host && host.kind !== 'serverless' && host.kind !== 'managed' ? speedOf(hardwareOf(stack, host)) : 1
 }
+/** The number that belongs to a condition: the user's own, or the usual one. */
+export const valueOf = (node: StackNode) => node.value ?? conditionById.get(node.ref)?.field?.value ?? 0
+/** Hours a month that a power cut or a broken line really costs, after what a battery or a second line covers. */
+export const uncovered = (node: StackNode) => valueOf(node) * (1 - (node.cover ?? 0) / 100)
+export const conditionOf = (stack: Stack, ref: string) => stack.nodes.find(node => node.kind === 'env' && node.ref === ref)
+export const deviceOf = (user: StackNode | undefined): DeviceId | undefined => user?.device ?? groupById.get(user?.ref ?? '')?.device
+
+const hops = new WeakMap<Stack, Map<string, number>>()
 /** Time for one call between two parts, without the work at the other end. */
 export function hopMs(stack: Stack, from: StackNode, to: StackNode): number {
+  let known = hops.get(stack)
+  if (!known) hops.set(stack, known = new Map())
+  const key = `${from.id} ${to.id}`
+  let ms = known.get(key)
+  if (ms === undefined) known.set(key, ms = hop(stack, from, to))
+  return ms
+}
+function hop(stack: Stack, from: StackNode, to: StackNode): number {
   const near = DISTANCES[stack.scenario.distance ?? 'near'].ms
   const [a, b] = [hostOf(stack, from), hostOf(stack, to)]
-  return a && b && a.id !== b.id ? Math.max(near, OTHER_HOST_MS) : near
+  // Code that runs close to the users is as far from the database as they are.
+  const spots = (node: StackNode, host?: Host): Audience => { const place = placeOf(stack, node); return place ? [[place, 1]] : host?.at === 'edge' ? audienceOf(stack) : [] }
+  const [here, there] = [spots(from, a), spots(to, b)]
+  if (!here.length || !there.length) return a && b && a.id !== b.id ? Math.max(near, OTHER_HOST_MS) : near
+  const way = a && a === b && placeOf(stack, from) === placeOf(stack, to) ? 0 : here.reduce((sum, [p, x]) => sum + there.reduce((part, [q, y]) => part + x * y * delay(p, q), 0), 0)
+  // Two cities are known, so the general setting for another region no longer applies.
+  return Math.min(near, DISTANCES.zones.ms) + way + (a && b && (a.by ?? a.id) !== (b.by ?? b.id) ? OTHER_PROVIDER_MS : 0)
+}
+
+const ways = new WeakMap<Stack, Record<string, number>>()
+/** Round trip from the users to your first part, for each link that leaves their side. Nothing without both places. */
+export function reaches(stack: Stack): Record<string, number> {
+  const before = ways.get(stack)
+  if (before) return before
+  const out: Record<string, number> = {}
+  ways.set(stack, out)
+  const byId = new Map(stack.nodes.map(node => [node.id, node]))
+  const who = new Map<string, Map<string, number>>()
+  for (const node of order(stack)) {
+    const role = roleOf(node)
+    if (!FRONT.has(role)) continue
+    if (role === 'users' && node.place) who.set(node.id, new Map([[node.place, shareOf(node)]]))
+    const people = who.get(node.id)
+    if (!people) continue
+    const edges = stack.edges.filter(edge => edge.from === node.id && roleOf(byId.get(edge.to)!) !== 'tool')
+    const total = edges.reduce((sum, edge) => sum + edge.calls, 0) || 1
+    const count = [...people.values()].reduce((sum, value) => sum + value, 0) || 1
+    for (const edge of edges) {
+      const target = byId.get(edge.to)!
+      if (FRONT.has(roleOf(target))) {
+        const next = who.get(target.id) ?? new Map<string, number>()
+        for (const [place, value] of people) next.set(place, (next.get(place) ?? 0) + (value * edge.calls) / total)
+        who.set(target.id, next)
+        continue
+      }
+      const place = placeOf(stack, target)
+      if (place) out[edge.id] = [...people].reduce((sum, [from, value]) => sum + (value / count) * delay(from, place), 0)
+      else if (hostOf(stack, target)?.at === 'edge') out[edge.id] = EDGE_MS
+    }
+  }
+  return out
+}
+/** A network's average delay and how much it varies, over all parts of a mix. */
+export function netTime(node: Pick<StackNode, 'ref' | 'mix'>): { mean: number; variance: number } {
+  const parts = netParts(node.ref, node.mix)
+  const mean = parts.reduce((sum, [net, part]) => sum + part * net.rtt, 0)
+  return { mean, variance: parts.reduce((sum, [net, part]) => sum + part * ((net.rtt * net.jitter) ** 2 + (net.rtt - mean) ** 2), 0) }
 }
 
 const ownPerCore = (row: BenchRow) => row.json / (row.oneProcess ? 1 : BENCH_CORES)
@@ -232,11 +345,13 @@ export function linkProblem(stack: Stack, from: string, to: string): string | nu
   if (!a || !b || a === b) return 'Choose another part.'
   if (stack.edges.some(edge => edge.from === from && edge.to === to)) return 'These two are linked already.'
   const [ra, rb] = [roleOf(a), roleOf(b)]
+  if (ra === 'env' || rb === 'env') return `${nodeName(ra === 'env' ? a : b)} is a condition for the whole stack, so it needs no links.`
   if (rb === 'users') return 'Traffic starts at the users, so nothing can lead to them.'
+  if (rb === 'net') return ra === 'users' ? null : 'Only users come in over a network. Link the users to it.'
   if (ra === 'store' || ra === 'cache' || ra === 'tool') return `${nodeName(a)} only answers; it does not call other parts.`
   if (ra === 'queue' && rb !== 'server' && rb !== 'job') return 'A queue leads to a worker or a service.'
-  if ((ra === 'users' || ra === 'client' || ra === 'proxy') && (rb === 'store' || rb === 'cache' || rb === 'queue' || rb === 'job')) return `Put a service between ${nodeName(a)} and ${nodeName(b)}.`
-  if (ra !== 'users' && ra !== 'client' && ra !== 'proxy' && rb === 'client') return 'Clients call services, not the other way round.'
+  if ((FRONT.has(ra) || ra === 'proxy') && (rb === 'store' || rb === 'cache' || rb === 'queue' || rb === 'job')) return `Put a service between ${nodeName(a)} and ${nodeName(b)}.`
+  if (!FRONT.has(ra) && ra !== 'proxy' && rb === 'client') return 'Clients call services, not the other way round.'
   const reaches = (id: string): boolean => id === from || stack.edges.some(edge => edge.from === id && reaches(edge.to))
   return reaches(to) ? 'That would make a loop.' : null
 }
@@ -265,7 +380,8 @@ export function slotLimit(node: StackNode): number {
   return slots >= 100 ? slots * node.copies : slots * node.cores * node.copies
 }
 
-export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, 'capacity' | 'bottleneck'> {
+/** `nets` off leaves out the users' own connection, which no change to the stack makes faster. */
+export function evaluate(stack: Stack, rps = stack.scenario.rps, nets = true): Omit<Result, 'capacity' | 'bottleneck'> {
   const { reads, weight } = stack.scenario
   const live = new Map<string, number>() // requests someone waits for
   const later = new Map<string, number>() // work behind a queue
@@ -275,13 +391,15 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, '
   const byId = new Map(stack.nodes.map(node => [node.id, node]))
   const sorted = order(stack)
   const out = (id: string) => stack.edges.filter(edge => edge.from === id)
-  for (const node of sorted) if (node.kind === 'users') live.set(node.id, rps)
+  const reach = reaches(stack)
+  const everybody = stack.nodes.reduce((sum, node) => sum + (node.kind === 'users' ? shareOf(node) : 0), 0) || 1
+  for (const node of sorted) if (node.kind === 'users') live.set(node.id, (rps * shareOf(node)) / everybody)
 
   // 1. Where the work goes.
   for (const node of sorted) {
     const role = roleOf(node)
     const edges = out(node.id)
-    if (role === 'users' || role === 'client' || role === 'proxy') {
+    if (FRONT.has(role) || role === 'proxy') {
       // An admin tool beside the services gets no user traffic.
       const targets = edges.filter(edge => roleOf(byId.get(edge.to)!) !== 'tool')
       const total = targets.reduce((sum, edge) => sum + edge.calls, 0) || 1
@@ -378,10 +496,11 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, '
       m = hold + sm
       v = model.ms * model.ms * 0.25 + wv + downV + sv
     } else {
+      if (role === 'net' && nets) { const own = netTime(node); m = own.mean; v = own.variance }
       const total = arriving || 1
       for (const edge of out(node.id)) {
         const part = (flow[edge.id] ?? 0) / total
-        if (part) { m += part * (mean.get(edge.to) ?? 0); v += part * (variance.get(edge.to) ?? 0) }
+        if (part) { m += part * ((mean.get(edge.to) ?? 0) + (reach[edge.id] ?? 0)); v += part * (variance.get(edge.to) ?? 0) }
       }
     }
     if (result.load >= 1) { m = Infinity; v = Infinity }
@@ -392,10 +511,14 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps): Omit<Result, '
     result.inFlight = (arriving * m) / 1000
     nodes[node.id] = result
   }
-  const users = stack.nodes.find(node => node.kind === 'users')
-  const start = users ? nodes[users.id] : undefined
+  // All groups together: the average, and how far apart the groups are from each other.
+  const groups = stack.nodes.filter(node => node.kind === 'users' && nodes[node.id].arriving > 0 && out(node.id).length)
+  const linked = groups.reduce((sum, node) => sum + nodes[node.id].arriving, 0)
+  const part = (node: StackNode) => nodes[node.id].arriving / linked
+  const ms = groups.reduce((sum, node) => sum + part(node) * nodes[node.id].ms, 0)
+  const spread = Number.isFinite(ms) ? groups.reduce((sum, node) => sum + part(node) * (variance.get(node.id)! + (nodes[node.id].ms - ms) ** 2), 0) : Infinity
   const connected = Object.values(nodes).some(node => (node.role === 'server') && node.arriving > 0)
-  return { nodes, flow, ms: start?.ms ?? 0, p95: start?.p95 ?? 0, p99: start ? p95(start.ms, variance.get(start.id) ?? 0, 2.3263) : 0, inFlight: start?.inFlight ?? 0, overloaded: Object.values(nodes).some(node => node.load >= 1), connected }
+  return { nodes, flow, ms, p95: p95(ms, spread), p99: p95(ms, spread, 2.3263), inFlight: groups.reduce((sum, node) => sum + nodes[node.id].inFlight, 0), overloaded: Object.values(nodes).some(node => node.load >= 1), connected }
 }
 
 export function solve(stack: Stack): Result {

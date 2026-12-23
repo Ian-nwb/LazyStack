@@ -83,6 +83,8 @@
   .node[data-hot="full"] { border-color: var(--color-rose-400); }
   .node[data-target="yes"] { border-color: var(--color-white); border-style: dashed; }
   .node[data-target="no"] { opacity: 0.4; }
+  /* Conditions are not part of the machine. */
+  .node[data-kind="env"] { border-style: dashed; background: var(--surface-900); }
   .node[data-lift="true"] { cursor: grabbing; z-index: 5; box-shadow: 0 10px 24px rgb(0 0 0 / 0.45); }
   .node-load { position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.25rem; height: 3px; border-radius: 2px; background: var(--surface-700); overflow: hidden; }
   .node-load i { display: block; height: 100%; background: var(--text-muted); transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1); }
@@ -111,6 +113,8 @@
   .stepper { display: inline-grid; grid-template-columns: 2.75rem minmax(2.75rem, auto) 2.75rem; align-items: center; border: 1px solid var(--surface-650); border-radius: 0.5rem; text-align: center; }
   .stepper button { min-height: 2.75rem; display: grid; place-items: center; }
   .stepper button:disabled { opacity: 0.35; }
+  .stepper-wide { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; }
+  .stepper-wide .field { border: 0; padding-inline: 0; background: transparent; text-align: center; }
 
   @media (min-width: 900px) {
     .app { grid-template-rows: none; grid-template-columns: 6rem minmax(0, 1fr); }

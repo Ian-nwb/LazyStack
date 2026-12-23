@@ -1,82 +1,11 @@
 /**
- * Figures for planning: hosting prices, memory, networks, uptime and effort. They come from StackForge
- * (github.com/Ian-nwb/System-Design-software) and are rough estimates, not measurements. The app says so wherever it shows them.
+ * Figures for planning: memory, uptime and effort. They come from StackForge (github.com/Ian-nwb/System-Design-software)
+ * and are rough estimates, not measurements. The app says so wherever it shows them. Hosts are in hosts.ts, cities in
+ * places.ts, and people, networks and conditions in environment.ts.
  */
 import { DATABASE_CATALOG } from '../../../src/data/databases'
 import { TECH_CATALOG } from '../../../src/data/frameworks'
 
-// ---------------------------------------------------------------- hosting
-export type HostKind = 'vps' | 'paas' | 'serverless' | 'containers' | 'metal' | 'self'
-export const HOST_KINDS: Record<HostKind, { label: string; short: string; about: string; good: string }> = {
-  vps: { label: 'Rented server (VPS)', short: 'VPS', about: 'A virtual machine with a fixed number of CPU threads and memory. Cheap and simple, but updates, backups and the reverse proxy are up to you.', good: 'most first products on a budget' },
-  paas: { label: 'App platform (PaaS)', short: 'PaaS', about: 'You push code, and the platform builds, runs and load-balances it. Costs more per core than a plain server.', good: 'getting live quickly without server work' },
-  serverless: { label: 'Serverless', short: 'Serverless', about: 'Your code runs only when a request arrives, and the platform scales it. The first request after a quiet time is slower, and databases must live elsewhere.', good: 'uneven or low traffic, and small teams' },
-  containers: { label: 'Container cluster', short: 'Cluster', about: 'You ship images, and an orchestrator spreads copies over several servers, restarts them and shares the traffic. It has the most moving parts to run.', good: 'many services, high uptime and larger teams' },
-  metal: { label: 'Bare metal', short: 'Bare metal', about: 'A whole physical machine, rented by the month. The most CPU and memory for the money and no neighbours, but adding room takes longest.', good: 'steady heavy load and large databases' },
-  self: { label: 'Self-hosted', short: 'Self-hosted', about: 'Your own machine at home, in the office or in a rack. You pay for power and internet, and failures, backups and security are yours to handle.', good: 'homelabs, internal tools and full control' }
-}
-/** A server's size. Speed is GHz times work per clock, compared with the reference core. */
-export interface Hardware { cores: number; ghz: number; ipc: number; smt: boolean; ramGb: number; cost: number }
-export interface Host {
-  id: string; name: string; kind: HostKind
-  /** File in public/logos; without one it gets an icon. */
-  logo?: string
-  cores: number; ramMb: number
-  /** Dollars a month for one server, or for a small to medium site on serverless. */
-  low: number; high: number
-  /** Servers it usually starts with. */
-  min: number
-  /** Shares traffic between copies without a proxy of your own. */
-  balances: boolean
-  /** Work to run it, in days during the build. */
-  days: number
-  /** The size when it is not an ordinary cloud core. */
-  hardware?: Hardware
-}
-const h = (id: string, name: string, kind: HostKind, logo: string | undefined, cores: number, ramGb: number, low: number, high: number, days: number, more: Partial<Host> = {}): Host => ({ id, name, kind, logo, cores, ramMb: Math.round(ramGb * 1024), low, high, min: 1, days, balances: !['vps', 'metal', 'self'].includes(kind), ...more })
-const own = (cores: number, ghz: number, ipc: number, smt: boolean, ramGb: number, cost: number): Partial<Host> => ({ hardware: { cores, ghz, ipc, smt, ramGb, cost } })
-/** Prices were compared in December 2026 with public price round-ups, and providers change them often. */
-export const HOSTS: Host[] = [
-  h('hetzner', 'Hetzner Cloud', 'vps', 'hetzner-simple.svg', 2, 4, 9, 25, 1.6),
-  h('digitalocean', 'DigitalOcean Droplet', 'vps', 'digitalocean-simple.svg', 2, 4, 24, 48, 1.6),
-  h('linode', 'Linode (Akamai)', 'vps', 'akamai-simple.svg', 2, 4, 24, 48, 1.6),
-  h('vultr', 'Vultr', 'vps', 'vultr-simple.svg', 2, 4, 20, 48, 1.6),
-  h('contabo', 'Contabo', 'vps', 'contabo-simple.svg', 4, 8, 6, 20, 1.6),
-  h('aws-ec2', 'AWS EC2', 'vps', 'amazonwebservices-plain.svg', 2, 8, 25, 130, 2.2),
-  h('railway', 'Railway', 'paas', 'railway-simple.svg', 2, 8, 5, 60, 0.4),
-  h('render', 'Render', 'paas', 'render-simple.svg', 1, 2, 7, 55, 0.4),
-  h('fly', 'Fly.io', 'paas', 'flydotio-simple.svg', 1, 1, 3, 45, 0.8),
-  h('heroku', 'Heroku', 'paas', 'heroku-simple.svg', 1, 0.5, 7, 50, 0.4),
-  h('do-apps', 'DigitalOcean App Platform', 'paas', 'digitalocean-simple.svg', 1, 1, 12, 60, 0.4),
-  h('vercel', 'Vercel', 'serverless', 'vercel-simple.svg', 1, 1, 0, 60, 0.2),
-  h('cloudflare', 'Cloudflare Workers', 'serverless', 'cloudflareworkers-simple.svg', 1, 0.125, 0, 25, 0.3),
-  h('netlify', 'Netlify', 'serverless', 'netlify-simple.svg', 1, 1, 0, 40, 0.2),
-  h('aws-lambda', 'AWS Lambda', 'serverless', 'amazonwebservices-plain.svg', 1, 1.73, 0, 120, 1.5),
-  h('gcp-run', 'Google Cloud Run', 'serverless', 'googlecloud-original.svg', 1, 2, 0, 90, 0.8),
-  h('azure-functions', 'Azure Functions', 'serverless', 'azure-original.svg', 1, 1.5, 0, 110, 1.2),
-  h('aws-ecs', 'AWS ECS or EKS', 'containers', 'amazonwebservices-plain.svg', 2, 8, 25, 130, 2.8, { min: 2 }),
-  h('gcp-gke', 'Google Kubernetes Engine', 'containers', 'googlecloud-original.svg', 4, 16, 55, 270, 3.5, { min: 3 }),
-  h('azure-aks', 'Azure Kubernetes Service', 'containers', 'azure-original.svg', 2, 8, 30, 160, 3, { min: 2 }),
-  h('k8s', 'Other Kubernetes', 'containers', 'kubernetes-plain.svg', 4, 16, 50, 260, 5, { min: 3 }),
-  h('hetzner-metal', 'Hetzner dedicated', 'metal', 'hetzner-simple.svg', 6, 64, 45, 75, 3),
-  h('ovh-metal', 'OVHcloud dedicated', 'metal', 'ovh-simple.svg', 6, 32, 65, 95, 3),
-  h('scaleway-metal', 'Scaleway bare metal', 'metal', 'scaleway-simple.svg', 6, 32, 50, 130, 3),
-  h('own', 'My own server', 'self', undefined, 8, 64, 15, 15, 3, own(8, 3.5, 1.3, true, 64, 15)),
-  h('minipc', 'Mini PC at home', 'self', undefined, 4, 16, 5, 5, 2.5, own(4, 3, 1.3, false, 16, 5)),
-  h('raspberrypi', 'Raspberry Pi', 'self', 'raspberrypi-simple.svg', 4, 8, 2, 2, 2.5, own(4, 2.4, 0.9, false, 8, 2)),
-  h('proxmox', 'Proxmox server', 'self', 'proxmox-simple.svg', 8, 64, 15, 15, 3.5, own(8, 3.5, 1.3, true, 64, 15)),
-  h('coolify', 'Coolify on my server', 'self', 'coolify-simple.svg', 4, 16, 15, 15, 1.2, { balances: true, ...own(4, 3, 1.3, false, 16, 15) })
-]
-export const hostById = new Map(HOSTS.map(host => [host.id, host]))
-/** Work done per clock cycle, compared with a server core from 2017. */
-export const CPU_GENERATIONS: Array<{ label: string; ipc: number }> = [
-  { label: 'Small ARM board (Raspberry Pi 4)', ipc: 0.65 }, { label: 'Older server or shared vCPU', ipc: 1 }, { label: 'Recent server (2021 to 2023)', ipc: 1.3 }, { label: 'Latest server or desktop', ipc: 1.55 }, { label: 'Apple silicon', ipc: 1.9 }
-]
-export const REF_GHZ = 3
-/** A second hardware thread adds about a quarter of a core. */
-export const SMT_GAIN = 1.25
-export const CORE_SIZES = [1, 2, 4, 8, 16, 32, 64]
-export const RAM_SIZES = [0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024]
 export const OS_MB = 300
 export const RAM_HEADROOM = 1.2
 export const EGRESS_USD_PER_GB = 0.09
@@ -84,7 +13,10 @@ export const EGRESS_USD_PER_GB = 0.09
 /** Extra time for one call between two parts, both ways, in ms. */
 export const DISTANCES = { near: { label: 'Same place', ms: 0.5 }, zones: { label: 'Same region', ms: 1.5 }, regions: { label: 'Other region', ms: 40 } } as const
 export type Distance = keyof typeof DISTANCES
+/** Between two hosts when nobody said where they are. */
 export const OTHER_HOST_MS = 24
+/** Between two providers in the same city. */
+export const OTHER_PROVIDER_MS = 1.5
 
 // ---------------------------------------------------------------- traffic
 export const APP_TYPES = [
@@ -98,10 +30,9 @@ export const APP_TYPES = [
 export const RPS_PER_PERSON = 0.5
 
 // ---------------------------------------------------------------- devices
+/** `rtt` in ms, `mbps` as downloaded, `cpu` in ms to run 1 KB of JavaScript. */
 export interface Link { rtt: number; mbps: number; cpu: number }
-export const NETWORKS: Record<string, { label: string; link?: Link }> = {
-  mix: { label: 'Typical mix' }, wifi: { label: 'Wi-Fi', link: { rtt: 25, mbps: 50, cpu: 0.5 } }, '5g': { label: '5G', link: { rtt: 35, mbps: 80, cpu: 1 } }, '4g': { label: '4G', link: { rtt: 60, mbps: 9, cpu: 1 } }, '3g': { label: 'Slow 3G', link: { rtt: 300, mbps: 1.6, cpu: 1.6 } }
-}
+/** Without a network on the canvas: a laptop on broadband for pages, a phone on mobile data for apps. */
 export const LAPTOP: Link = { rtt: 30, mbps: 50, cpu: 0.5 }
 export const PHONE: Link = { rtt: 55, mbps: 15, cpu: 1 }
 export const APP_JS_KB = 90
@@ -163,4 +94,4 @@ export const TEAMS = { solo: { label: 'Just me', times: 1, extra: 0.12, perConta
 export type Team = keyof typeof TEAMS
 
 /** Share of the time one copy is up. */
-export const UPTIME = { app: 0.995, data: 0.995, queue: 0.997, proxy: 0.998, file: 0.999, managed: 0.9995, serverless: 0.9995, server: 0.999 }
+export const UPTIME = { app: 0.995, data: 0.995, queue: 0.997, proxy: 0.998, file: 0.999, managed: 0.9995, serverless: 0.9995, server: 0.999, /** A hosted database without its standby. */ managedAlone: 0.999 }
