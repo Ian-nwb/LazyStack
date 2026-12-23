@@ -140,4 +140,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     figures: [{ value: '104/s', label: 'searches on 2.2M recipes with 4 vCPU, 11 ms on average', ...TYPESENSE }, { value: '46/s', label: 'searches on 28M books with 4 vCPU, 28 ms on average', ...TYPESENSE }],
     cap: { r: 26, w: 100, per: 'core', basis: 'published', ms: 11, why: '104 searches per second on 4 vCPU with 2.2 million records (Typesense README). Smaller data is much quicker.' }
   },
+  opensearch: {
+    use: 'Full-text search, logs and dashboards, with an open licence.',
+    concurrency: 'Each shard is searched by one thread, so shards decide how parallel a query is.',
+    tips: ['Keep shards between 10 and 50 GB, and do not make many small ones.', 'Give the heap half the memory, at most about 31 GB.', 'Write with the bulk API.', 'Set mappings yourself; guessed ones cause trouble.'],
+    services: 'Use it for search and logs and never as the only copy of the data.', cap: assumed(100, 1000, 'core', { ms: 8 })
+  },
 }
