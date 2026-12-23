@@ -56,6 +56,17 @@ export const GUIDES: Guide[] = [
       { h: 'Put the result to work', p: ['Divide the RPS by the cores the app used. Enter that number for the part in the builder, and its estimate becomes yours.'] }
     ], related: ['rps', 'latency']
   },
+  {
+    id: 'microservices', title: 'Microservices', group: 'Architecture', lead: 'When to split an app, how to do it, and when to leave it alone.',
+    sections: [
+      { h: 'Start with one app', p: ['Splitting solves a people problem first: teams that get in each other\'s way. It costs network calls, more things to run and data that is spread out. With one team, a well-divided single app is quicker to build and quicker to run.'] },
+      { h: 'Good reasons to split', do: ['A part needs very different scaling, such as image work.', 'A part must stay up when the rest fails.', 'Separate teams want to release on their own.', 'A part needs another language.'] },
+      { h: 'Where to cut', p: ['Cut along the business: orders, payments, catalogue. Do not cut by layer. If two services must always be released together, they are one service.'] },
+      { h: 'Rules', do: ['Each service owns its data; nobody else reads its tables.', 'Set a timeout on every call.', 'Retry only what is safe to repeat, with growing pauses.', 'Stop calling a service that keeps failing (circuit breaker).', 'Give each request an id and pass it on.', 'Give every service /health, logs, metrics and traces from day one.'] },
+      { h: 'The price of a chain', p: ['Times add up and so do failures. Five services in a row, each up 99.9% of the time, are up 99.5% together: about 3.6 hours down a month. Keep chains short and use events where nobody waits.'] },
+      { h: 'Try it in LazyStack', p: ['Choose the Microservices layout: each service gets its folder, its own database and shared contracts. Link apps with connections and LazyStack writes the addresses into each .env.'] }
+    ], related: ['talking', 'queues', 'gateway']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
