@@ -5,6 +5,11 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **LazyStack Pocket**, a mobile companion app in `mobile/`: a wiki for every framework, database, proxy, layout and testing tool, measured speeds for 65 frameworks, guides, and a drag-and-drop stack builder that estimates capacity and response time. Runs as an installable website or an Android app, and works offline.
+
 ## [5.0.0] - 2026-12-23
 
 A new interface with the same colours and fonts. Projects and blueprints from 4.x open and upgrade as before.
