@@ -241,4 +241,5 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     services: 'One identity provider for all services. Pass the user\'s token along and check it in each.', cap: assumed(15, 15, 'core', { ms: 60 })
   },
   mailpit: { use: 'Catching all mail in development, so nobody gets a test message.', concurrency: 'Made for development. Not a mail server.', tips: ['Open its web page to see each mail.', 'Use its API in tests to check that a mail was sent.'], services: 'Let all services send to the same Mailpit in development.' },
+  localstack: { use: 'Trying AWS services such as S3, SQS and Lambda on your own machine.', concurrency: 'One container pretends to be many services. Its speed says nothing about AWS.', tips: ['Start only the services you need.', 'Create resources with an init script.', 'Set a dummy region and keys.'], services: 'Point each AWS client at one endpoint with AWS_ENDPOINT_URL.' },
 }
