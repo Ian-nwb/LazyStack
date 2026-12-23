@@ -13,6 +13,7 @@ import { MONITORED_BINARIES, parseRegQueryPath } from '../electron/environment/a
 import { generateDockerCompose } from '../electron/scaffolding/templates/docker'
 import { keycloakRealmJson, isDevService, DEV_SERVICE_TYPES } from '../electron/scaffolding/templates/devServices'
 import { generateDevcontainer, generateMiseToml, generateProjectTooling } from '../electron/scaffolding/templates/projectTooling'
+import { getStarterFilesForTech } from '../electron/scaffolding/templates/appTemplates'
 import { scaffoldProject } from '../electron/scaffolding/generator'
 import { getDbServiceName } from '../src/utils/stackTopology'
 import { DATABASE_CATALOG } from '../src/data/databases'
@@ -148,6 +149,15 @@ test('every catalog framework scaffolds in a dry run', async () => {
     const settings = settingsWith([app({ techId: tech.id, role: tech.role, port: tech.defaultPort || 8080, folderName: 'app', runMode: tech.hostOnly ? 'host' : 'docker' })])
     const result = await scaffoldProject(settings, { dryRun: true })
     assert.ok(result.success, `${tech.id}: ${result.error}`)
+  }
+})
+
+test('starter READMEs have no unfilled template values', () => {
+  for (const tech of TECH_CATALOG) {
+    for (const flavor of [undefined, 'typescript', 'javascript'] as const) {
+      const readme = getStarterFilesForTech(tech.id, 'my-app', 8080, flavor)['README.md'] ?? ''
+      assert.ok(!/\$\{(folderName|port|techId)\}/.test(readme), `${tech.id} (${flavor ?? 'default'})`)
+    }
   }
 })
 

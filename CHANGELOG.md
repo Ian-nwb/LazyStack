@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **LazyStack Pocket**, a mobile companion app in `mobile/`: a wiki for every framework, database, proxy, layout and testing tool, measured speeds for 65 frameworks, guides, and a drag-and-drop stack builder that estimates capacity and response time. Runs as an installable website or an Android app, and works offline.
 
+### Fixed
+- Google Apps Script starters: the README's `clasp create` command shows the app's name instead of `${folderName}`.
+
 ## [5.0.0] - 2026-12-23
 
 A new interface with the same colours and fonts. Projects and blueprints from 4.x open and upgrade as before.
