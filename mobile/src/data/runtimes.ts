@@ -34,6 +34,13 @@ export const RUNTIMES = {
     tips: ['Use deno serve --parallel to use every core.', 'Grant only the permissions the service needs, such as --allow-net.', 'Lock dependencies with deno.lock.', 'Use Web Workers for heavy work.'],
     services: 'Permissions limit what a broken or hijacked service can reach, a good fit for small services.', slots: null
   },
+  pyasync: {
+    name: 'Python async (ASGI)', model: 'One thread per worker process; await frees it while you wait.',
+    how: 'An ASGI server such as Uvicorn runs an event loop. Each await lets another request run. Python runs one thread of code at a time in a process, so you start several worker processes to use every core.',
+    limit: 'A blocking call inside an async function, such as requests.get or a synchronous database driver, freezes the whole worker.',
+    tips: ['Start about one worker per core: uvicorn main:app --workers 4.', 'Use async drivers inside async functions: asyncpg, httpx, redis.asyncio.', 'If a library is synchronous, call it from a thread pool.', 'Install uvloop for a faster event loop on Linux and macOS.', 'The database limit is workers × pool size. Count it before you raise either.'],
+    services: 'Async pays off when a service mostly calls other services. Share one HTTP client per process and set its timeout.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
