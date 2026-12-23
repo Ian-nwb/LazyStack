@@ -62,6 +62,13 @@ export const RUNTIMES = {
     tips: ['Always measure a --release build. Debug builds are many times slower.', 'Put blocking or heavy work in tokio::task::spawn_blocking.', 'Share a pool such as sqlx::PgPool through the app state.', 'Add timeouts and limits with tower layers where your framework supports them.', 'Use a multi-stage Dockerfile; compiling needs far more than running.'],
     services: 'Small binaries and low, steady memory. Best for the few services that carry most of the traffic; compile times slow down the rest.', slots: null
   },
+  jvm: {
+    name: 'JVM thread pool', model: 'Each request holds one thread until it is done.',
+    how: 'The server keeps a pool of threads, 200 by default in Spring Boot\'s Tomcat, and uses one per request. With virtual threads (Java 21 and later) a waiting request costs almost nothing.',
+    limit: 'The pool. 200 requests that each wait 1 second for something allow only 200 requests per second.',
+    tips: ['Turn on virtual threads when requests mostly wait: spring.threads.virtual.enabled=true.', 'Keep the connection pool small; HikariCP starts at 10 for a reason.', 'Set the heap from the container limit with -XX:MaxRAMPercentage=75.', 'Warm up before you measure. The JVM gets faster after thousands of calls.', 'Give containers a readiness check; starting takes seconds.'],
+    services: 'Rich tooling for resilience, tracing and gRPC. Each service costs a few hundred megabytes, so prefer fewer, larger ones.', slots: 200, slotsWhy: 'Tomcat\'s default of 200 threads per instance'
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
