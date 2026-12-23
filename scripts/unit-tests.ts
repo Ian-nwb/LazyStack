@@ -705,6 +705,8 @@ test('container status is read from both Docker Compose output formats', async (
   assert.deepEqual(parseComposePs(''), [])
   assert.ok(isLocalUrl('http://localhost:3000'))
   for (const url of ['https://example.com', 'file:///etc/passwd', 'http://localhost@example.com', 'javascript:alert(1)']) assert.equal(isLocalUrl(url), false, url)
+})
+
 test('installing packages covers Node apps outside the root workspaces', async () => {
   const { planInstallSteps } = await import('../electron/environment/dependencies')
   const dir = await fsExtra.mkdtemp(path.join(os.tmpdir(), 'lazystack-install-'))
