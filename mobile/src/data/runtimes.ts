@@ -209,6 +209,13 @@ export const RUNTIMES = {
     tips: ['Read the quota page before you design around it.', 'Keep a copy of your code and data outside the platform.', 'Move long jobs elsewhere.'],
     services: 'Treat it as one service with an HTTP API, so you can replace it later.', slots: null
   },
+  basic: {
+    name: 'Simple HTTP server', model: 'A basic server from the standard library; check how it handles parallel requests.',
+    how: 'The server is small and close to the language\'s own library. It is good for learning and internal tools, and has had less testing under heavy load than the big frameworks.',
+    limit: 'Few safeguards for slow clients, large bodies and many open connections.',
+    tips: ['Put NGINX or Caddy in front for TLS, timeouts and size limits.', 'Load-test it yourself; there are few public results.', 'Run several copies instead of one large one.'],
+    services: 'Keep it behind a gateway, and give it one small job.', slots: null
+  }
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
