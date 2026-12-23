@@ -289,4 +289,10 @@ export const PROXIES: ProxyNote[] = [
     figures: [{ value: '145,551/s', label: 'empty responses on 1 core over HTTP', ...NGINX }, { value: '74,091/s', label: '1 KB files on 1 core', ...NGINX }, { value: '1.32M/s', label: '1 KB files on 32 cores', ...NGINX }],
     cap: { r: 37000, w: 37000, per: 'core', basis: 'published', ms: 0.05, why: 'Half of the 74,091 one-kilobyte files per second and core that NGINX published, because a proxy also talks to your app.' }
   },
+  {
+    id: 'caddy', name: 'Caddy', use: 'HTTPS that sets itself up, with a configuration of a few lines.',
+    concurrency: 'Written in Go: one goroutine per request over all cores.',
+    tips: ['Point the domain at the server and certificates arrive by themselves.', 'Keep the /data folder; it holds the certificates.', 'Use encode zstd gzip.', 'Add health checks in reverse_proxy.'],
+    services: 'reverse_proxy takes several addresses and balances between them.', cap: assumed(15000, 15000, 'core', { ms: 0.1 })
+  },
 ]
