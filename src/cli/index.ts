@@ -69,10 +69,12 @@ OPTIONS FOR 'export':
   --native-only         Disable root workspace files (native project tooling only)
   --unified-workspace   Enable root JS workspace files (default)
   --stdout              Print JSON directly to stdout
+  --code                Print a share code instead (reads --config, or --preset)
 
 OPTIONS FOR 'scaffold':
   --config, -c <file>   Path to existing lazystack.json blueprint file
   --preset, -p <name>   Scaffold directly from a preset name
+  --code <code>         Scaffold from a share code copied in the app or printed by 'export --code'
   --out, -o <dir>       Target parent directory (default: current working directory)
   --name, -n <name>     Override project name
   --native-only         Disable root workspace files (native project tooling only)

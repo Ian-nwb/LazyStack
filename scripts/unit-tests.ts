@@ -668,3 +668,41 @@ test('Jetzig gets a session secret, and only the example file is safe to commit'
   assert.match(fileText(plan, 'api/.env'), /^JETZIG_SECRET=.+$/m)
   assert.match(fileText(plan, 'api/.env.example'), /^JETZIG_SECRET=$/m)
 })
+
+// ---------------------------------------------------------------- 5.0
+
+test('a share code restores the stack without folders or variable values', async () => {
+  const { encodeStack, decodeStack } = await import('../src/utils/shareCode')
+  const settings = { ...settingsWith([app({ environment: [{ name: 'API_TOKEN', value: 'top-secret' }] })]), parentDir: '/home/someone/work', targetDir: '/home/someone/work/demo' }
+  const code = await encodeStack(settings)
+  const stack = await decodeStack(`npx lazystack scaffold --code ${code}`)
+  assert.equal(stack.apps[0].techId, 'ts-express')
+  assert.deepEqual(stack.apps[0].environment, [{ name: 'API_TOKEN', value: '' }])
+  assert.doesNotMatch(JSON.stringify(stack), /top-secret|someone/)
+  await assert.rejects(decodeStack('hello'), /lazy1/)
+  await assert.rejects(decodeStack(code.slice(0, -12)), /incomplete or damaged/)
+})
+
+test('own variables reach .env only, replace generated ones, and are validated', async () => {
+  const { formatEnvValue, parseEnvText, validateAppVariables } = await import('../src/utils/appVariables')
+  const plan = planOf(settingsWith([app({ environment: [{ name: 'API_TOKEN', value: 'top secret' }, { name: 'PORT', value: '9999' }] })]))
+  const env = fileText(plan, 'api/.env')
+  assert.ok(env.includes(`API_TOKEN=${formatEnvValue('top secret')}`))
+  assert.equal(env.match(/^PORT=/gm)?.length, 1)
+  assert.match(fileText(plan, 'api/.env.example'), /^API_TOKEN=$/m)
+  assert.doesNotMatch(fileText(plan, 'lazystack.json'), /top secret/)
+  assert.ok(validateAppVariables(app({ environment: [{ name: 'NOT VALID', value: '' }] })))
+  assert.ok(validateAppVariables(app({ environment: [{ name: 'A', value: '1' }, { name: 'A', value: '2' }] })))
+  assert.deepEqual(parseEnvText('# note\nA=1\nexport B="two words"\n'), [{ name: 'A', value: '1' }, { name: 'B', value: 'two words' }])
+})
+
+test('container status is read from both Docker Compose output formats', async () => {
+  const { isLocalUrl, parseComposePs } = await import('../electron/project/actions')
+  const row = { Service: 'api', State: 'running', Health: 'healthy', ExitCode: 0, Publishers: [{ PublishedPort: 3000 }, { PublishedPort: 3000 }, { PublishedPort: 0 }] }
+  const expected = [{ service: 'api', state: 'running', health: 'healthy', exitCode: 0, ports: [3000] }]
+  assert.deepEqual(parseComposePs(JSON.stringify([row])), expected)
+  assert.deepEqual(parseComposePs(`${JSON.stringify(row)}\n`), expected)
+  assert.deepEqual(parseComposePs(''), [])
+  assert.ok(isLocalUrl('http://localhost:3000'))
+  for (const url of ['https://example.com', 'file:///etc/passwd', 'http://localhost@example.com', 'javascript:alert(1)']) assert.equal(isLocalUrl(url), false, url)
+})
