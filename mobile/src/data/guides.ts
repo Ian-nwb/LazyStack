@@ -126,6 +126,14 @@ export const GUIDES: Guide[] = [
       { h: 'What you get', do: ['A folder per app with the framework\'s own layout', 'Docker Compose for all apps and databases', 'A .env with generated passwords', 'A reverse proxy that is already set up', 'One command that starts everything in development'] }
     ], related: ['lazystack-dev', 'lazystack-existing']
   },
+  {
+    id: 'lazystack-dev', title: 'Daily work in a LazyStack project', group: 'LazyStack', lead: 'Start everything, see all logs, and know which mode you are in.',
+    sections: [
+      { h: 'One command', p: ['The dev orchestrator starts the databases in Docker and the apps on your machine in the right order, and shows status and logs in one screen.'], code: 'npx lazystack dev' },
+      { h: 'Workspace modes', table: [['Unified', 'One root package.json and pnpm workspace for all JavaScript apps, with Turborepo'], ['Native only', 'Each app stands alone with its own tools and nothing shared at the root']] },
+      { h: 'Links between apps', p: ['When one app needs another, add a connection. LazyStack writes the address into the .env of the first, with the service name in Docker and localhost in development.'] }
+    ], related: ['lazystack-start', 'containers']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
