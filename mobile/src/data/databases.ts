@@ -249,4 +249,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Choose a model that fits fully in GPU memory; it is many times faster.', 'Use smaller quantised versions such as Q4.', 'Set keep_alive so the model stays loaded.', 'Stream the answer.'],
     services: 'Put a queue in front, with one service that owns the prompts.', cap: assumed(1, 1, 'instance', { ms: 2000 })
   },
+  temporal: {
+    use: 'Long processes with many steps that must finish: payments, sign-ups, orders.',
+    concurrency: 'Workers take tasks from queues; add workers for more speed. State survives crashes.',
+    tips: ['Keep workflow code free of random values, clocks and network calls; use activities.', 'Set timeouts and retries for each activity.', 'Version workflows that are still running.'],
+    services: 'Replaces home-made sagas: one workflow calls each service and undoes steps on failure.', cap: assumed(200, 200, 'instance', { ms: 10 })
+  },
 }
