@@ -6,7 +6,7 @@ import { dbById } from './engine'
 import { conditionById, groupById, netById, type Icon } from './data/environment'
 import type { Host } from './data/hosts'
 
-export { nf, rate, short, time } from './format'
+export { nf, percent, rate, short, time } from './format'
 import { nf } from './format'
 
 const LOGOS = logos as Record<string, string>

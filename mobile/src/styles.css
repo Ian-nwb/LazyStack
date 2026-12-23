@@ -34,7 +34,7 @@
   .prose-pocket h2 { margin-top: 2rem; margin-bottom: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--text-primary); }
   .prose-pocket p + p { margin-top: 0.75rem; }
   .ticks { display: grid; gap: 0.625rem; margin-top: 0.5rem; }
-  .ticks li { position: relative; padding-left: 1.375rem; }
+  .ticks li { position: relative; padding-left: 1.375rem; overflow-wrap: anywhere; }
   .ticks li::before { content: ""; position: absolute; left: 0.25rem; top: 0.65em; width: 0.4375rem; height: 1.5px; background: var(--text-muted); }
   .rows { border-top: 1px solid var(--surface-750); }
   .rows > div { display: grid; grid-template-columns: minmax(6.5rem, 34%) 1fr; gap: 0.75rem; padding: 0.625rem 0; border-bottom: 1px solid var(--surface-750); }

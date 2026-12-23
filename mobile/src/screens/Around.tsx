@@ -34,7 +34,7 @@ export function UsersSheet({ node, stack, result, onClose }: { node: StackNode; 
   const type = groupById.get(node.ref)
   const machine = deviceOf(node) === 'machine'
   const { place } = stack.scenario
-  const looks = useMemo(() => (result.connected ? devices(stack, result).flatMap(item => item.views.filter(view => view.id.startsWith(`${node.id} `)).map(view => ({ ...view, app: item.name, kind: item.kind }))) : []), [stack, result, node.id])
+  const looks = useMemo(() => (result.connected ? devices(stack, result).flatMap(item => item.views.filter(view => view.id.startsWith(`${node.id} `)).map(view => ({ ...view, key: `${item.id} ${view.id}`, app: item.name, kind: item.kind }))) : []), [stack, result, node.id])
   const info = result.nodes[node.id]
   return (
     <Sheet title={<Title node={node} />} onClose={onClose} footer={groups.length > 1 && <Remove node={node} onClose={onClose} />}>
@@ -47,7 +47,7 @@ export function UsersSheet({ node, stack, result, onClose }: { node: StackNode; 
         <H>What they feel</H>
         <dl className="rows mt-2 text-[0.9375rem]">
           <div><dt>An answer</dt><dd className="tabular-nums">{time(info.ms)}, slowest 5% over {time(info.p95)}</dd></div>
-          {looks.map(look => <div key={look.app + look.id}><dt>{look.kind === 'app' ? 'App start' : 'First view'}</dt><dd className="flex items-start justify-between gap-2 tabular-nums"><span>{time(look.loadMs)}<span className="block text-sm text-zinc-400">{look.app}{look.on ? `, on ${look.on}` : ''}</span></span><Mark state={look.rating} label={RATING[look.rating]} /></dd></div>)}
+          {looks.map(look => <div key={look.key}><dt>{look.kind === 'app' ? 'App start' : 'First view'}</dt><dd className="flex items-start justify-between gap-2 tabular-nums"><span>{time(look.loadMs)}<span className="block text-sm text-zinc-400">{look.app}{look.on ? `, on ${look.on}` : ''}</span></span><Mark state={look.rating} label={RATING[look.rating]} /></dd></div>)}
         </dl>
         {machine && <p className="mt-2 text-sm text-zinc-400">Machines wait for answers, not for screens.</p>}
       </>}

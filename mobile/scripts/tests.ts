@@ -213,6 +213,15 @@ test('a slow network makes the first view slower', () => {
   const at = (network: string) => { const stack = overNet(shop(), network); return devices(stack, solve(stack))[0].loadMs }
   assert.ok(at('3g') > at('4g') && at('4g') > at('wifi'))
 })
+test('an overloaded stack still says plain things', () => {
+  // Flask's workers wait for a database that never catches up, so their queue has no end.
+  const stack = stackOf([node('a', 'tech', 'python-flask', { cores: 64 }), node('d', 'db', 'postgres'), node('b', 'tech', 'python-flask', { cores: 64 })], [['u', 'a'], ['u', 'b'], ['a', 'd', 50], ['b', 'd', 50]], { rps: 5000, host: 'hetzner', weight: 50 })
+  const result = solve(stack)
+  assert.ok(result.overloaded && Object.values(result.nodes).some(item => item.load === Infinity))
+  assert.doesNotMatch(markdown(stack, result, 'Test') + diagram(stack, result) + JSON.stringify([readiness(stack, result), advice(stack, result)]), /NaN|undefined|Infinity/)
+  const said = advice(stack, result).map(item => item.text)
+  assert.equal(new Set(said).size, said.length)
+})
 test('comparing a stack with itself has no winner', () => assert.ok(compare(shop({ host: 'fly' }), shop({ host: 'fly' }), { rate: String, time: String }).every(row => row.better === null)))
 test('files can be made from every template', async () => {
   for (const template of TEMPLATES) {

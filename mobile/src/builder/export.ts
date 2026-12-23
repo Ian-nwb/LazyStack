@@ -2,7 +2,7 @@ import { cost, costText, downtime, effort, groups, uptime, working } from '../an
 import { DEVICES } from '../data/environment'
 import { WORLD, cityOf, countryOf } from '../data/places'
 import { deviceOf, findHost, hostOf, isServerless, netTime, nodeName, placeOf, roleOf, type Result, type Stack, type StackNode } from '../engine'
-import { short, time } from '../format'
+import { percent, short, time } from '../format'
 import { effects } from '../outlook'
 import { NODE_H, NODE_W, toSettings } from './store'
 
@@ -30,7 +30,7 @@ export function markdown(stack: Stack, result: Result, title: string): string {
     '## Users', '', '| Group | Where | Requests/s | Device | Network |', '|---|---|---|---|---|',
     ...people.map(node => { const country = countryOf(node.place); const device = deviceOf(node); return `| ${cell(nodeName(node))} | ${node.place === WORLD ? 'all over the world' : country ? `${cityOf(node.place)}, ${country}` : ''} | ${short(result.nodes[node.id]?.arriving ?? 0)} | ${device ? DEVICES[device].label : ''} | ${overNet(node)} |` }), '',
     '## Parts', '', '| Part | Runs on | Copies | Cores each | Busy |', '|---|---|---|---|---|',
-    ...parts.map(node => { const client = roleOf(node) === 'client'; const free = isServerless(stack, node); return `| ${cell(nodeName(node))} | ${client ? 'the user’s device' : cell(where(stack, node) || 'not chosen')} | ${client ? '' : free ? 'automatic' : node.copies} | ${client || free ? '' : node.cores} | ${!client && !free && Number.isFinite(result.nodes[node.id]?.load) ? `${Math.round(result.nodes[node.id].load * 100)}%` : ''} |` }), '',
+    ...parts.map(node => { const client = roleOf(node) === 'client'; const free = isServerless(stack, node); return `| ${cell(nodeName(node))} | ${client ? 'the user’s device' : cell(where(stack, node) || 'not chosen')} | ${client ? '' : free ? 'automatic' : node.copies} | ${client || free ? '' : node.cores} | ${!client && !free && result.nodes[node.id] ? percent(result.nodes[node.id].load) : ''} |` }), '',
     '## Links', '', ...stack.edges.map(edge => `- ${names.get(edge.from)} to ${names.get(edge.to)}`), '',
     '## Servers', '', ...groups(stack, result).filter(group => group.host).map(group => `- ${group.host!.name}${group.place ? ` in ${cityOf(group.place)}` : ''}: ${group.hardware ? `${group.servers} × ${group.hardware.cores} cores and ${group.hardware.ramGb} GB` : 'scales by itself'}`), '',
     ...(around.length ? ['## What to expect', '', ...around.map(item => `- **${item.name}**: ${item.text}`), ''] : []),

@@ -11,7 +11,7 @@ import { HOST_KINDS } from '../data/hosts'
 import { cityOf } from '../data/places'
 import { nativeApp, serviceOf } from '../data/planning'
 import { effects } from '../outlook'
-import { BasisTag, Code, HostLogo, Logo, Range, Sheet, Stepper, rate, short, time } from '../ui'
+import { BasisTag, Code, HostLogo, Logo, Range, Sheet, Stepper, percent, rate, short, time } from '../ui'
 import { AROUND, EnvSheet, Links, NetSheet, UsersSheet } from './Around'
 import { ResultsSheet, TrafficInput, type Tab } from './Plan'
 import { HostSheet } from './Where'
@@ -137,7 +137,7 @@ function NodeSheet({ node, stack, result, onHost, onClose }: { node: StackNode; 
       footer={<div className="flex gap-2"><a className="btn flex-1" href={`#/${node.kind}/${node.ref}`}>Read about it</a><button type="button" className="btn" onClick={() => { removeNode(node.id); onClose() }}><Trash2 size={18} />Remove</button></div>}>
       {info && info.arriving > 0 && <dl className="rows text-[0.9375rem]">
         <div><dt>{role === 'job' ? 'Jobs' : role === 'queue' ? 'Messages' : role === 'store' || role === 'cache' ? 'Queries' : 'Requests'}</dt><dd className="tabular-nums">{short(info.arriving)} per second</dd></div>
-        {Number.isFinite(info.capacity) && <div><dt>Can take</dt><dd className="tabular-nums">{short(info.capacity)} per second <span className={info.load >= 1 ? 'font-bold text-rose-300' : info.load >= 0.7 ? 'font-bold text-amber-300' : 'text-zinc-400'}>({Math.round(info.load * 100)}% busy)</span></dd></div>}
+        {Number.isFinite(info.capacity) && <div><dt>Can take</dt><dd className="tabular-nums">{short(info.capacity)} per second <span className={info.load >= 1 ? 'font-bold text-rose-300' : info.load >= 0.7 ? 'font-bold text-amber-300' : 'text-zinc-400'}>({percent(info.load)} busy)</span></dd></div>}
         {Number.isFinite(info.capacity) && <div><dt>Time</dt><dd className="tabular-nums">{time(info.ms)}, slowest 5% over {time(info.p95)}</dd></div>}
         {Number.isFinite(info.inFlight) && <div><dt>At once</dt><dd className="tabular-nums">{short(info.inFlight)} in progress{Number.isFinite(slots) ? ` of ${short(slots)} allowed` : ''}</dd></div>}
         {info.load >= 0.5 && info.limit !== 'none' && <div><dt>Held back by</dt><dd>{info.limit === 'slots' ? 'The number of workers. Most of them are waiting for other parts.' : info.limit === 'writes' ? 'Writes. More copies do not help, because each repeats every write.' : 'Processor time.'}</dd></div>}

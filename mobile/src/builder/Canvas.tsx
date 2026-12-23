@@ -4,7 +4,7 @@ import { netById } from '../data/environment'
 import { cityOf } from '../data/places'
 import { serviceOf } from '../data/planning'
 import type { Effect } from '../outlook'
-import { HostLogo, Logo, short, time } from '../ui'
+import { HostLogo, Logo, percent, short, time } from '../ui'
 import { NODE_H, NODE_W, canLink, link, patchNode } from './store'
 
 export interface CanvasHandle { fit: () => void }
@@ -113,7 +113,7 @@ export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ st
     if (node.kind === 'users') { const city = node.place === 'world' ? 'Worldwide' : cityOf(node.place); return `${city ? `${city} · ` : ''}${short(info?.arriving ?? 0)}${city ? '/s' : ' req/s'}` }
     if (node.kind === 'net') return node.ref === 'mix' ? `${time(netTime(node).mean)} on average` : `${time(netTime(node).mean)}, ${netById.get(node.ref)!.mbps} Mbps`
     if (node.kind === 'env') return around.get(node.id)?.brief ?? ''
-    if (info?.arriving && Number.isFinite(info.capacity)) return `${Math.round(info.load * 100)}% busy${node.copies > 1 ? ` · ×${node.copies}` : ''}`
+    if (info?.arriving && Number.isFinite(info.capacity)) return `${percent(info.load)} busy${node.copies > 1 ? ` · ×${node.copies}` : ''}`
     return node.copies > 1 ? `×${node.copies}` : roleOf(node) === 'client' ? 'on the device' : info?.arriving && isServerless(stack, node) ? 'grows by itself' : 'no traffic'
   }
   return (
@@ -143,7 +143,7 @@ export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ st
           const hot = node.kind === 'env' ? MOOD[around.get(node.id)?.state ?? 'good'] : heat(info?.load ?? 0)
           const provided = node.kind === 'db' && serviceOf(node.ref).managed
           return (
-            <div key={node.id} data-node={node.id} data-kind={node.kind} data-lift={lift?.id === node.id} data-hot={hot} data-target={target} className="node" role="button" tabIndex={0} aria-label={`${name}${outside ? `, ${under(node)}` : info?.load ? `, ${Math.round(info.load * 100)}% busy` : ''}${host ? `, on ${host.name}` : ''}`} style={{ left: node.x - NODE_W / 2, top: node.y - NODE_H / 2 }}
+            <div key={node.id} data-node={node.id} data-kind={node.kind} data-lift={lift?.id === node.id} data-hot={hot} data-target={target} className="node" role="button" tabIndex={0} aria-label={`${name}${outside ? `, ${under(node)}` : info?.load ? `, ${percent(info.load)} busy` : ''}${host ? `, on ${host.name}` : ''}`} style={{ left: node.x - NODE_W / 2, top: node.y - NODE_H / 2 }}
               onKeyDown={event => {
                 const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key]
                 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (linking && linking !== node.id) { if (link(linking, node.id)) onLinking(null) } else onOpen(node.id) }

@@ -5,6 +5,7 @@ import { DEVICES, conditionById, netById, netParts } from './data/environment'
 import { CORE_SIZES, EDGE_MS, RAM_SIZES, away, placesFor, priceAt, type Hardware, type Host } from './data/hosts'
 import { cityOf, delay, isMeasured } from './data/places'
 import { APP_JS_KB, EGRESS_USD_PER_GB, LAPTOP, LIMITS, OS_MB, PAGE_KB, PHONE, RAM_HEADROOM, RPS_PER_PERSON, TEAMS, UPTIME, effortOf, nativeApp, pageWeight, serviceOf, type Link } from './data/planning'
+import { percent } from './format'
 
 /** Above this the wait grows quickly. */
 export const TARGET = 0.7
@@ -407,13 +408,14 @@ export function advice(stack: Stack, result: Result): Advice[] {
   if (reads <= 0.4 && stores.length && !of('queue').length) list.push({ text: 'Most requests write. A queue takes bursts, so users do not wait for the database.', fix: { label: 'Add NATS', part: { kind: 'db', ref: 'nats' } } })
   if (distance === 'regions' && stores.length) list.push({ text: 'Your parts are in different regions, which adds about 40 ms to every call between them. Keep the database next to the app.' })
   const cache = of('cache')[0]
-  if (cache) { const without = evaluate({ ...stack, nodes: stack.nodes.map(node => (node.id === cache.id ? { ...node, hit: 0 } : node)) }); for (const node of stores) if ((without.nodes[node.id]?.load ?? 0) >= 1 && result.nodes[node.id].load < 1) list.push({ text: `If ${nodeName(cache)} is empty or down, the reads alone fill up ${nodeName(node)} (${Math.round(without.nodes[node.id].load * 100)}% busy).` }) }
+  if (cache) { const without = evaluate({ ...stack, nodes: stack.nodes.map(node => (node.id === cache.id ? { ...node, hit: 0 } : node)) }); for (const node of stores) if ((without.nodes[node.id]?.load ?? 0) >= 1 && result.nodes[node.id].load < 1) list.push({ text: `If ${nodeName(cache)} is empty or down, the reads alone fill up ${nodeName(node)} (${percent(without.nodes[node.id].load)} busy).` }) }
   const services = servers.length + of('job').length
   if (services > 3 && !stack.nodes.some(node => node.ref === 'otel-lgtm')) list.push({ text: `With ${services} services you need to see where a request goes.`, fix: { label: 'Add Grafana', part: { kind: 'db', ref: 'otel-lgtm' } } })
   if (services > 2 && team === 'solo') list.push({ text: `${services} services are a lot for one person. One well-organised app ships faster.` })
   if (stores.length > 1 && servers.length === 1) list.push({ text: `${stores.length} databases mean ${stores.length} backups, upgrades and things to learn. Check that you need each of them.` })
   if (of('client').some(node => nativeApp(node.ref) && techById.get(node.ref)?.requires?.length !== 0 && /flutter|react-native|swiftui|android|ionic|capacitor/.test(node.ref))) list.push({ text: 'Old versions of a mobile app stay installed for months. Give the API a version, such as /v1, and keep it working.' })
-  return list
+  // Two parts with the same name can need the same advice.
+  return list.filter((item, i) => list.findIndex(other => other.text === item.text) === i)
 }
 
 /** What the map says: users far from the servers, and servers far from their data. */

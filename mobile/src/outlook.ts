@@ -8,7 +8,7 @@ import { HOSTS, away, closest, hostById, offers as hasCity, type Host } from './
 import { WORLD, cityOf, countryOf } from './data/places'
 import { nativeApp } from './data/planning'
 import { audienceOf, conditionOf, evaluate, findHost, hostOf, isManaged, isServerless, lacksStandby, nodeName, placeOf, roleOf, runsSomewhere, shortName, solve, uncovered, valueOf, DEFAULT_TRAFFIC, type Result, type Stack, type StackNode } from './engine'
-import { short, time } from './format'
+import { percent, short, time } from './format'
 
 export type State = 'good' | 'fair' | 'poor'
 export interface Fix { label: string; stack?: Stack; part?: { kind: 'tech' | 'db' | 'proxy'; ref: string }; host?: true; open?: string }
@@ -199,7 +199,7 @@ export function readiness(stack: Stack, result: Result): Check[] {
   if (!host) add('host', 'It has a place to run', 'poor', 'No host is chosen yet.', { label: 'Choose a host', host: true })
   const load = busiest(result)
   const sized = load > TARGET ? sizedFor(stack, stack.scenario.rps) : undefined
-  add('room', 'Room at the busiest time', load <= TARGET + 1e-6 ? 'good' : load < 1 ? 'fair' : 'poor', load <= TARGET + 1e-6 ? `The busiest part is at ${Math.round(load * 100)}%.` : `The busiest part is at ${Math.round(load * 100)}%. ${sized?.stuck ? `More machines do not help ${sized.stuck}.` : 'Keep it under 70%.'}`, sized && !sized.stuck ? { label: 'Auto-size', stack: sized.stack } : undefined)
+  add('room', 'Room at the busiest time', load <= TARGET + 1e-6 ? 'good' : load < 1 ? 'fair' : 'poor', load <= TARGET + 1e-6 ? `The busiest part is at ${percent(load)}.` : `The busiest part is at ${percent(load)}. ${sized?.stuck ? `More machines do not help ${sized.stuck}.` : 'Keep it under 70%.'}`, sized && !sized.stuck ? { label: 'Auto-size', stack: sized.stack } : undefined)
   const { single } = uptime(stack, result)
   const files = single.filter(node => ['sqlite', 'pocketbase'].includes(node.ref))
   const others = single.filter(node => !files.includes(node))
