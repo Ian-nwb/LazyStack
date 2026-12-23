@@ -21,6 +21,15 @@ export const GUIDES: Guide[] = [
       { h: 'Rules that hold everywhere', do: ['Put a limit on everything: pool size, queue length, body size, time.', 'Refuse work early with 429 or 503 instead of letting it pile up.', 'Never do slow calculations on an event loop.', 'Do not hold a database transaction while you call another service.'] }
     ], related: ['pools', 'rps', 'queues']
   },
+  {
+    id: 'latency', title: 'Response time and p95', group: 'Speed', lead: 'Why the average lies, and why servers become slow before they are full.',
+    sections: [
+      { h: 'Percentiles', p: ['p50 is the middle request. p95 means 95 of 100 were quicker. A page that makes 20 requests will often meet a slow one, so the slow end is what people feel.'] },
+      { h: 'The curve', p: ['Response time stays flat up to about 70% load, then climbs steeply. At 90% on a single server, a request waits about nine times as long as the work itself takes. Plan for 60 to 70% at your busiest time.'] },
+      { h: 'Rough costs', table: [['Read from memory', '0.0001 ms'], ['Redis in the same data centre', '0.5 to 1 ms'], ['Database row by key', '1 to 2 ms'], ['Call to another service', '2 to 20 ms'], ['Europe to US and back', '80 to 100 ms']], p: ['These are orders of size, not measurements.'] },
+      { h: 'Make it shorter', do: ['Do independent calls together, not one after another.', 'Send the first part of the page early.', 'Bring files closer with a CDN.', 'Move work the user need not wait for into a queue.'] }
+    ], related: ['rps', 'caching', 'queues']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
