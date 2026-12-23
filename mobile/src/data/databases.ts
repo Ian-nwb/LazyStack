@@ -56,4 +56,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     services: 'The file belongs to one service on one machine. When you need a second copy of the app, move to Postgres or libSQL.',
     figures: [{ value: '100K/day', label: 'hits per day that SQLite calls safe for "any site", and calls conservative', ...SQLITE }], cap: assumed(50000, 1000, 'instance')
   },
+  mongodb: {
+    use: 'Documents that differ in shape and are read as a whole, such as catalogues and content.',
+    concurrency: 'Locks single documents, so writes to different documents run together. Drivers keep a pool of up to 100 connections per process.',
+    tips: ['Model by how you read: embed what you load together, link what grows without end.', 'Order compound indexes by equality, sort, range.', 'Check explain() for COLLSCAN.', 'Keep the working set in memory.', 'Use writeConcern majority for data you cannot lose.'],
+    services: 'Change streams tell other services about changes. Choose a shard key late and carefully, since it decides how well you scale.',
+    figures: [{ value: '458K/s', label: 'single-document reads, the best of 34 framework setups, on 56 cores', ...TFB }],
+    cap: { r: 8200, w: 4100, per: 'core', basis: 'measured', primary: true, why: 'Reads: 458,312 single-document reads per second on 56 cores (TechEmpower). Writes: assumed to cost twice as much.' }
+  },
 }
