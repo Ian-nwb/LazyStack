@@ -64,4 +64,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     figures: [{ value: '458K/s', label: 'single-document reads, the best of 34 framework setups, on 56 cores', ...TFB }],
     cap: { r: 8200, w: 4100, per: 'core', basis: 'measured', primary: true, why: 'Reads: 458,312 single-document reads per second on 56 cores (TechEmpower). Writes: assumed to cost twice as much.' }
   },
+  redis: {
+    use: 'Cache, sessions, rate limits, leaderboards, locks and light queues. Data is in memory.',
+    concurrency: 'Commands run one after another on one thread, so each is atomic. One slow command, such as KEYS on a big set, holds up everybody.',
+    tips: ['Give every cache key an expiry time and set maxmemory with allkeys-lru.', 'Send commands in pipelines: about 8 times the speed in Redis\' own example.', 'Use SCAN and never KEYS in production.', 'Avoid huge keys; delete them with UNLINK.', 'Add random seconds to expiry times so keys do not all expire at once.'],
+    services: 'Share a server only with a key prefix per service. Use Streams for simple events, and do not let services change each other\'s keys.',
+    figures: [{ value: '180K/s', label: 'SET without pipelining, p50 0.143 ms', ...REDIS }, { value: '1.54M/s', label: 'SET with 16 commands per pipeline on a MacBook Air 11"', ...REDIS }],
+    cap: { r: 180000, w: 180000, per: 'instance', basis: 'published', primary: true, ms: 0.14, why: '180,180 SET per second without pipelining (Redis documentation). More cores hardly help, because commands use one thread.' }
+  },
 }
