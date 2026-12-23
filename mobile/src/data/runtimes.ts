@@ -153,6 +153,13 @@ export const RUNTIMES = {
     tips: ['Use the lua-resty-* libraries, which do not block.', 'Turn lua_code_cache on in production.', 'Keep shared counters in lua_shared_dict.', 'Reuse connections with set_keepalive.'],
     services: 'Excellent as a gateway in front of other services: routing, auth and rate limits in one place.', slots: null
   },
+  single: {
+    name: 'Single thread', model: 'One request at a time.',
+    how: 'The process answers one request and then takes the next. While it works, everyone else waits.',
+    limit: 'Everything. A 200 ms request allows 5 requests per second.',
+    tips: ['Run several copies behind a load balancer.', 'Load models and data once, at start.', 'Send long jobs to a queue and return at once.', 'Cache answers that repeat.'],
+    services: 'Keep it as one small service behind a queue or a cache, so its speed does not decide the speed of the rest.', slots: 1, slotsWhy: 'one request at a time per process'
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
