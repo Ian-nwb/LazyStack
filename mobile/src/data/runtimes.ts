@@ -160,6 +160,13 @@ export const RUNTIMES = {
     tips: ['Run several copies behind a load balancer.', 'Load models and data once, at start.', 'Send long jobs to a queue and return at once.', 'Cache answers that repeat.'],
     services: 'Keep it as one small service behind a queue or a cache, so its speed does not decide the speed of the rest.', slots: 1, slotsWhy: 'one request at a time per process'
   },
+  perl: {
+    name: 'Perl prefork', model: 'Worker processes, each with its own event loop.',
+    how: 'Hypnotoad, the production server, starts several worker processes. Each one has an event loop that can hold many connections if your code does not block.',
+    limit: 'A blocking database call holds its worker.',
+    tips: ['Use Hypnotoad for production, not the development server.', 'Use the non-blocking Mojo::Pg helpers.', 'Set workers to about the number of cores.'],
+    services: 'Fine for small internal services. Reload without downtime by starting Hypnotoad again.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
