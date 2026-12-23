@@ -41,6 +41,13 @@ export const RUNTIMES = {
     tips: ['Start about one worker per core: uvicorn main:app --workers 4.', 'Use async drivers inside async functions: asyncpg, httpx, redis.asyncio.', 'If a library is synchronous, call it from a thread pool.', 'Install uvloop for a faster event loop on Linux and macOS.', 'The database limit is workers × pool size. Count it before you raise either.'],
     services: 'Async pays off when a service mostly calls other services. Share one HTTP client per process and set its timeout.', slots: null
   },
+  pysync: {
+    name: 'Python sync (WSGI)', model: 'Each worker handles one request from start to finish.',
+    how: 'A WSGI server such as Gunicorn starts several worker processes, optionally with threads. A worker is busy until its response is done, including the time it waits for the database.',
+    limit: 'The number of workers. With 8 workers and 100 ms responses, the ninth request at the same moment waits.',
+    tips: ['Start with 2 × cores + 1 workers, the figure Gunicorn suggests, then measure.', 'Add threads (gthread) when requests mostly wait: --threads 4.', 'Move email, exports and reports to Celery or RQ.', 'Never run the development server in production.', 'Look for repeated queries first. They cost more than Python does.'],
+    services: 'A slow service behind this one uses up your workers quickly. Set short timeouts on every outgoing call.', slots: 3, slotsWhy: '2 × cores + 1 workers, as Gunicorn suggests'
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
