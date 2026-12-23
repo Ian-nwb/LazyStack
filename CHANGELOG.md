@@ -29,6 +29,7 @@ A new interface with the same colours and fonts. Projects and blueprints from 4.
 ### Fixed
 - Links to running services did nothing in the desktop app.
 - Updating a project from the app no longer freezes the window.
+- Unified workspace: plain HTML/CSS/JS, HTMX, Elysia, Egg.js, AssemblyScript and Google Apps Script apps are always listed in the root workspace. They were left out when no other JavaScript app shared their folder, which is common in layouts that split apps by role.
 
 ## [4.4.0] - 2026-12-23
 
