@@ -1,7 +1,7 @@
 /**
- * Where each entry comes from. The first year is that of the first commit, package or public release, and later years are
- * release dates; both come from Git tags and the package registries (see mobile/scripts/releases.mjs). What people say
- * about a project, good or bad, is kept to things its own documentation or design makes plain.
+ * Where each entry comes from. The first year is that of the first commit, package or public release. The years of
+ * versions were checked against Git tags and the package registries in December 2026; mobile/scripts/releases.mjs reads the
+ * newest version from there. The stories, and what an entry is good and bad at, are common knowledge told in a few words.
  */
 export interface Story {
   since: number

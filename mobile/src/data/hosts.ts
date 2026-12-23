@@ -1,8 +1,10 @@
 /**
  * Where a stack can run. Prices are dollars a month for one server of the size given, or for a small to medium site on
- * serverless. They were compared in December 2026: AWS, Google, Azure, Oracle and UpCloud come from their price lists
- * (github.com/skypilot-org/skypilot-catalog and cloudprice.net), Hetzner and Fly.io from their own documentation, and the
- * rest from public price round-ups. Providers change them often, so the app calls them rough.
+ * serverless. Servers were compared in December 2026: AWS, Google, Azure, Oracle, DigitalOcean and UpCloud come from
+ * price lists (github.com/skypilot-org/skypilot-catalog and cloudprice.net), Hetzner and Fly.io from their own
+ * documentation, and other servers from public price round-ups. App platforms, serverless and most hosted databases are
+ * estimates for a small site, and so are some cities that no list covered. Providers change all of this often, so the app
+ * calls every price rough. Uptime promises are the ones providers publish; read the conditions before you rely on one.
  */
 import { DATABASE_CATALOG } from '../../../src/data/databases'
 import { PLACES, delay, placeById } from './places'

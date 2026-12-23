@@ -178,7 +178,7 @@ function Hosts({ stack, node, chosen, onPick, onNew, onSetups }: { stack: Stack;
     </section>)}
     {!list.length && filter !== 'custom' && <p className="py-8 text-center text-zinc-400">No host matches. Try a provider, a kind or a city.</p>}
     {!node && chosen && !filter && !words.length && <button type="button" className="btn mt-5 w-full" onClick={() => onPick(undefined)}>No host yet</button>}
-    <p className="mt-4 text-sm text-zinc-400">Prices are rough and were compared in December 2026. {from.length ? `The city shown is the closest to where ${whose}, or the one you have now.` : 'Say where your users are, and the closest city is shown.'} Look at the provider’s own page before you decide. Names and logos belong to their owners.</p>
+    <p className="mt-4 text-sm text-zinc-400">Prices are rough. Those of servers were compared in December 2026; app platforms, serverless and hosted databases are estimates. {from.length ? `The city shown is the closest to where ${whose}, or the one you have now.` : 'Say where your users are, and the closest city is shown.'} Look at the provider’s own page before you decide. Names and logos belong to their owners.</p>
   </>
 }
 
