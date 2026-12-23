@@ -97,6 +97,13 @@ export const RUNTIMES = {
     tips: ['Run about one Puma worker per core and 3 to 5 threads.', 'Turn on YJIT.', 'Make the database pool at least as large as the thread count.', 'Move slow work to Sidekiq or Solid Queue.', 'Use jemalloc to keep memory in check.'],
     services: 'Ruby processes are large, so a few well-sized services work better than many tiny ones.', slots: 3, slotsWhy: 'one worker per core with 3 threads, the Rails default'
   },
+  beam: {
+    name: 'BEAM processes', model: 'A tiny isolated process per request, shared fairly between cores.',
+    how: 'The Erlang virtual machine gives every request its own process of a few kilobytes. It switches between them by itself, so one heavy request cannot starve the rest, and a crash stays inside its process.',
+    limit: 'Raw calculation is slow. Long CPU work belongs elsewhere.',
+    tips: ['Let processes crash and be restarted by a supervisor.', 'Do not send all traffic through one GenServer; it handles one message at a time.', 'Use ETS for data that many processes read.', 'Millions of open WebSockets are realistic; plan memory per connection.'],
+    services: 'Nodes can talk to each other directly, so you may need fewer services and no message broker.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
