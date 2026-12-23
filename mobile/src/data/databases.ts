@@ -88,4 +88,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     figures: [{ value: '3.8M/s', label: 'queries on an AWS c6gn.16xlarge (64 vCPU), measured by its makers', ...DRAGON }],
     cap: { r: 59000, w: 59000, per: 'core', basis: 'published', primary: true, ms: 0.2, why: '3.8 million queries per second on 64 vCPU (Dragonfly README).' }
   },
+  memcached: {
+    use: 'A plain, quick cache for small values, and nothing else.',
+    concurrency: 'Uses several threads (4 by default), so it scales with cores inside one process.',
+    tips: ['Values are limited to 1 MB by default.', 'Set -m to the memory it may use; it starts at 64 MB.', 'Everything is lost on restart; plan for a cold cache.'],
+    services: 'Clients spread keys over servers themselves with consistent hashing.', cap: assumed(100000, 100000, 'core', { ms: 0.14 })
+  },
 }
