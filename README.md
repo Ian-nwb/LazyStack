@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/Ian-nwb/LazyStack/releases/latest"><b>Download</b></a> ·
   <a href="https://lazystack-showcase.vercel.app">Website</a> ·
-  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="docs/README.zh-CN.md">简体中文</a> ·
   <a href="#user-guide">User guide</a> ·
   <a href="#cli">CLI</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
@@ -514,7 +514,9 @@ electron/            Electron main process, scaffolding generator and templates
 src/                 Desktop interface (React), shared catalogs and the CLI source
 packages/cli/        The published lazystack npm package
 scripts/             Template verifier used in CI
-docs/                Framework layouts, release guides and release plans
+docs/                Chinese README, roadmap, framework layouts, design notes and release plans
+config/              PostCSS and Tailwind settings
+build/               App icons
 mobile/              LazyStack Pocket, the mobile wiki and stack builder
 showcase/            Project website
 ```

@@ -11,6 +11,7 @@ const __dirname = path.dirname(__filename)
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  css: { postcss: path.resolve(__dirname, 'config') },
   plugins: [
     react(),
     // The startup screen paints before the bundle loads, so its version is filled in at build time.

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="build/icon.png" alt="" width="88" height="88">
+  <img src="../build/icon.png" alt="" width="88" height="88">
 </p>
 
 <h1 align="center">LazyStack</h1>
@@ -13,23 +13,23 @@
   <a href="https://github.com/Ian-nwb/LazyStack/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/Ian-nwb/LazyStack?label=release&color=111"></a>
   <a href="https://github.com/Ian-nwb/LazyStack/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ian-nwb/LazyStack/ci.yml?branch=main&label=CI"></a>
   <a href="https://www.npmjs.com/package/lazystack"><img alt="npm" src="https://img.shields.io/npm/v/lazystack?label=cli&color=111"></a>
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/Ian-nwb/LazyStack?color=111"></a>
+  <a href="../LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/Ian-nwb/LazyStack?color=111"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/Ian-nwb/LazyStack/releases/latest"><b>下载</b></a> ·
   <a href="https://lazystack-showcase.vercel.app">官网</a> ·
-  <a href="README.md">English</a> ·
+  <a href="../README.md">English</a> ·
   <a href="#cli-命令行">CLI</a> ·
-  <a href="CHANGELOG.md">更新日志</a> ·
-  <a href=".github/CONTRIBUTING.md">参与贡献</a>
+  <a href="../CHANGELOG.md">更新日志</a> ·
+  <a href="../.github/CONTRIBUTING.md">参与贡献</a>
 </p>
 
-![LazyStack 应用栈界面](showcase/assets/screens/v5/stack.webp)
+![LazyStack 应用栈界面](../showcase/assets/screens/v5/stack.webp)
 
 LazyStack 是一款用于快速启动多语言全栈项目的桌面应用与命令行工具。你可以将 React 前端、FastAPI 服务、Go 微服务、Expo 移动应用与 PostgreSQL、Redis 自由组合，选择一种架构布局，即可生成遵循各框架原生规范的项目树，并通过 `npm run dev` 一键启动整个技术栈。
 
-**当前版本：5.0.1。** 新增 Android 配套应用 LazyStack Pocket。5.0.0 带来全新界面：用一个侧边栏取代标签页，并新增页面，可在写入前查看每个文件、检查本机是否就绪、运行项目并查看实时日志。还新增撤销与重做、自动保存、命令面板（Ctrl+K）、保存方案、分享码以及每个应用的自定义环境变量。4.4.0 是采用经典界面的最后一个版本，[仍可下载](https://github.com/Ian-nwb/LazyStack/releases/tag/v4.4.0)。4.4.0 新增 **Jetzig**（Zig，实验性），并将 Haskell 拆分为独立的 **Scotty** 与 **Servant** 模板（总计 **203 个框架**）。4.3.1 修复了 7 个无法安装或构建的起始模板：Egg.js、MidwayJS、Kitex、Laravel (Go)、Roda、Lynx 与 Zig。4.3.0 新增 C++ 微框架 **Crow**（总计 **201 个框架**）。4.2.0 框架总数达到 200：新增 Groovy（Spring Boot、Micronaut、Grails）、Visual Basic（ASP.NET Core）与 Object Pascal（Free Pascal），并完成中文界面（含全部框架描述）。4.1.0 新增 6 个框架（总计 195 个框架）：Rust 上的 **Rune** 脚本、华为**仓颉**（stdx net.http）及 **CJoy**、**Spire 天擎** Web 框架、**MoonBit**，以及 Python **Taichi** GPU 计算；环境检测新增 MoonBit 与仓颉工具链。4.0.0（中文生态更新）新增 Hertz、Kitex、Kratos、Apache Dubbo、Modern.js、UmiJS、Egg.js、MidwayJS、Hippy、ArkUI、Lynx 与 Laravel (Go/Rust)，并加入简体中文界面。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
+**当前版本：5.0.1。** 新增 Android 配套应用 LazyStack Pocket。5.0.0 带来全新界面：用一个侧边栏取代标签页，并新增页面，可在写入前查看每个文件、检查本机是否就绪、运行项目并查看实时日志。还新增撤销与重做、自动保存、命令面板（Ctrl+K）、保存方案、分享码以及每个应用的自定义环境变量。4.4.0 是采用经典界面的最后一个版本，[仍可下载](https://github.com/Ian-nwb/LazyStack/releases/tag/v4.4.0)。4.4.0 新增 **Jetzig**（Zig，实验性），并将 Haskell 拆分为独立的 **Scotty** 与 **Servant** 模板（总计 **203 个框架**）。4.3.1 修复了 7 个无法安装或构建的起始模板：Egg.js、MidwayJS、Kitex、Laravel (Go)、Roda、Lynx 与 Zig。4.3.0 新增 C++ 微框架 **Crow**（总计 **201 个框架**）。4.2.0 框架总数达到 200：新增 Groovy（Spring Boot、Micronaut、Grails）、Visual Basic（ASP.NET Core）与 Object Pascal（Free Pascal），并完成中文界面（含全部框架描述）。4.1.0 新增 6 个框架（总计 195 个框架）：Rust 上的 **Rune** 脚本、华为**仓颉**（stdx net.http）及 **CJoy**、**Spire 天擎** Web 框架、**MoonBit**，以及 Python **Taichi** GPU 计算；环境检测新增 MoonBit 与仓颉工具链。4.0.0（中文生态更新）新增 Hertz、Kitex、Kratos、Apache Dubbo、Modern.js、UmiJS、Egg.js、MidwayJS、Hippy、ArkUI、Lynx 与 Laravel (Go/Rust)，并加入简体中文界面。完整更新请见 [CHANGELOG.md](../CHANGELOG.md)。
 
 ## 下载
 
@@ -86,4 +86,4 @@ npx lazystack dev
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](../LICENSE)
