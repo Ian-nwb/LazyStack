@@ -5,6 +5,11 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Unified workspace: plain HTML/CSS/JS, HTMX, Elysia, Egg.js, AssemblyScript and Google Apps Script apps are always listed in the root workspace. They were left out when no other JavaScript app shared their folder, which is common in layouts that split apps by role.
+
 ## [5.0.0] - 2026-12-23
 
 A new interface with the same colours and fonts. Projects and blueprints from 4.x open and upgrade as before.

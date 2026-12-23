@@ -716,3 +716,25 @@ test('installing packages covers Node apps outside the root workspaces', async (
     assert.deepEqual((await planInstallSteps(dir)).map(step => step.dir).sort(), ['.', 'services/site'])
   } finally { await fsExtra.remove(dir) }
 })
+
+test('every layout lists its npm apps in the root workspace', async () => {
+  const { ARCHITECTURE_PRESETS } = await import('../src/data/structurePresets')
+  const apps = [
+    app({ id: 'site', folderName: 'site', techId: 'vanilla-html-css-js', role: 'static-site', port: 3001 }),
+    app({ id: 'web', folderName: 'web', techId: 'fullstack-nextjs', role: 'fullstack', port: 3002 }),
+    app({ id: 'api', folderName: 'api', techId: 'ts-elysia', role: 'backend', port: 3003 }),
+    app({ id: 'jobs', folderName: 'jobs', techId: 'node-egg', role: 'worker', port: 3004 }),
+    app({ id: 'mobile', folderName: 'mobile', techId: 'react-native-expo', role: 'desktop-mobile', port: 8081, runMode: 'host' })
+  ]
+  for (const layout of ARCHITECTURE_PRESETS) {
+    const plan = planOf({ ...settingsWith(apps), structureConfig: layout.config, useUnifiedWorkspace: true })
+    const files = Object.keys(plan.files).map(file => file.split(path.sep).join('/'))
+    const root = Object.keys(plan.files).filter(file => path.basename(file) === 'package.json').sort((a, b) => a.length - b.length)[0]
+    const workspaces: string[] = JSON.parse(fileText(plan, root)).workspaces
+    for (const { folderName } of apps) {
+      const manifest = files.find(file => file.endsWith(`/${folderName}/package.json`))
+      assert.ok(manifest, `${layout.id}: ${folderName}`)
+      assert.ok(workspaces.some(glob => manifest!.endsWith(`${glob.slice(0, -1)}${folderName}/package.json`)), `${layout.id}: ${folderName} is not in ${workspaces}`)
+    }
+  }
+})

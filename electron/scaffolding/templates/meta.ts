@@ -49,7 +49,8 @@ export function generateMetaFiles(settings: ProjectSettings, credentials: Record
   const nativeRunCommand = (app: ProjectSettings['apps'][number]) => localRunCommand(app.techId, app.port, app.starterProfile, app.folderName)
   const jsApps = settings.apps.filter(app => {
     const language = TECH_CATALOG.find(tech => tech.id === app.techId)?.language || ''
-    return /^(JS \/ TS|JavaScript|TypeScript|Node\.js)$/.test(language)
+    // Labels such as "Bun (TS/JS)" and "HTML/CSS" are npm packages too; Deno has no package.json.
+    return /\b(JS|JavaScript|TypeScript)\b|^Node\.js$|^HTML/.test(language) && !language.startsWith('Deno')
   })
   const jsAppWorkspaceRoots = [...new Set(jsApps.map(app => paths.getAppRelativePath(app.folderName, app.id, app.role).split('/').slice(0, -1).join('/') || paths.appsDir))]
   // Keycloak imports every realm file in infra/keycloak on start (one OIDC client per app, user dev/dev).
