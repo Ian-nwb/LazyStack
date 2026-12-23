@@ -186,5 +186,15 @@ export const FRAMEWORK_NOTES: Record<string, FrameworkNote> = {
   'perl-mojolicious': f('perl', 'Perl web apps with realtime features and no dependencies.', ['Use hypnotoad in production.', 'Start with a Lite app and grow it into a full one.'], 'A good way to give existing Perl code an API.'),
   'pascal-fpweb': f('basic', 'Web services for teams with Free Pascal or Delphi code.', ['Compile with -O2.', 'Turn on Threaded in the application object for parallel requests.'], 'Wrap existing Pascal logic in one service.'),
 
+  // Swift, Dart
+  'swift-vapor': f('swift', 'The best-known Swift server framework, with ORM, auth and WebSockets.', ['Eager-load relations in Fluent with .with().', 'Set the pool size for each event loop.'], 'Share models with your iOS app through a Swift package.'),
+  'swift-hummingbird': f('swift', 'A lean Swift server: small core, extensions when needed.', ['Use your own request context type for typed data.', 'Add only the extensions you use.'], 'Lighter than Vapor, a good size for services and Lambda.'),
+  'swiftui-client': f('device', 'Native apps for iPhone, iPad and Mac.', ['Keep body small and cheap; it runs often.', 'Use @Observable so only views that read a value update.', 'Use LazyVStack or List for long lists.'], 'Share request types with a Swift server if you have one.'),
+  'dart-flutter': f('device', 'One app for Android, iOS, web and desktop with its own drawing engine.', ['Use const constructors wherever possible.', 'Use ListView.builder for long lists.', 'Judge speed in profile mode on a real phone.', 'Use compute() for heavy parsing.'], 'Share Dart models with a Dart server through a package.'),
+  'dart-shelf': f('dart', 'Small Dart servers from composable handlers.', ['Use Pipeline for middleware order.', 'Listen with shared: true on several isolates.'], 'Light and simple: good for a backend-for-frontend for a Flutter app.'),
+  'dart-serverpod': f('dart', 'A complete backend for Flutter apps, with generated client code.', ['Run serverpod generate after model changes.', 'Use its caching and scheduled calls.'], 'The generated client makes it a natural single backend for Flutter.'),
+  'dart-jaspr': f('dart', 'Websites in Dart with Flutter-like components and real HTML.', ['Choose static, server or client mode per project.', 'Mark interactive parts with @client.'], 'Good for the website next to a Flutter app.'),
+  'dart-frog': f('dart', 'Dart APIs with file-based routes.', ['Provide shared objects with provider middleware.', 'Make the production build with dart_frog build.'], 'Quick to learn for a Flutter team that needs a small API.', undefined),
+
 
 }
