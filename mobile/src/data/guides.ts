@@ -48,6 +48,14 @@ export const GUIDES: Guide[] = [
       { h: 'Checklist', do: ['Index the columns you filter, join and sort on.', 'Ask for the columns you need, not *.', 'Page by key instead of a big OFFSET.', 'Read the plan of each slow query.', 'Set a query timeout.', 'Keep transactions short.'] }
     ], related: ['concurrency', 'caching']
   },
+  {
+    id: 'load-testing', title: 'Load testing', group: 'Speed', lead: 'Replace the estimates in this app with your own numbers.',
+    sections: [
+      { h: 'A first test with k6', code: "import http from 'k6/http'\nimport { check } from 'k6'\n\nexport const options = {\n  stages: [\n    { duration: '30s', target: 20 },\n    { duration: '1m', target: 100 },\n    { duration: '30s', target: 0 }\n  ],\n  thresholds: { http_req_duration: ['p(95)<300'] }\n}\nexport default () => {\n  const res = http.get('http://localhost:3000/api/items')\n  check(res, { ok: r => r.status === 200 })\n}" },
+      { h: 'Do it right', do: ['Test only systems that are yours.', 'Fill the database with a realistic amount of data.', 'Mix reads and writes the way users do.', 'Watch processor, memory, connections and queue length during the test.', 'Change one thing at a time.'] },
+      { h: 'Put the result to work', p: ['Divide the RPS by the cores the app used. Enter that number for the part in the builder, and its estimate becomes yours.'] }
+    ], related: ['rps', 'latency']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
