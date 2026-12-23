@@ -98,5 +98,13 @@ export const FRAMEWORK_NOTES: Record<string, FrameworkNote> = {
   'go-kratos': f('go', 'Go microservices with one layout for HTTP and gRPC.', ['Define the API in Protobuf first; both transports come from it.', 'Keep business logic in biz, free of transport code.'], 'Includes discovery, config, circuit breakers and tracing. Use one template for all services.', 'vanilla-go'),
   'laravel-go': f('go', 'Laravel\'s style of routes, queues and Inertia pages in Go.', ['List routes with go run . route:list.', 'Run queue workers apart from the web process.'], 'Use the queue to split off slow work before you split services.', 'vanilla-go'),
 
+  // .NET
+  'csharp-aspnet': f('dotnet', 'Business APIs with strong tooling and high speed.', ['Minimal APIs are faster than controllers: measured 2.05 million against 1.27 million JSON requests per second.', 'Use output caching for shared responses.', 'Register DbContext with a pool.'], 'Aspire runs your services together in development, with tracing. Add AddStandardResilienceHandler to HTTP clients.'),
+  'csharp-blazor': f('dotnet', 'Web interfaces in C# instead of JavaScript.', ['Server mode keeps a live connection and memory per user; WebAssembly mode does not.', 'Use @key in lists.', 'Turn on AOT for heavy WebAssembly work.'], 'With several servers in Server mode, use sticky sessions or a SignalR backplane.', 'csharp-aspnet'),
+  'csharp-razor': f('dotnet', 'Server-rendered pages and forms, one file pair per page.', ['Use [BindProperty] with a small input model, never the entity.', 'Cache page parts with the cache tag helper.'], 'Good for back-office apps that call other services through typed clients.', 'csharp-aspnet'),
+  'csharp-maui': f('device', 'One C# app for Android, iOS, Windows and macOS.', ['Use compiled bindings with x:DataType.', 'Use CollectionView, not ListView.', 'Turn on trimming for release.'], 'Share model classes with an ASP.NET Core API.'),
+  'fsharp-giraffe': f('dotnet', 'Functional web apps on ASP.NET Core.', ['Compose small handlers with >=>.', 'Use the endpoint routing version for speed.'], 'Everything from ASP.NET Core works, including health checks and tracing.'),
+  'vb-aspnet': f('dotnet', 'Teams with Visual Basic code who need an HTTP API.', ['Microsoft keeps VB stable but adds few features; examples are in C#.', 'Put new libraries in C# and call them from VB.'], 'Wrap old VB logic in one service, and write new services in C#.'),
+
 
 }
