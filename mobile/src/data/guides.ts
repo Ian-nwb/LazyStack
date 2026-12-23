@@ -117,6 +117,15 @@ export const GUIDES: Guide[] = [
       { h: 'From LazyStack', p: ['Every project has Compose files for production and for development, with health checks and named volumes. docker compose down -v deletes the data as well.'], code: 'docker compose -f infra/docker-compose.yml up --build' }
     ], related: ['production', 'lazystack-start']
   },
+  {
+    id: 'lazystack-start', title: 'Start a project with LazyStack', group: 'LazyStack', lead: 'From this phone to a running project on your computer.',
+    sections: [
+      { h: 'With this app', do: ['Build a stack in the Build tab.', 'Tap Share and copy the command.', 'Run it on your computer. It needs Node.js 20 or newer.'], code: 'npx lazystack scaffold --code <your code> --name my-app' },
+      { h: 'From the command line', code: 'npx lazystack presets\nnpx lazystack scaffold --preset fastapi-react --name my-app\nnpx lazystack search queue\nnpx lazystack doctor' },
+      { h: 'With the desktop app', p: ['Pick apps, databases and a proxy, look at every file before it is written, then generate. The Run page starts and stops the project and shows its logs.'] },
+      { h: 'What you get', do: ['A folder per app with the framework\'s own layout', 'Docker Compose for all apps and databases', 'A .env with generated passwords', 'A reverse proxy that is already set up', 'One command that starts everything in development'] }
+    ], related: ['lazystack-dev', 'lazystack-existing']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
