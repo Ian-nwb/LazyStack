@@ -171,5 +171,20 @@ export const FRAMEWORK_NOTES: Record<string, FrameworkNote> = {
   'kotlin-compose-desktop': f('device', 'Desktop apps in Kotlin that share code with Android.', ['Use LazyColumn for lists.', 'Pack installers with packageDistributionForCurrentOS.'], 'A client; share the API layer with your Android app.'),
   'android-compose': f('device', 'Native Android apps, with Google\'s current toolkit.', ['Hold state in a ViewModel and collect it with collectAsStateWithLifecycle.', 'Give list items keys.', 'Judge speed on a release build with R8.', 'Add a baseline profile for a faster start.'], 'Talk to one gateway; use Room for offline data.'),
 
+  // BEAM, functional and others
+  'elixir-phoenix': f('beam', 'Realtime products: chat, live dashboards and collaboration, with little JavaScript.', ['Use streams for long lists in LiveView so they do not stay in memory.', 'Preload in Ecto.', 'Use PubSub to tell every connected user.', 'Use Oban for jobs.'], 'Connected nodes share PubSub, so you often need fewer services. Contexts are good borders inside one app.'),
+  'erlang-cowboy': f('beam', 'A small, tough HTTP server with WebSockets and HTTP/2.', ['Raise max_connections in Ranch for many sockets.', 'Compile routes once and keep them in persistent_term.'], 'Very good for connection-heavy services such as chat gateways.'),
+  'gleam-wisp': f('beam', 'Type-safe web services on the Erlang VM.', ['Use the use keyword for middleware.', 'Pattern match on path segments for routes.'], 'Erlang\'s reliability with types. The library choice is still small.'),
+  'ocaml-dream': f('lwt', 'Tidy OCaml sites with typed templates, sessions and WebSockets.', ['The measured result is from one process on one core.', 'Use the built-in CSRF-safe forms.'], 'Put several processes behind a proxy to use more cores.'),
+  'julia-genie': f('single', 'Giving scientific Julia code a web interface.', ['The first request compiles code and is slow; precompile or warm up.', 'Start Julia with more threads.'], 'Run it as the calculation service, with an API and queue in front.'),
+  'lua-lapis': f('openresty', 'Fast web apps inside NGINX.', ['Use the OpenResty Postgres driver so queries do not block.', 'Write in MoonScript only if the whole team wants to.'], 'A good gateway that can also hold logic.'),
+  'r-plumber': f('single', 'Turning R functions into an API with comments.', ['R handles one request at a time: measured at under 1,000 per second.', 'Run several containers behind a proxy.', 'Load models once at the top.'], 'Keep the model alone in this service and cache its answers.'),
+  'r-shiny': f('single', 'Interactive statistics apps in R.', ['One slow calculation stalls everyone in the same process; use promises or ExtendedTask.', 'Use bindCache for plots.'], 'Needs sticky sessions. Do heavy calculation elsewhere.'),
+  'nim-happyx': f('native', 'Web apps in Nim with a short, declarative style.', ['Compile with -d:release.', 'Check that libraries work with your Nim version.'], 'Small binaries, but a small community.'),
+  'crystal-kemal': f('fiber', 'Sinatra-like APIs with compiled speed.', ['Build with --release.', 'Set KEMAL_ENV=production.', 'Set max_pool_size in the database URL.'], 'Low memory and quick start suit small services.'),
+  'v-vweb': f('basic', 'Trying web apps in V, a young and quick-to-compile language.', ['Build with -prod.', 'The language still changes; pin the version.'], 'Early days: use it for experiments, not for services that others rely on.'),
+  'perl-mojolicious': f('perl', 'Perl web apps with realtime features and no dependencies.', ['Use hypnotoad in production.', 'Start with a Lite app and grow it into a full one.'], 'A good way to give existing Perl code an API.'),
+  'pascal-fpweb': f('basic', 'Web services for teams with Free Pascal or Delphi code.', ['Compile with -O2.', 'Turn on Threaded in the application object for parallel requests.'], 'Wrap existing Pascal logic in one service.'),
+
 
 }
