@@ -55,6 +55,13 @@ export const RUNTIMES = {
     tips: ['Pass context.Context everywhere, so work stops when the client leaves.', 'Set SetMaxOpenConns on sql.DB; the default has no limit.', 'Set ReadTimeout and WriteTimeout on http.Server; the defaults have none.', 'Run tests with -race.', 'Profile with pprof before you optimise.'],
     services: 'One small static binary that starts in milliseconds and uses every core: the common choice for microservices, with first-class gRPC.', slots: null
   },
+  rust: {
+    name: 'Rust async (Tokio)', model: 'Light tasks on one thread per core, with no garbage collector.',
+    how: 'Tokio runs one worker thread per core and moves tasks between them. A task takes a few hundred bytes and gives up its thread at each .await. Without garbage collection, slow requests stay close to the typical one.',
+    limit: 'Blocking code inside a task, and holding a lock across an .await.',
+    tips: ['Always measure a --release build. Debug builds are many times slower.', 'Put blocking or heavy work in tokio::task::spawn_blocking.', 'Share a pool such as sqlx::PgPool through the app state.', 'Add timeouts and limits with tower layers where your framework supports them.', 'Use a multi-stage Dockerfile; compiling needs far more than running.'],
+    services: 'Small binaries and low, steady memory. Best for the few services that carry most of the traffic; compile times slow down the rest.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
