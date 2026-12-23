@@ -76,6 +76,13 @@ export const RUNTIMES = {
     tips: ['Use reactive or suspending drivers, not plain JDBC, on the event loop.', 'Move blocking work to a worker pool or a virtual thread.', 'Warm up before you measure.', 'Try a GraalVM native image when start time matters more than peak speed.'],
     services: 'Good for gateways and services that mostly call others. Native images start in well under a second.', slots: null
   },
+  dotnet: {
+    name: '.NET async thread pool', model: 'await frees the thread; the pool grows when needed.',
+    how: 'ASP.NET Core runs requests on a shared thread pool. While an await is waiting, its thread serves another request. Kestrel, the built-in server, uses every core.',
+    limit: 'Blocking with .Result or .Wait() ties up threads until the pool runs dry.',
+    tips: ['Use async all the way down, and never call .Result on a task.', 'Create HTTP clients with IHttpClientFactory.', 'Add AsNoTracking() to read-only EF Core queries.', 'Publish in Release mode before you measure.', 'Accept a CancellationToken and pass it on.'],
+    services: 'Fast, with built-in health checks, gRPC and OpenTelemetry. Containers of about 100 MB are normal.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
