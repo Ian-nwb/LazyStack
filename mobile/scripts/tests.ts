@@ -5,26 +5,30 @@ import { TECH_CATALOG } from '../../src/data/frameworks'
 import { ARCHITECTURE_PRESETS } from '../../src/data/structurePresets'
 import { TESTING_TOOLS } from '../../src/data/testingTools'
 import { decodeStack } from '../../src/utils/shareCode'
-import { advice, autoSize, compare, cost, devices, effort, functions, goals, grade, groups, outside, ranges, serverSize, stages, uptime, working } from '../src/analysis'
-import { compose, diagram, markdown } from '../src/builder/export'
-import { TEMPLATES, addPart, addServer, arrange, check, commit, current, emptyStack, fromSettings, keepPlan, patchHardware, removeServer, setHost, shareCode } from '../src/builder/store'
+import { advice, autoSize, compare, cost, devices, effort, functions, goals, grade, groups, ranges, serverSize, uptime, working } from '../src/analysis'
+import { compose, diagram, loadTest, markdown } from '../src/builder/export'
+import { TEMPLATES, addPart, addServer, amountOf, arrange, check, clearAll, commit, countBy, current, emptyStack, fromSettings, isClear, keepPlan, link, netsOf, patchHardware, patchNode, patchUser, removeNode, removeServer, setAmount, setHost, setNet, shareCode, undo } from '../src/builder/store'
 import { CONDITIONS, GROUPS, NETS, PRIVACY_LAWS } from '../src/data/environment'
 import { HOSTS, away, hostById, newServer, offers as hasCity, placesFor, priceAt, strayServices } from '../src/data/hosts'
 import { PLACES, WORLD, cityOf, delay, placeById, placeOfClock } from '../src/data/places'
 import { missingServices } from '../src/data/planning'
+import { APIS, FORMATS, HTTPS, LIVES, toolFor, type ApiId, type LiveId } from '../src/data/protocols'
+import { SERVICES, SERVICE_GROUPS, type Use } from '../src/data/services'
 import { existsSync } from 'node:fs'
 import { DATABASE_NOTES } from '../src/data/databases'
 import { STORIES } from '../src/data/dex'
 import { FRAMEWORK_NOTES } from '../src/data/frameworks'
 import releases from '../src/data/releases.json'
 import { DEX_YEAR, NUMBERED, entryOf, family, numberOf, rank, stats, turn } from '../src/dex'
-import { SETUPS, effects, harden, offers, readiness, setUp } from '../src/outlook'
+import { askChoices, entrances, feel, firstVisit, journey, liveChoices, outside, samePeople, sumOf } from '../src/journey'
+import { SETUPS, effects, harden, needs, offers, readiness, setUp } from '../src/outlook'
 import { GUIDES, LAYOUT_NOTES, TESTING_NOTES } from '../src/data/guides'
 import { RUNTIMES } from '../src/data/runtimes'
-import { BENCH, dailyUsers, evaluate, findHost, ideas, linkProblem, nodeName, peakRps, roleOf, runsSomewhere, solve, techSpeed, waitChance, warnings, type Stack, type StackNode } from '../src/engine'
+import { either, measure, slowest, sure, then, type Part } from '../src/spread'
+import { BENCH, crowds, dailyUsers, evaluate, findHost, ideas, linkProblem, nodeName, peakRps, placeOf, roleOf, runsSomewhere, solve, talkOf, techSpeed, waitChance, warnings, type Stack, type StackNode } from '../src/engine'
 
 const node = (id: string, kind: StackNode['kind'], ref: string, more: Partial<StackNode> = {}): StackNode => ({ id, kind, ref, x: 0, y: 0, copies: 1, cores: 1, ...more })
-const stackOf = (nodes: StackNode[], links: Array<[string, string, number?]>, scenario = {}): Stack => ({ nodes: [node('u', 'users', ''), ...nodes], edges: links.map(([from, to, calls = 1], i) => ({ id: `e${i}`, from, to, calls })), scenario: { rps: 100, reads: 0.8, weight: 1, ...scenario } })
+const stackOf = (nodes: StackNode[], links: Array<[string, string, number?]>, scenario = {}): Stack => ({ nodes: [node('u', 'users', ''), ...nodes], edges: links.map(([from, to, calls = 1], i) => ({ id: `e${i}`, from, to, calls })), scenario: { rps: 100, reads: 0.8, weight: 1, payloadKb: 0, ...scenario } })
 const near = (actual: number, expected: number, share = 0.01) => assert.ok(Math.abs(actual - expected) <= Math.abs(expected) * share, `${actual} is not close to ${expected}`)
 
 test('every catalog entry has a wiki page, and no page is left over', () => {
@@ -42,7 +46,7 @@ test('every catalog entry has a wiki page, and no page is left over', () => {
 test('links between guides lead somewhere, and no text has an emoji', () => {
   const ids = new Set(GUIDES.map(guide => guide.id))
   for (const guide of GUIDES) for (const next of guide.related || []) assert.ok(ids.has(next), `${guide.id}: ${next}`)
-  assert.doesNotMatch(JSON.stringify([GUIDES, FRAMEWORK_NOTES, DATABASE_NOTES, RUNTIMES, HOSTS, STORIES, GROUPS, NETS, CONDITIONS, SETUPS]), /\p{Extended_Pictographic}/u)
+  assert.doesNotMatch(JSON.stringify([GUIDES, FRAMEWORK_NOTES, DATABASE_NOTES, RUNTIMES, HOSTS, STORIES, GROUPS, NETS, CONDITIONS, SETUPS, SERVICES, SERVICE_GROUPS, APIS, LIVES, FORMATS, HTTPS]), /\p{Extended_Pictographic}/u)
 })
 test('every published figure names its source, and every speed says how it is known', () => {
   for (const [id, note] of Object.entries(DATABASE_NOTES)) {
@@ -151,9 +155,11 @@ test('a stack saved by an older version opens, and bad values are put right', ()
   const odd = check({ nodes: [{ id: 'u', kind: 'users' }], edges: [], scenario: { rps: 9e99, traffic: { by: 'users', daily: -4, actions: 'x' }, host: 'nowhere', hardware: { cores: 1e9 }, servers: 0.2, goals: { cost: -1 } } })!
   assert.ok(odd.scenario.rps >= 1 && odd.scenario.traffic!.daily === 1 && odd.scenario.traffic!.actions === 20 && !odd.scenario.host && !odd.scenario.hardware && !odd.scenario.goals!.cost)
 })
-test('the time of each part adds up to the whole', () => {
-  for (const scenario of [{}, { distance: 'regions' }, { reads: 0.3 }]) { const stack = shop(scenario); const result = solve(stack); near(stages(stack, result).reduce((sum, part) => sum + part.ms, 0), result.ms, 1e-6) }
-  for (const template of TEMPLATES) { const stack = template.make(); const result = solve(stack); if (result.connected) near(stages(stack, result).reduce((sum, part) => sum + part.ms, 0), result.ms, 1e-6) }
+/** All steps up to the last byte of the answer. */
+const answerOf = (stack: Stack, result: ReturnType<typeof solve>) => sumOf(journey(stack, result), 'way', 'stack')
+test('the steps of a request add up to its average time', () => {
+  for (const scenario of [{}, { distance: 'regions' }, { reads: 0.3 }]) { const stack = shop(scenario); const result = solve(stack); near(answerOf(stack, result), result.ms, 1e-6) }
+  for (const template of TEMPLATES) { const stack = template.make(); const result = solve(stack); if (result.connected) near(answerOf(stack, result), result.ms, 1e-6) }
 })
 test('distance and a second host make calls slower', () => {
   const [near0, far] = [solve(shop()), solve(shop({ distance: 'regions' }))]
@@ -261,7 +267,7 @@ test('the way to the server counts, once for each answer', () => {
   assert.equal(here.capacity, there.capacity)
   assert.equal(solve(between(undefined, 'ashburn')).ms, here.ms)
   const stack = between('manila', 'frankfurt')
-  near(outside(stack, stages(stack, solve(stack))), delay('manila', 'frankfurt'))
+  near(outside(journey(stack, solve(stack))), delay('manila', 'frankfurt'))
   assert.ok(advice(stack, solve(stack)).some(item => item.fix?.place === 'manila'))
 })
 test('an app far from its database waits for every query', () => {
@@ -283,7 +289,8 @@ test('a custom server has the cores, memory and price its owner sets', () => {
   assert.deepEqual([group.host!.name, group.hardware!.cores, group.hardware!.ramGb, group.place, group.low], ['Tower', 6, 24, 'cebu', 33])
   near(solve(shop({ host: 'my-a', mine: [{ ...mine[0], hardware: { ...mine[0].hardware, ghz: 6 } }] })).capacity, solve(stack).capacity * 2, 0.02)
   // Saved and opened again, it is the same.
-  assert.deepEqual(check(JSON.parse(JSON.stringify(stack)))!.scenario, stack.scenario)
+  const whole = { ...stack, scenario: { ...stack.scenario, payloadKb: 12 } }
+  assert.deepEqual(check(JSON.parse(JSON.stringify(whole)))!.scenario, whole.scenario)
   const odd = check({ ...stack, scenario: { ...stack.scenario, mine: [{ id: 'my-a', name: '  ', hardware: { cores: 1e9, ramGb: 'x' } }, { id: 'evil', name: 'x' }], place: 'atlantis' } })!
   assert.deepEqual([odd.scenario.mine!.length, odd.scenario.mine![0].name, odd.scenario.mine![0].hardware.cores, odd.scenario.mine![0].hardware.ramGb, odd.scenario.place], [1, 'My server', 512, 4, undefined])
 })
@@ -333,7 +340,7 @@ test('groups of users share the traffic, and each feels its own distance', () =>
   near(result.nodes.u.arriving, 80)
   near(result.nodes.v.arriving, 40)
   near(result.nodes.a.arriving, 120)
-  near(stages(stack, result).reduce((sum, part) => sum + part.ms, 0), result.ms, 1e-6)
+  near(answerOf(stack, result), result.ms, 1e-6)
   const views = devices(stack, result)[0].views
   assert.equal(views.length, 2)
   assert.ok(views.find(view => view.who === 'Users abroad')!.loadMs > views.find(view => view.who === 'Users')!.loadMs + 500)
@@ -387,6 +394,251 @@ test('parts from the environment find their place, and a template keeps them', (
   for (const [i, a] of next.nodes.entries()) for (const b of next.nodes.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) >= 148 || Math.abs(a.y - b.y) >= 56, `${a.ref} covers ${b.ref}`)
   assert.ok(next.nodes.find(item => item.kind === 'env')!.y < 0 && next.nodes.filter(item => item.kind === 'users').every(item => item.y === 0))
   assert.deepEqual(check(JSON.parse(JSON.stringify(next)))!.nodes.map(item => [item.kind, item.ref, item.place]), next.nodes.map(item => [item.kind, item.ref, item.place]))
+})
+
+// ---------------------------------------------------------------- p50, p95 and p99
+/** The same numbers in every run. */
+const dice = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return (((t ^ (t >>> 14)) >>> 0) + 0.5) / 4294967296 }
+test('p50, p95 and p99 are those of a simulation, for one request and for several at once', () => {
+  const roll = dice(11)
+  const draw = (parts: Part[]) => {
+    let x = roll()
+    for (const { w, m, v } of parts) { x -= w; if (x <= 0) { const s2 = Math.log(1 + v / (m * m)); return Math.exp(Math.log(m) - s2 / 2 + Math.sqrt(s2) * Math.sqrt(-2 * Math.log(roll())) * Math.cos(2 * Math.PI * roll())) } }
+    return parts.at(-1)!.m
+  }
+  for (const [rare, n] of [[0.004, 1], [0.03, 1], [0.004, 3], [0.03, 3], [0.01, 8], [0.1, 2]]) {
+    // Most answers from the cache, some from the database, and a few wait for another service.
+    const one = either([[1 - rare, either([[0.7, sure(20, 36)], [0.3, sure(45, 200)]])], [rare, sure(300, 3600)]])
+    const guess = measure(then(one, slowest(one, n - 1)))
+    const times = Array.from({ length: 40000 }, () => draw(one) + Math.max(0, ...Array.from({ length: n - 1 }, () => draw(one)))).sort((a, b) => a - b)
+    for (const [key, share] of [['p50', 0.5], ['p95', 0.95], ['p99', 0.99]] as const) near(guess[key], times[Math.floor(share * times.length)], 0.08)
+  }
+  assert.deepEqual(measure(sure(Infinity, Infinity)), { ms: Infinity, p50: Infinity, p95: Infinity, p99: Infinity })
+})
+test('a rare slow call moves p99 and leaves p50 alone', () => {
+  const at = (uses: number) => solve(stackOf([node('a', 'tech', 'go-gin'), node('s', 'svc', 'firebase-auth')], [['u', 'a'], ['a', 's', uses]]))
+  const [never, some] = [at(0), at(0.02)]
+  near(some.p50, never.p50, 0.05)
+  assert.ok(some.p99 > never.p99 + 80 && some.p50 < some.p95 && some.p95 < some.p99, `${some.p99}`)
+  near(some.ms - never.ms, 0.02 * (150 + 2), 0.2)
+})
+
+// ---------------------------------------------------------------- how users talk
+const talking = (patch: Partial<StackNode>, scenario = {}, parts: StackNode[] = []): Stack => { const base = shop({ rps: 1, traffic: { by: 'users', daily: 86400, actions: 10, requests: 3, peak: 4 }, ...scenario }); return samePeople({ ...base, nodes: [...base.nodes.map(item => (item.id === 'u' ? { ...item, ...patch } : item)), ...parts] }, 'u', {}) }
+test('the same people send fewer requests over GraphQL, and more when they poll', () => {
+  const crowd = (patch: Partial<StackNode>) => crowds(talking(patch))[0]
+  const rest = crowd({})
+  near(rest.load.calls, 120)
+  near(crowd({ api: 'graphql' }).load.calls, 40)
+  near(crowd({ api: 'graphql' }).load.jobs, 120)
+  near(rest.online, (86400 * 30 * 4) / 1440)
+  near(crowd({ live: 'poll', every: 5 }).load.calls, 120 + rest.online / 5)
+  near(crowd({ live: 'websocket', updates: 6 }).load.push, rest.online / 10)
+  assert.equal(crowd({ live: 'websocket' }).load.open, rest.online)
+  // All day long means all of them, and never more than there are.
+  near(crowd({ minutes: 1440 }).online, 86400)
+})
+test('protocols that do not go together are put right', () => {
+  const talk = (patch: Partial<StackNode>) => { const { api, live, format, http } = talkOf(node('u', 'users', '', patch)); return [api.id, live.id, format.id, http.id] }
+  assert.deepEqual(talk({}), ['rest', 'none', 'json', 'h2'])
+  assert.deepEqual(talk({ api: 'grpc', format: 'json', http: 'h1' }), ['grpc', 'none', 'protobuf', 'h2'])
+  assert.deepEqual(talk({ api: 'link', live: 'sse' }), ['rest', 'sse', 'json', 'h2'])
+  assert.deepEqual(talk({ api: 'link', live: 'websocket' }), ['link', 'websocket', 'json', 'h2'])
+  const kept = check(JSON.parse(JSON.stringify(talking({ api: 'graphql', live: 'sse', format: 'msgpack', http: 'h3', minutes: 12, updates: 3, every: 9, kb: 40, actions: 7, requests: 2 }))))!.nodes[0]
+  assert.deepEqual([kept.api, kept.live, kept.format, kept.http, kept.minutes, kept.updates, kept.every, kept.kb, kept.actions, kept.requests], ['graphql', 'sse', 'msgpack', 'h3', 12, 3, 9, 40, 7, 2])
+  assert.equal(check({ ...talking({}), nodes: [{ id: 'u', kind: 'users', api: 'soap', live: 7, minutes: 1e9 }] } as never)!.nodes[0].api, undefined)
+})
+test('open connections stay on the app, unless a broker or a service holds them', () => {
+  const alone = solve(talking({ live: 'mqtt' }))
+  assert.ok(alone.nodes.a.open > 7000 && alone.nodes.p.open > 7000)
+  const helped = solve(talking({ live: 'mqtt' }, {}, [node('m', 'db', 'mosquitto')]))
+  assert.equal(helped.nodes.a.open, 0)
+  near(helped.nodes.m.open, alone.nodes.a.open)
+  assert.ok(solve(talking({ live: 'websocket', updates: 600 })).capacity < solve(talking({ live: 'websocket', updates: 6 })).capacity)
+})
+test('every backend gets a plain sentence for every protocol', () => {
+  for (const tech of TECH_CATALOG) if (roleOf({ kind: 'tech', ref: tech.id }) === 'server') for (const what of [...Object.keys(APIS), ...Object.keys(LIVES)] as Array<ApiId | LiveId>) { const text = toolFor(tech.id, tech.name, what); if (text) { assert.match(text, /^.{12,}\.$/, `${tech.id} ${what}: ${text}`); assert.doesNotMatch(text, /undefined|built in built in/) } }
+  assert.match(toolFor('ts-express', 'Express', 'socketio'), /socket\.io/)
+  assert.match(toolFor('python-django', 'Django', 'websocket'), /Channels/)
+})
+test('for every protocol the numbers hold together, and each fix it offers helps', () => {
+  for (const template of TEMPLATES) for (const [api, live] of [['graphql', 'subscriptions'], ['link', 'websocket'], ['grpc', 'none'], ['rest', 'sse'], ['rest', 'poll'], ['rest', 'longpoll'], ['link', 'mqtt'], ['link', 'nats'], ['rest', 'webrtc'], ['link', 'signalr'], ['link', 'socketio']] as Array<[ApiId, LiveId]>) for (const host of ['hetzner', ...HOSTS.filter(item => item.sockets).map(item => item.id)]) {
+    const start = template.make()
+    const made = arrange({ ...start, nodes: start.nodes.map(item => (item.kind === 'users' ? { ...item, place: 'manila', api, live } : item)), scenario: { ...start.scenario, host, place: hasCity(hostById.get(host)!, 'singapore') ? 'singapore' : undefined, traffic: { by: 'users', daily: 5000, actions: 10, requests: 3, peak: 3 } } })
+    const stack = check(JSON.parse(JSON.stringify(made)))!
+    const result = solve(stack)
+    const name = `${template.id} ${api} ${live} at ${host}`
+    if (!result.connected || result.overloaded) continue
+    const [crowd] = crowds(stack)
+    assert.ok(result.p50 <= result.p95 && result.p95 <= result.p99 && result.p99 < 60000, `${name}: ${result.p50} ${result.p95} ${result.p99}`)
+    near(answerOf(stack, result), result.ms, 1e-6)
+    const felt = feel(stack, result, crowd)!
+    assert.ok(felt.action.p95 >= felt.request.p95 * 0.99 && (live === 'none') === !felt.update, name)
+    const before = needs(stack, result, crowd)
+    for (const item of before) {
+      assert.doesNotMatch(item.name + item.text, /NaN|undefined|Infinity/, `${name}: ${item.text}`)
+      if (!item.fix || item.fix.host) continue
+      commit(stack)
+      if (item.fix.stack) commit(item.fix.stack); else if (item.fix.part) addPart(item.fix.part)
+      const next = needs(current(), solve(current()), crowds(current())[0])
+      assert.ok(!next.some(other => other.text === item.text && other.state !== 'good'), `${name}: ${item.fix.label} leaves "${item.text}"`)
+    }
+  }
+})
+test('one way to talk beside another: the same people, and every time is known', () => {
+  const stack = overNet(talking({ live: 'websocket' }, { host: 'hetzner', place: 'singapore', traffic: { by: 'users', daily: 8640, actions: 10, requests: 3, peak: 4 } }), '4g')
+  const [asks, lives] = [askChoices(stack, 'u'), liveChoices(stack, 'u')]
+  assert.deepEqual([asks.map(item => item.id), lives.length], [['rest', 'graphql', 'grpc', 'link'], Object.keys(LIVES).length - 1])
+  for (const item of [...asks, ...lives]) assert.ok(item.mb > 0 && item.feel!.action.p99 >= item.feel!.action.p50, item.name)
+  const update = (id: LiveId) => lives.find(item => item.id === id)!.feel!.update!.p50
+  // News over an open link takes about half a round trip. Asking every five seconds takes half of that on average.
+  assert.ok(update('websocket') < 60 && update('poll') > 2000 && update('poll') < 3500, `${update('websocket')} ${update('poll')}`)
+  assert.ok(asks[1].feel!.action.p50 < asks[0].feel!.action.p50)
+})
+test('the first visit starts with DNS, TCP and TLS, and HTTP/3 saves a trip', () => {
+  const visit = (http: 'h1' | 'h2' | 'h3') => { const base = between('manila', 'singapore'); const stack = overNet({ ...base, nodes: base.nodes.map(item => (item.id === 'u' ? { ...item, http } : item)) }, '4g'); return { stack, result: solve(stack), steps: journey(stack, solve(stack), 'u', true) } }
+  const [two, three] = [visit('h2'), visit('h3')]
+  const ms = (steps: ReturnType<typeof journey>, id: string) => steps.find(step => step.id === id)!.ms
+  assert.ok(['dns', 'tcp', 'tls', 'page', 'script', 'run', 'net', 'travel', 'runtime', 'code', 'db', 'draw'].every(id => ms(two.steps, id) > 0))
+  assert.equal(ms(three.steps, 'tcp'), 0)
+  assert.ok(sumOf(three.steps, 'connect') < sumOf(two.steps, 'connect') - 90)
+  // The Devices tab says the same.
+  near(sumOf(two.steps), devices(two.stack, two.result)[0].loadMs, 1e-6)
+  const [way] = entrances(two.stack, two.stack.nodes[0])
+  assert.ok('app' in firstVisit(two.stack, two.result, crowds(two.stack)[0], way))
+})
+test('the load test is valid code for every way to talk, with p50, p95 and p99', () => {
+  for (const api of Object.keys(APIS) as ApiId[]) for (const live of Object.keys(LIVES) as LiveId[]) {
+    const stack = talking({ api, live, name: '2nd "screen" users' })
+    const text = loadTest(stack, solve(stack))
+    assert.doesNotMatch(text, /NaN|undefined|Infinity/, `${api} ${live}`)
+    assert.match(text, /summaryTrendStats: \['avg', 'p\(50\)', 'p\(95\)', 'p\(99\)'/)
+    assert.doesNotThrow(() => new Function(text.replace(/^import .*$/gm, '').replace(/^export (default )?/gm, '')), `${api} ${live}`)
+  }
+})
+
+// ---------------------------------------------------------------- your own users
+test('changing one group leaves the others alone, in people and in requests', () => {
+  commit(emptyStack('manila')); addPart({ kind: 'tech', ref: 'ts-express' })
+  const second = addPart({ kind: 'users', ref: '' })!
+  const people = () => [amountOf(current(), 'users'), amountOf(current(), second)].map(Math.round)
+  assert.deepEqual(people(), [50000, 10000])
+  setAmount(second, 700)
+  assert.deepEqual(people(), [50000, 700])
+  const calls = current().scenario.rps
+  patchUser(second, { api: 'graphql', live: 'websocket' })
+  assert.deepEqual(people(), [50000, 700])
+  assert.notEqual(current().scenario.rps, calls)
+  countBy('rps')
+  const before = amountOf(current(), 'users')
+  setAmount(second, 40)
+  near(amountOf(current(), 'users'), before)
+  near(current().scenario.rps, before + 40, 0.02)
+  // Another protocol keeps the people here too, so the number of requests follows.
+  patchUser('users', { api: 'graphql' })
+  near(amountOf(current(), 'users'), before / 3, 0.02)
+  removeNode(second)
+  near(current().scenario.rps, before / 3, 0.05)
+})
+test('a group gets a network, another one and none, and keeps its links', () => {
+  commit(emptyStack('manila')); addPart({ kind: 'tech', ref: 'ts-express' }); addPart({ kind: 'tech', ref: 'react-vite' })
+  const second = addPart({ kind: 'users', ref: '' })!
+  const nets = (id: string) => netsOf(current(), id).map(item => item.ref)
+  setNet(second, '4g'); setNet('users', 'wifi')
+  assert.deepEqual([nets('users'), nets(second)], [['wifi'], ['4g']])
+  setNet(second, 'satellite')
+  assert.deepEqual([nets('users'), nets(second), current().nodes.filter(item => item.kind === 'net').length], [['wifi'], ['satellite'], 2])
+  const all = solve(current())
+  assert.ok(all.people[second].ms > 0 && all.people.users.ms > 0)
+  setNet(second, undefined); setNet('users', undefined)
+  assert.deepEqual([current().nodes.filter(item => item.kind === 'net').length, current().edges.filter(edge => edge.from === second).length, solve(current()).connected], [0, 1, true])
+})
+test('clear all starts over, keeps your own servers, and undo brings everything back', () => {
+  commit(emptyStack('manila'))
+  assert.ok(isClear(emptyStack()) && !isClear({ ...emptyStack(), nodes: [{ ...emptyStack().nodes[0], api: 'graphql' }] }))
+  addPart({ kind: 'tech', ref: 'ts-express' }); addPart({ kind: 'env', ref: 'sale' }); addServer(); addPart({ kind: 'svc', ref: 's3' })
+  const full = current()
+  clearAll()
+  assert.ok(isClear(current()))
+  assert.deepEqual([current().nodes.length, current().edges.length, current().scenario.host, current().scenario.mine!.length], [1, 0, undefined, 1])
+  undo()
+  assert.deepEqual(current(), full)
+})
+
+// ---------------------------------------------------------------- services
+test('every service has a price at any size, a logo that exists or an icon, and cities the app knows', () => {
+  const use = (size: number): Use => ({ calls: size, gb: size / 1e3, kept: size / 1e4, people: size / 100, open: size / 1e3, minutes: size, updates: size, actions: size, servers: 2, country: 'Philippines' })
+  assert.equal(new Set(SERVICES.map(item => item.id)).size, SERVICES.length)
+  for (const service of SERVICES) {
+    assert.ok(!service.logo || existsSync(`mobile/public/logos/${service.logo}`), service.id)
+    assert.ok(service.id in Object.fromEntries(SERVICES.map(item => [item.id, 1])) && SERVICE_GROUPS[service.group] && service.short.length <= 22, service.id)
+    const prices = [0, 1e3, 1e5, 1e7, 1e9].map(size => service.price(use(size)))
+    assert.ok(prices.every((price, i) => Number.isFinite(price) && price >= 0 && (!i || price >= prices[i - 1] * 0.99)), `${service.id}: ${prices}`)
+    assert.match(service.priced, /\.$/, service.id)
+    if (typeof service.at === 'object') for (const id of Object.keys(service.at)) assert.ok(placeById.has(id), `${service.id}: ${id}`)
+  }
+})
+test('every service finds its place in every template, and the numbers stay whole', () => {
+  for (const template of TEMPLATES) for (const service of SERVICES) {
+    const start = template.make()
+    commit(arrange({ ...start, nodes: start.nodes.map(item => (item.kind === 'users' ? { ...item, place: 'cebu' } : item)), scenario: { ...start.scenario, host: 'digitalocean', place: 'singapore' } }))
+    const was = solve(current())
+    const id = addPart({ kind: 'svc', ref: service.id })!
+    const stack = current()
+    const result = solve(stack)
+    const name = `${template.id} with ${service.id}`
+    if (!was.connected) continue
+    assert.ok(result.connected && stack.edges.some(edge => edge.from === id || edge.to === id), name)
+    if (service.role !== 'tool') assert.ok(result.nodes[id].arriving > 0, name)
+    near(answerOf(stack, result), result.ms, 1e-6)
+    assert.doesNotMatch(markdown(stack, result, 'Test') + diagram(stack, result), /NaN|undefined|Infinity/, name)
+    assert.deepEqual(check(JSON.parse(JSON.stringify(stack)))!.nodes.map(item => [item.kind, item.ref, item.x, item.y]), stack.nodes.map(item => [item.kind, item.ref, item.x, item.y]), name)
+  }
+})
+test('a service stands in the city closest to the app until you choose one, like a server', () => {
+  commit(emptyStack('manila')); addPart({ kind: 'tech', ref: 'ts-express' }); setHost('digitalocean', undefined, 'frankfurt')
+  const id = addPart({ kind: 'svc', ref: 's3' })!
+  const at = () => placeOf(current(), current().nodes.find(item => item.id === id)!)
+  const wait = () => solve(current()).ms
+  assert.equal(at(), 'frankfurt')
+  const close = wait()
+  patchNode(id, { place: 'sydney' })
+  assert.equal(at(), 'sydney')
+  near(wait() - close, 0.05 * delay('frankfurt', 'sydney'), 0.05)
+  assert.equal(check(JSON.parse(JSON.stringify(current())))!.nodes.find(item => item.id === id)!.place, 'sydney')
+  patchNode(id, { place: undefined }); setHost('digitalocean', undefined, 'singapore')
+  assert.equal(at(), 'singapore')
+  // A hosted database has a city of its own too.
+  const db = addPart({ kind: 'db', ref: 'neon' })!
+  const before = wait()
+  patchNode(db, { place: 'frankfurt' })
+  assert.ok(wait() > before + 100, `${before} ${wait()}`)
+  assert.equal(check(JSON.parse(JSON.stringify(current())))!.nodes.find(item => item.id === db)!.place, 'frankfurt')
+})
+test('a CDN answers what it keeps, close to the user or in the one city you choose', () => {
+  commit(emptyStack('manila')); addPart({ kind: 'tech', ref: 'ts-express' }); setHost('digitalocean', undefined, 'new-york')
+  const far = solve(current())
+  const id = addPart({ kind: 'svc', ref: 'cloudflare-cdn' })!
+  patchNode(id, { hit: 0.9 })
+  const stack = current()
+  const app = stack.nodes.find(item => item.kind === 'tech')!.id
+  const kept = solve(stack)
+  near(kept.nodes[app].arriving, stack.scenario.rps * 0.1)
+  near(kept.capacity, far.capacity * 10, 0.02)
+  assert.ok(kept.p50 < 20 && kept.p95 > 200, `${kept.p50} ${kept.p95}`)
+  patchNode(id, { place: 'new-york' })
+  const pinned = solve(current())
+  assert.ok(pinned.p50 > 200, String(pinned.p50))
+  // It stays out of the project files, which know nothing about services.
+  assert.ok(cost(stack, kept).lines.some(line => line.name === 'Cloudflare'))
+})
+
+test('a load balancer at the same provider is paid once', () => {
+  const at = (extra: StackNode[]) => { const base = shop({ host: 'aws-ecs', place: 'singapore' }); const stack = { ...base, nodes: [...base.nodes, ...extra] }; return cost(stack, solve(stack)) }
+  const [without, own] = [at([]), at([node('b', 'svc', 'aws-alb')])]
+  assert.match(without.lines[0].name, /load balancer/)
+  assert.doesNotMatch(own.lines[0].name, /load balancer/)
+  near(own.low, without.low, 0.02)
 })
 
 // ---------------------------------------------------------------- production
