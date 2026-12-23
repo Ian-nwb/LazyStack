@@ -69,6 +69,13 @@ export const RUNTIMES = {
     tips: ['Turn on virtual threads when requests mostly wait: spring.threads.virtual.enabled=true.', 'Keep the connection pool small; HikariCP starts at 10 for a reason.', 'Set the heap from the container limit with -XX:MaxRAMPercentage=75.', 'Warm up before you measure. The JVM gets faster after thousands of calls.', 'Give containers a readiness check; starting takes seconds.'],
     services: 'Rich tooling for resilience, tracing and gRPC. Each service costs a few hundred megabytes, so prefer fewer, larger ones.', slots: 200, slotsWhy: 'Tomcat\'s default of 200 threads per instance'
   },
+  jvmasync: {
+    name: 'JVM event loop', model: 'A few threads handle all requests and must never block.',
+    how: 'Netty-style servers use about one or two event-loop threads per core. Handlers return a future or suspend instead of waiting, so a few threads hold thousands of requests.',
+    limit: 'One blocking call on an event-loop thread stalls many requests at once.',
+    tips: ['Use reactive or suspending drivers, not plain JDBC, on the event loop.', 'Move blocking work to a worker pool or a virtual thread.', 'Warm up before you measure.', 'Try a GraalVM native image when start time matters more than peak speed.'],
+    services: 'Good for gateways and services that mostly call others. Native images start in well under a second.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
