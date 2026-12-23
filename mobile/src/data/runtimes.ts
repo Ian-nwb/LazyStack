@@ -202,6 +202,13 @@ export const RUNTIMES = {
     tips: ['Make each job safe to run twice.', 'Limit retries and keep failed jobs where you can see them.', 'Finish the current job when asked to stop (SIGTERM).', 'Watch the queue length; it is the best sign that you need more workers.'],
     services: 'Put a queue between the API and the worker. The API stays fast and the worker scales by itself.', slots: null
   },
+  hosted: {
+    name: 'Hosted platform', model: 'The provider runs and scales it.',
+    how: 'Your code runs on the provider\'s servers, within the limits of your plan.',
+    limit: 'Plan quotas and execution time limits.',
+    tips: ['Read the quota page before you design around it.', 'Keep a copy of your code and data outside the platform.', 'Move long jobs elsewhere.'],
+    services: 'Treat it as one service with an HTTP API, so you can replace it later.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
