@@ -146,6 +146,13 @@ export const RUNTIMES = {
     tips: ['Run one process per core behind a proxy.', 'Build with the release profile.', 'Use Caqti\'s pool for the database.'],
     services: 'Small, quick binaries. Good for focused services with tricky logic.', slots: null
   },
+  openresty: {
+    name: 'NGINX workers with Lua', model: 'Lua coroutines inside NGINX\'s event loop, one worker per core.',
+    how: 'OpenResty runs your Lua in NGINX itself. A coroutine per request gives way at every cosocket call, so code reads as blocking but is not.',
+    limit: 'Any library that does its own blocking I/O stops the whole NGINX worker.',
+    tips: ['Use the lua-resty-* libraries, which do not block.', 'Turn lua_code_cache on in production.', 'Keep shared counters in lua_shared_dict.', 'Reuse connections with set_keepalive.'],
+    services: 'Excellent as a gateway in front of other services: routing, auth and rate limits in one place.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
