@@ -28,6 +28,12 @@ const MAIN: Record<string, string> = {
 /** Files that hold no code worth showing. */
 const NO_CODE = new Set(['python-anvil', 'node-directus', 'mkdocs-material'])
 const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons'
+/** Not in Devicon: from Simple Icons (CC0), coloured and committed under public/logos. The goose is LazyStack's own file, in black. */
+const LOCAL_LOGOS: Record<string, string> = {
+  'goose-app': 'goose-original', 'goose-http': 'goose-original', 'gleam-wisp': 'gleam-simple', 'v-vweb': 'v-simple', 'groovy-springboot': 'apachegroovy-simple', 'groovy-micronaut': 'apachegroovy-simple', 'groovy-grails': 'apachegroovy-simple',
+  clickhouse: 'clickhouse-simple', surrealdb: 'surrealdb-simple', meilisearch: 'meilisearch-simple', minio: 'minio-simple', scylladb: 'scylladb-simple', mosquitto: 'eclipsemosquitto-simple', cockroachdb: 'cockroachlabs-simple', opensearch: 'opensearch-simple', nats: 'natsdotio-simple',
+  keycloak: 'keycloak-simple', ollama: 'ollama-simple', temporal: 'temporal-simple', planetscale: 'planetscale-simple', turso: 'turso-simple', upstash: 'upstash-simple', pocketbase: 'pocketbase-simple'
+}
 const SERVICE_LOGOS: Record<string, string> = {
   'ts-express': 'express', 'ts-fastify': 'fastify',
   postgres: 'postgresql', timescaledb: 'postgresql', pgvector: 'postgresql', mysql: 'mysql', mariadb: 'mariadb', sqlite: 'sqlite', mongodb: 'mongodb', redis: 'redis', neo4j: 'neo4j', rabbitmq: 'rabbitmq', kafka: 'apachekafka', influxdb: 'influxdb',
@@ -63,6 +69,7 @@ for (const tech of TECH_CATALOG) {
   if (url?.startsWith('http') && !url.includes('/linux/')) { urls.add(url); logos[tech.id] = path.basename(url) }
 }
 for (const [id, name] of Object.entries(SERVICE_LOGOS)) { urls.add(`${DEVICON}/${name}/${name}-original.svg`); logos[id] = `${name}-original.svg` }
+for (const [id, name] of Object.entries(LOCAL_LOGOS)) logos[id] = `${name}.svg`
 await mkdir(path.join(root, 'src/data'), { recursive: true })
 await writeFile(path.join(root, 'src/data/starters.json'), JSON.stringify(starters))
 
