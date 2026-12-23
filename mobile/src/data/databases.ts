@@ -42,4 +42,11 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     figures: [{ value: '862K/s', label: 'single-row reads, the best of 199 framework setups, on 56 cores', ...TFB }],
     cap: { r: 15400, w: 3800, per: 'core', basis: 'measured', primary: true, why: 'Reads: 861,888 single-row queries per second on 56 cores (TechEmpower). Writes: assumed to cost four times as much.' }
   },
+  mariadb: {
+    use: 'An open fork of MySQL with extra storage engines and a built-in thread pool.',
+    concurrency: 'Works like MySQL. Its thread pool keeps performance steady with thousands of connections.',
+    tips: ['Try thread_handling=pool-of-threads with many short connections.', 'Size innodb_buffer_pool_size first.', 'It is no longer a drop-in copy of MySQL 8; test your queries.'],
+    services: 'Galera clustering gives several writable nodes, but conflicting writes fail and must be retried.',
+    cap: { r: 15400, w: 3800, per: 'core', basis: 'assumed', primary: true, why: 'Assumed equal to MySQL, whose code it began from.' }
+  },
 }
