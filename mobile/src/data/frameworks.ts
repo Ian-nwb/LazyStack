@@ -142,5 +142,12 @@ export const FRAMEWORK_NOTES: Record<string, FrameworkNote> = {
   'php-laravel-livewire': f('php', 'Interactive Laravel pages without writing JavaScript.', ['Each action is a request; use wire:model.blur for fields.', 'Use lazy components for slow parts.', 'Keep public properties small.'], 'Every click reaches the server, so watch latency for users far away.', 'fullstack-laravel'),
   'php-wordpress': f('php', 'Blogs, shops and sites that non-developers edit.', ['Use a page cache; most visitors then never reach PHP.', 'Add Redis as object cache.', 'Each plugin costs time and risk. Remove those you do not use.'], 'Run it as its own content service and read it over the REST API.'),
 
+  // Ruby
+  'ruby-rails': f('ruby', 'Complete products by small teams. Conventions save a great deal of work.', ['Use includes to stop repeated queries, and strict_loading to find them.', 'Cache fragments in views.', 'Turn on YJIT.', 'Match the pool in database.yml to the threads.'], 'A tidy monolith goes far; mark borders with engines or Packwerk before you split.'),
+  'ruby-sinatra': f('ruby', 'Tiny Ruby APIs and webhooks.', ['Use the modular style, Sinatra::Base.', 'Run it on Puma.'], 'A good size for a small Ruby service.'),
+  'ruby-hanami': f('ruby', 'Ruby apps with clear layers and small objects.', ['Use slices to separate parts of the app.', 'Give actions what they need through Deps.'], 'Slices can start on their own, which makes a later split easier.'),
+  'ruby-roda': f('ruby', 'Quick Ruby routing with only the plugins you add.', ['Load data inside the routing tree, once for all routes below.', 'Pair it with Sequel.'], 'The fastest measured Ruby choice here, and small.'),
+  jekyll: f('static', 'Blogs and project pages, with direct support on GitHub Pages.', ['Use --incremental while you write.', 'GitHub Pages allows only some plugins; build in Actions for the rest.'], 'Host it apart from your app.'),
+
 
 }
