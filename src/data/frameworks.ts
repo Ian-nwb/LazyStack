@@ -20,12 +20,27 @@ export const TECH_CATALOG: TechItem[] = [
   },
   {
     id: 'haskell-scotty',
-    name: 'Haskell (Scotty / Servant)',
+    name: 'Haskell (Scotty)',
     language: 'Haskell',
     category: 'backend',
     role: 'backend',
     defaultPort: 3000,
-    description: 'Purely functional, statically-typed, robust web service powered by GHC and Warp.',
+    description: 'Small Haskell web service on Scotty and Warp: Sinatra-style routes with an in-process hspec test.',
+    badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+    requires: [
+      { binary: 'ghc', label: 'GHC (Haskell)', installHint: 'https://www.haskell.org/ghcup/' },
+      { binary: 'cabal', label: 'Cabal', installHint: 'ghcup install cabal' },
+      { binary: 'stack', label: 'Stack (optional)', installHint: 'ghcup install stack' }
+    ]
+  },
+  {
+    id: 'haskell-servant',
+    name: 'Haskell (Servant)',
+    language: 'Haskell',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 3000,
+    description: 'Type-safe Haskell web API: Servant describes every route as a type that the handlers must match.',
     badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
     requires: [
       { binary: 'ghc', label: 'GHC (Haskell)', installHint: 'https://www.haskell.org/ghcup/' },
@@ -72,6 +87,20 @@ export const TECH_CATALOG: TechItem[] = [
     badgeColor: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
     requires: [
       { binary: 'zig', label: 'Zig 0.16+', installHint: 'https://ziglang.org/download/' }
+    ]
+  },
+  {
+    id: 'zig-jetzig',
+    name: 'Zig (Jetzig)',
+    language: 'Zig',
+    category: 'fullstack',
+    role: 'fullstack',
+    defaultPort: 8080,
+    description: 'Experimental full-stack Zig framework: file-based routes, Zmpl templates, background jobs and mail. Needs Zig 0.15.2.',
+    badgeColor: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
+    experimental: true,
+    requires: [
+      { binary: 'zig', label: 'Zig 0.15.2', installHint: 'https://ziglang.org/download/' }
     ]
   },
   {

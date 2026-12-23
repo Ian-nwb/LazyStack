@@ -1,6 +1,7 @@
 import path from 'path'
 import crypto from 'crypto'
 import fs from 'fs-extra'
+import { validateAppVariables } from '../../src/utils/appVariables'
 import { ProjectSettings } from '../../src/types'
 import { validateFolderName, validatePath, validateRelativeProjectPath, joinPaths } from '../../src/utils/pathValidation'
 import { createDatabaseCredentials } from './templates/meta'
@@ -120,6 +121,8 @@ export async function scaffoldProject(inputSettings: ProjectSettings, options: S
   }
 
   for (const app of settings.apps) {
+    const variableError = validateAppVariables(app)
+    if (variableError) return { success: false, targetDir: '', filesCreated: 0, error: variableError }
     const envNames = new Set<string>()
     for (const connection of app.connections || []) {
       if (!appById.has(connection.targetAppId) || connection.targetAppId === app.id) {

@@ -178,35 +178,6 @@ int main() {
     return files
   }
 
-  if (techId === 'haskell-scotty') {
-    files['server.cabal'] = `cabal-version:      2.4
-name:               server
-version:            0.1.0.0
-executable server
-    main-is:          Main.hs
-    build-depends:    base >= 4.14 && < 5, scotty, aeson, text
-    hs-source-dirs:   .
-    default-language: Haskell2010
-`
-    files['Main.hs'] = `{-# LANGUAGE OverloadedStrings #-}
-module Main where
-
-import Web.Scotty
-import Data.Aeson (object, (.=))
-
-main :: IO ()
-main = do
-  putStrLn "[LazyStack] Haskell Scotty service listening on :${port}..."
-  scotty ${port} $ do
-    get "/" $ do
-      json $ object [ "service" .= ("${folderName}" :: String)
-                    , "status"  .= ("online" :: String)
-                    , "runtime" .= ("Haskell GHC / Warp" :: String)
-                    ]
-`
-    return files
-  }
-
   if (techId.startsWith('deno-')) {
     files['deno.json'] = `{
   "tasks": {

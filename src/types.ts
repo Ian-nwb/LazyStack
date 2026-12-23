@@ -78,8 +78,15 @@ export interface CartApp {
   healthCheck?: AppHealthCheck
   testingTools?: string[]
   customTestingTools?: CustomTestingTool[]
+  /** The user's own variables, written to the app's .env. Values never reach lazystack.json or share codes. */
+  environment?: AppVariable[]
   /** Chosen hosting. Absent means `local`; the hosting planner's suggestion is advice only. */
   hosting?: HostingType
+}
+
+export interface AppVariable {
+  name: string
+  value: string
 }
 
 export interface ServiceConnection {

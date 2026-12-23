@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
-import { AlertTriangle, BookOpen, ExternalLink, Wrench } from 'lucide-react'
+import { BookOpen, ExternalLink, Wrench } from 'lucide-react'
+import { Dialog } from './ui'
+import { useTr } from '../i18n'
 import { ProjectSettings } from '../types'
 import { TECH_CATALOG } from '../data/frameworks'
 import { DATABASE_CATALOG } from '../data/databases'
@@ -31,11 +33,22 @@ const StepText: React.FC<{ text: string }> = ({ text }) => (
   <>
     {text.split(/(`[^`]+`)/g).map((part, index) =>
       part.startsWith('`') && part.endsWith('`')
-        ? <code key={index} className="px-1 py-0.5 rounded bg-black/40 text-zinc-100 font-mono text-[11px] break-all select-all">{part.slice(1, -1)}</code>
+        ? <code key={index} className="px-1 py-0.5 rounded bg-black/40 text-zinc-100 font-mono text-xs break-all select-all">{part.slice(1, -1)}</code>
         : <React.Fragment key={index}>{part}</React.Fragment>
     )}
   </>
 )
+
+export const SetupSteps: React.FC<{ setup: ManualSetup }> = ({ setup }) => {
+  const tr = useTr()
+  return (
+    <>
+      <p>{tr(setup.reason)}</p>
+      <ol className="mt-1.5 list-decimal pl-5 space-y-1 text-zinc-200">{setup.steps.map(step => <li key={step}><StepText text={tr(step)} /></li>)}</ol>
+      {setup.docs && <p className="mt-1.5 break-all">{tr('Docs')}: {setup.docs}</p>}
+    </>
+  )
+}
 
 const OpenButton: React.FC<{ path: string; label?: string }> = ({ path, label = 'README' }) =>
   window.electronAPI?.openFolder
@@ -51,11 +64,7 @@ const SetupCard: React.FC<{ title: string; subtitle: string; location?: string; 
       {readme && <OpenButton path={readme} />}
     </div>
     {location && <div className="font-mono text-zinc-500 truncate pl-5">{location}</div>}
-    <div className="text-zinc-400 pl-5">{setup.reason}</div>
-    <ol className="list-decimal pl-10 space-y-1 text-zinc-200">
-      {setup.steps.map(step => <li key={step}><StepText text={step} /></li>)}
-    </ol>
-    {setup.docs && <div className="pl-5 text-zinc-500 break-all">Docs: {setup.docs}</div>}
+    <div className="text-zinc-400 pl-5"><SetupSteps setup={setup} /></div>
   </div>
 )
 
@@ -64,6 +73,7 @@ export const ReadmeReminderModal: React.FC<{
   targetDir: string
   onClose: () => void
 }> = ({ settings, targetDir, onClose }) => {
+  const tr = useTr()
   const [dontShowAgain, setDontShowAgain] = useState(false)
   const paths = resolveStructurePaths(settings)
 
@@ -96,38 +106,39 @@ export const ReadmeReminderModal: React.FC<{
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby="readme-reminder-title">
-      <div className="bg-surface-900 border border-surface-700 w-full max-w-2xl rounded-xl p-6 shadow-2xl flex flex-col max-h-[88vh]">
-        <div className="flex items-start gap-3 mb-4">
-          <div className={`w-10 h-10 shrink-0 rounded-lg border flex items-center justify-center ${needsSetup ? 'bg-amber-950/40 border-amber-700/50' : 'bg-surface-950 border-surface-700'}`}>
-            {needsSetup ? <AlertTriangle className="w-5 h-5 text-amber-300" /> : <BookOpen className="w-5 h-5 text-white" />}
-          </div>
-          <div>
-            <h3 id="readme-reminder-title" className="text-sm font-bold text-white uppercase tracking-wider">
-              {needsSetup ? `${manualCount} of your choices need${manualCount === 1 ? 's' : ''} manual setup` : 'Read the READMEs before running'}
-            </h3>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              {needsSetup
-                ? 'LazyStack generated these, but they need a step it cannot do for you: a platform tool, a system library, an account or a secret. Do these before the first run; each README has the details.'
-                : 'Each app has its own README with the exact setup, run, test and build commands for its framework.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="overflow-auto space-y-2 text-xs flex-1 pr-1">
+    <Dialog
+      title={needsSetup ? tr(`${manualCount} of your choices need manual setup`) : tr('Read the READMEs before running')}
+      description={needsSetup
+        ? tr('LazyStack generated these, but they need a step it cannot do for you: a platform tool, a system library, an account or a secret. Do these before the first run; each README has the details.')
+        : tr('Each app has its own README with the exact setup, run, test and build commands for its framework.')}
+      onClose={close}
+      className="w-[42rem]"
+      footer={
+        <>
+          {!needsSetup && (
+            <label className="mr-auto flex items-center gap-2 text-sm text-zinc-300 cursor-pointer">
+              <input type="checkbox" checked={dontShowAgain} onChange={event => setDontShowAgain(event.target.checked)} />
+              {tr("Don't show this again")}
+            </label>
+          )}
+          <button type="button" onClick={close} autoFocus className="btn btn-primary">{needsSetup ? tr("I'll do these") : tr('Got it')}</button>
+        </>
+      }
+    >
+        <div className="space-y-2 text-[13px]">
           {manualApps.map(({ app, rel, readme, techName, setup }) => (
             <SetupCard key={app.id} title={app.folderName} subtitle={techName} location={`${rel}/`} readme={readme} setup={setup!} />
           ))}
           {cloudDbs.map(({ db, name, setup }) => (
-            <SetupCard key={db.id || db.type} title={name} subtitle="Cloud database" location=".env" setup={setup!} />
+            <SetupCard key={db.id || db.type} title={name} subtitle={tr('Cloud database')} location=".env" setup={setup!} />
           ))}
 
           {needsSetup && otherApps.length > 0 && (
-            <div className="pt-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Ready to run (see their READMEs)</div>
+            <div className="pt-2 text-xs font-semibold text-zinc-500">{tr('Ready to run (see their READMEs)')}</div>
           )}
           <div className="flex items-center gap-2 bg-surface-950 border border-surface-700 rounded-lg px-3 py-2">
             <BookOpen className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            <span className="font-semibold text-zinc-100">Project overview</span>
+            <span className="font-semibold text-zinc-100">{tr('Project overview')}</span>
             <span className="font-mono text-zinc-500 truncate">README.md</span>
             <OpenButton path={joinPaths(targetDir, 'README.md')} />
           </div>
@@ -139,25 +150,10 @@ export const ReadmeReminderModal: React.FC<{
                 <OpenButton path={readme} />
               </div>
               <div className="font-mono text-zinc-500 truncate">{rel}/README.md</div>
-              {tools.length > 0 && <div className="text-zinc-400">Needs: {tools.join(', ')}</div>}
+              {tools.length > 0 && <div className="text-zinc-400">{tr('Needs')}: {tools.join(', ')}</div>}
             </div>
           ))}
         </div>
-
-        <div className="flex items-center justify-between mt-5 gap-4">
-          {needsSetup ? (
-            <span className="text-[11px] text-zinc-500">Shown whenever a stack includes frameworks that need manual setup.</span>
-          ) : (
-            <label className="flex items-center gap-2 text-xs text-zinc-400 cursor-pointer select-none">
-              <input type="checkbox" checked={dontShowAgain} onChange={event => setDontShowAgain(event.target.checked)} />
-              Don't show this again
-            </label>
-          )}
-          <button onClick={close} autoFocus className="px-4 py-2 rounded-lg text-xs font-bold bg-white text-zinc-950 hover:bg-zinc-200 cursor-pointer shrink-0">
-            {needsSetup ? 'I\'ll do these' : 'Got it'}
-          </button>
-        </div>
-      </div>
-    </div>
+    </Dialog>
   )
 }

@@ -4,7 +4,6 @@ export interface StackPreset {
   id: string
   name: string
   tagline: string
-  icon: string
   badgeColor: string
   /** Connections name their target by folder name; instantiatePresetApps turns that into an app id. */
   apps: Omit<CartApp, 'id'>[]
@@ -17,7 +16,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 't3-stack',
     name: 'T3 Next.js Stack',
     tagline: 'Next.js App Router with Postgres and Nginx Reverse Proxy',
-    icon: '⚡',
     badgeColor: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
     apps: [
       {
@@ -38,7 +36,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 'fastapi-react',
     name: 'FastAPI + React Stack',
     tagline: 'Async Python backend with React frontend & Redis cache',
-    icon: '🚀',
     badgeColor: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
     apps: [
       {
@@ -68,7 +65,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 'modern-mern',
     name: 'Modern MERN Stack',
     tagline: 'React TypeScript frontend with Express & MongoDB',
-    icon: '🌐',
     badgeColor: 'border-green-500/40 bg-green-500/10 text-green-300',
     apps: [
       {
@@ -97,7 +93,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 'go-vue',
     name: 'Go Echo + Vue 3',
     tagline: 'Ultra-fast Go microservice with Vue 3 and Postgres',
-    icon: '🐹',
     badgeColor: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
     apps: [
       {
@@ -126,7 +121,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 'rust-axum',
     name: 'Rust Axum High-Perf',
     tagline: 'Type-safe memory-efficient Rust server with SolidJS & Valkey',
-    icon: '🦀',
     badgeColor: 'border-orange-500/40 bg-orange-500/10 text-orange-300',
     apps: [
       {
@@ -155,7 +149,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 'modernjs-hertz',
     name: 'Modern.js + Hertz',
     tagline: 'ByteDance Modern.js app backed by a CloudWeGo Hertz Go service, with Postgres, Redis and Nginx',
-    icon: '⚡',
     badgeColor: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300',
     apps: [
       {
@@ -186,7 +179,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 'umijs-kratos',
     name: 'UmiJS + Kratos',
     tagline: 'Ant Group UmiJS React app backed by a Bilibili Kratos Go microservice, with Postgres and Nginx',
-    icon: '🚀',
     badgeColor: 'border-blue-500/40 bg-blue-500/10 text-blue-300',
     apps: [
       {
@@ -216,7 +208,6 @@ export const STACK_PRESETS: StackPreset[] = [
     id: 'umijs-midway',
     name: 'UmiJS + MidwayJS',
     tagline: 'Ant Group UmiJS frontend with Alibaba MidwayJS TypeScript IoC backend, Postgres and Nginx',
-    icon: '🧩',
     badgeColor: 'border-teal-500/40 bg-teal-500/10 text-teal-300',
     apps: [
       {

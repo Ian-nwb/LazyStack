@@ -2,13 +2,12 @@ import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron'
 import path from 'path'
 import os from 'os'
 import { fileURLToPath } from 'url'
-import { exec } from 'child_process'
 import fs from 'fs-extra'
 import detectPort from 'detect-port'
 import { scaffoldProject, ScaffoldOptions } from './scaffolding/generator'
 import { importProject } from './project/importer'
+import { runProjectAction, stopAllDevProcesses, ProjectActionRequest } from './project/actions'
 import { installDependencies } from './environment/dependencies'
-import { runStack } from './environment/stack'
 import { auditEnvironment } from './environment/auditor'
 import { probePorts } from './environment/ports'
 import { installBinary, addDirectoryToPath } from './environment/installer'
@@ -56,6 +55,8 @@ function createWindow() {
     win.loadFile(path.join(process.env.DIST || '', 'index.html'))
   }
 }
+
+app.on('will-quit', stopAllDevProcesses)
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
@@ -239,29 +240,8 @@ app.whenReady().then(() => {
     await shell.openPath(targetPath)
   })
 
-  ipcMain.handle('open-vscode', async (_event, targetPath: string) => {
-    exec(`code "${targetPath}"`, (err) => {
-      if (err) {
-        console.error('Failed to open VS Code:', err)
-      }
-    })
-  })
-
-  ipcMain.handle('open-terminal', async (_event, targetPath: string) => {
-    try {
-      if (process.platform === 'win32') {
-        exec(`start cmd.exe /K "cd /d "${targetPath}""`)
-      } else if (process.platform === 'darwin') {
-        exec(`open -a Terminal "${targetPath}"`)
-      } else {
-        exec(`x-terminal-emulator --working-directory="${targetPath}" || gnome-terminal --working-directory="${targetPath}" || konsole --workdir "${targetPath}" || xterm -e "cd '${targetPath}' && bash"`)
-      }
-      return { success: true }
-    } catch (err: any) {
-      console.error('Failed to open terminal:', err)
-      return { success: false, error: err.message }
-    }
-  })
+  // Run, stop, logs, upgrade, editor and terminal for a project folder
+  ipcMain.handle('project-action', async (_event, request: ProjectActionRequest) => runProjectAction(request, target => shell.openExternal(target)))
 
   ipcMain.handle('install-dependencies', async (event, targetPath: string) => {
     // Progress is streamed to the renderer so the UI can show the current step and live output.
@@ -269,10 +249,6 @@ app.whenReady().then(() => {
       if (!event.sender.isDestroyed()) event.sender.send('install-progress', progress)
     })
   })
-
-  // Docker Compose stack (uses the project's own infra folder, e.g. infra/ or deploy/)
-  ipcMain.handle('start-stack', async (_event, targetPath: string) => runStack(targetPath, 'up'))
-  ipcMain.handle('stop-stack', async (_event, targetPath: string) => runStack(targetPath, 'down'))
 
   // Environment & Installer IPC
   ipcMain.handle('audit-environment', async () => {

@@ -27,14 +27,14 @@ function downloadSvg(svg: SVGSVGElement | null, filename: string) {
 }
 
 const ExportButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
-  <button type="button" onClick={onClick} className="border border-surface-700 px-2.5 py-1.5 text-[10px] text-zinc-300 hover:border-zinc-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+  <button type="button" onClick={onClick} className="btn">
     {children}
   </button>
 )
 
 const EmptyBlueprint = () => {
   const tr = useTr()
-  return <p className="text-xs text-zinc-500 border border-surface-700 p-5">{tr('Add apps or databases to preview this blueprint.')}</p>
+  return <p className="text-[13px] text-zinc-500 border border-surface-700 p-5">{tr('Add apps or databases to preview this blueprint.')}</p>
 }
 
 export const ServiceDiagram: React.FC<{ settings: ProjectSettings }> = ({ settings }) => {
@@ -46,8 +46,8 @@ export const ServiceDiagram: React.FC<{ settings: ProjectSettings }> = ({ settin
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-sm font-bold text-white">{tr('Service diagram')}</h2>
-        <p className="text-[11px] text-zinc-400 mt-1">{tr('Who calls whom, through which gateway route, and which data each service uses. Hover a connection for its resolved URL.')}</p>
+        <h2 className="text-[15px] font-bold text-white">{tr('Service diagram')}</h2>
+        <p className="text-xs text-zinc-400 mt-1">{tr('Who calls whom, through which gateway route, and which data each service uses. Hover a connection for its resolved URL.')}</p>
       </div>
       <ExportButton onClick={() => downloadSvg(svgRef.current, `${settings.projectName || 'blueprint'}-services.svg`)}>{tr('Export SVG')}</ExportButton>
       {isEmpty ? <EmptyBlueprint /> : (
@@ -75,8 +75,8 @@ export const NetworkTopologyDiagram: React.FC<{ settings: ProjectSettings }> = (
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-sm font-bold text-white">{tr('Network topology')}</h2>
-        <p className="text-[11px] text-zinc-400 mt-1">{tr('Where each service runs, the ports it listens on and publishes, and how traffic reaches it from the browser and from other services.')}</p>
+        <h2 className="text-[15px] font-bold text-white">{tr('Network topology')}</h2>
+        <p className="text-xs text-zinc-400 mt-1">{tr('Where each service runs, the ports it listens on and publishes, and how traffic reaches it from the browser and from other services.')}</p>
       </div>
       <ExportButton onClick={() => downloadSvg(svgRef.current, `${settings.projectName || 'blueprint'}-network.svg`)}>{tr('Export SVG')}</ExportButton>
       {isEmpty ? <EmptyBlueprint /> : (
@@ -92,7 +92,7 @@ export const NetworkTopologyDiagram: React.FC<{ settings: ProjectSettings }> = (
           />
         </div>
       )}
-      <p className="text-[10px] text-zinc-500">{tr('Containers reach each other by service name on the bridge network. Host processes are reached through ')}<code>host.docker.internal</code>{tr('; published ports are how the browser and host processes reach containers.')}</p>
+      <p className="text-xs text-zinc-500">{tr('Containers reach each other by service name on the bridge network. Host processes are reached through ')}<code>host.docker.internal</code>{tr('; published ports are how the browser and host processes reach containers.')}</p>
     </section>
   )
 }
