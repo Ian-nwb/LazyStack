@@ -109,6 +109,14 @@ export const GUIDES: Guide[] = [
       { h: 'Seeing', do: ['Log as JSON with a request id.', 'Watch traffic, errors, response time and load.', 'Send traces with OpenTelemetry.', 'Alarm on what users feel, not on processor load.'] }
     ], related: ['containers', 'scaling']
   },
+  {
+    id: 'containers', title: 'Docker for small, quick apps', group: 'Running it', lead: 'What makes images small and builds fast.',
+    sections: [
+      { h: 'Images', do: ['Build in one stage and copy only the result into the last one.', 'Copy the lock file and install before you copy your code; the layer is then reused.', 'Use a .dockerignore.', 'Run as a normal user.', 'Pin versions and not :latest.'] },
+      { h: 'Compose', do: ['Reach other containers by service name, not localhost.', 'Wait for the database with a health check and depends_on.', 'Keep data in named volumes.', 'Use docker compose logs -f to follow along.'] },
+      { h: 'From LazyStack', p: ['Every project has Compose files for production and for development, with health checks and named volumes. docker compose down -v deletes the data as well.'], code: 'docker compose -f infra/docker-compose.yml up --build' }
+    ], related: ['production', 'lazystack-start']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
