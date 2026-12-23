@@ -101,6 +101,14 @@ export const GUIDES: Guide[] = [
       { h: 'Why replicas do not help writes', p: ['Every replica must repeat each write. Two replicas triple the room for reads, and leave the room for writes as it was. The builder shows this: turn the reads down and watch the database.'] }
     ], related: ['caching', 'pools', 'queues']
   },
+  {
+    id: 'production', title: 'Before you go live', group: 'Running it', lead: 'A short list that prevents most bad nights.',
+    sections: [
+      { h: 'Safety', do: ['Keep secrets out of Git and out of images.', 'Use HTTPS everywhere.', 'Do not open database ports to the internet.', 'Check every input on the server.', 'Limit logins and costly routes.', 'Update dependencies each month.'] },
+      { h: 'Staying up', do: ['Run at least two copies.', 'Separate "alive" from "ready": ready also checks the database.', 'Finish open requests on SIGTERM.', 'Set memory and processor limits.', 'Restore a backup once. Only then do you have one.'] },
+      { h: 'Seeing', do: ['Log as JSON with a request id.', 'Watch traffic, errors, response time and load.', 'Send traces with OpenTelemetry.', 'Alarm on what users feel, not on processor load.'] }
+    ], related: ['containers', 'scaling']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
