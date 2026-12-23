@@ -80,4 +80,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     figures: [{ value: '1.2M/s', label: 'queries per second it is designed to reach on an AWS r7g, against 380K before', ...VALKEY }],
     cap: { r: 380000, w: 380000, per: 'instance', basis: 'published', primary: true, ms: 0.14, why: 'The 380,000 per second Valkey gives for the version before 8.0. Version 8 goes up to 1.2 million on a large machine with I/O threads.' }
   },
+  dragonfly: {
+    use: 'A Redis-compatible store that uses all cores of one large machine.',
+    concurrency: 'Splits the keys over threads, one per core, so work on different keys runs in parallel.',
+    tips: ['Use one large instance where you would have used a Redis cluster.', 'Check that it supports the modules and scripts you use.', 'Mind its licence (BSL) if you sell hosting.'],
+    services: 'Works with Redis clients. Good when one cache serves many busy services.',
+    figures: [{ value: '3.8M/s', label: 'queries on an AWS c6gn.16xlarge (64 vCPU), measured by its makers', ...DRAGON }],
+    cap: { r: 59000, w: 59000, per: 'core', basis: 'published', primary: true, ms: 0.2, why: '3.8 million queries per second on 64 vCPU (Dragonfly README).' }
+  },
 }
