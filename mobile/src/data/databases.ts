@@ -301,4 +301,10 @@ export const PROXIES: ProxyNote[] = [
     tips: ['Set exposedByDefault=false so nothing is public by accident.', 'Protect the dashboard.', 'Mount the Docker socket read-only or through a socket proxy.', 'Use middlewares for limits, retries and headers.'],
     services: 'New services appear without editing the proxy, a good fit for microservices in Docker or Kubernetes.', cap: assumed(12000, 12000, 'core', { ms: 0.1 })
   },
+  {
+    id: 'apache', name: 'Apache httpd', use: 'Classic hosting, .htaccess files and a module for almost anything.',
+    concurrency: 'Use the event module: threads handle requests while idle connections wait outside. The old prefork module needs one process per connection.',
+    tips: ['Use mpm_event with PHP-FPM, not mod_php.', 'Turn .htaccess off (AllowOverride None) when you can; it is read on each request.', 'Load only the modules you use.'],
+    services: 'Works as a proxy with mod_proxy. For many services the others are easier.', cap: assumed(8000, 8000, 'core', { ms: 0.1 })
+  }
 ]
