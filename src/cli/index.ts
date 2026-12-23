@@ -21,6 +21,8 @@ import { TESTING_TOOLS } from '../data/testingTools'
 import { BEFORE_YOU_PICK, HOSTING_CREDIT, HOSTING_OPTIONS, HOSTING_TYPES, VPS_VS_CLOUD_VM_NOTE, isHostingType } from '../data/hosting'
 import { hostingLabel, planHosting } from '../utils/hostingPlanner'
 import { splitBlueprint } from '../utils/blueprintMeta'
+import { decodeStack, encodeStack } from '../utils/shareCode'
+import { validateAppVariables } from '../utils/appVariables'
 import cliPackage from '../../packages/cli/package.json'
 import { validateFolderName, validatePath, validateRelativeProjectPath } from '../utils/pathValidation'
 
@@ -67,10 +69,12 @@ OPTIONS FOR 'export':
   --native-only         Disable root workspace files (native project tooling only)
   --unified-workspace   Enable root JS workspace files (default)
   --stdout              Print JSON directly to stdout
+  --code                Print a share code instead (reads --config, or --preset)
 
 OPTIONS FOR 'scaffold':
   --config, -c <file>   Path to existing lazystack.json blueprint file
   --preset, -p <name>   Scaffold directly from a preset name
+  --code <code>         Scaffold from a share code copied in the app or printed by 'export --code'
   --out, -o <dir>       Target parent directory (default: current working directory)
   --name, -n <name>     Override project name
   --native-only         Disable root workspace files (native project tooling only)
@@ -241,6 +245,8 @@ function validateBlueprint(settings: ProjectSettings): string[] {
       if (ports.has(app.port)) errors.push(`Port ${app.port} is shared by '${ports.get(app.port)}' and '${app.folderName}'.`)
       else ports.set(app.port, app.folderName)
     }
+    const variableError = validateAppVariables(app)
+    if (variableError) errors.push(variableError)
     edges.set(app.id, [])
     for (const connection of Array.isArray(app.connections) ? app.connections : []) {
       if (!connection || !ids.has(connection.targetAppId) || connection.targetAppId === app.id || !['http', 'https', 'grpc', 'custom'].includes(connection.protocol)) errors.push(`Invalid service connection on '${app.folderName}'.`)
@@ -590,6 +596,8 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
     let outFile = './lazystack.json'
     let projectName = 'my-monorepo'
     let stdout = false
+    let asCode = false
+    let configFile: string | undefined
     let useUnifiedWorkspace = true
 
     for (let i = 1; i < args.length; i++) {
@@ -601,6 +609,10 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
         projectName = args[++i]
       } else if (args[i] === '--stdout') {
         stdout = true
+      } else if (args[i] === '--code') {
+        asCode = true
+      } else if ((args[i] === '--config' || args[i] === '-c') && args[i + 1]) {
+        configFile = args[++i]
       } else if (args[i] === '--native-only') {
         useUnifiedWorkspace = false
       } else if (args[i] === '--unified-workspace') {
@@ -621,6 +633,12 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
     }
     settings.useUnifiedWorkspace = useUnifiedWorkspace
 
+    if (asCode) {
+      if (configFile) settings = (await readBlueprint(configFile)).settings!
+      console.log(await encodeStack(settings))
+      return
+    }
+
     const jsonStr = JSON.stringify(settings, null, 2)
 
     if (stdout) {
@@ -640,6 +658,7 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
   if (command === 'scaffold') {
     let configFile: string | undefined
     let presetName: string | undefined
+    let code: string | undefined
     let outDir = process.cwd()
     let projectName = 'my-monorepo'
     let workspaceOverride: boolean | undefined
@@ -659,6 +678,8 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
         projectName = args[++i]
       } else if (args[i] === '--native-only') {
         workspaceOverride = false
+      } else if (args[i] === '--code' && args[i + 1]) {
+        code = args[++i]
       } else if (args[i] === '--unified-workspace') {
         workspaceOverride = true
       } else if (args[i] === '--dry-run') {
@@ -703,8 +724,18 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
         process.exit(1)
       }
       settings = buildSettingsFromPreset(preset, projectName, outDir)
+    } else if (code) {
+      try {
+        const shared = await decodeStack(code)
+        const name = projectName !== 'my-monorepo' ? projectName : shared.projectName || projectName
+        const parentDir = path.resolve(process.cwd(), outDir)
+        settings = { ...shared, projectName: name, parentDir, targetDir: path.join(parentDir, name) }
+      } catch (error) {
+        console.error(`Error: ${(error as Error).message}`)
+        process.exit(1)
+      }
     } else {
-      console.error(`Error: Please specify either --config <file> or --preset <name>.`)
+      console.error(`Error: Please specify --config <file>, --preset <name> or --code <code>.`)
       console.log(`Run 'lazystack --help' for usage examples.`)
       process.exit(1)
     }

@@ -28,12 +28,12 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
   return (
     <div className="space-y-6 font-sans">
       {lang === 'zh' ? (
-        <p className="text-xs text-zinc-400 max-w-3xl">
+        <p className="text-[13px] text-zinc-400 max-w-3xl">
           在你选择运行位置之前，每个应用都<span className="text-white font-semibold">仅在本地运行</span>。建议根据每个应用的角色、框架和连接得出，仅供参考：
           选择的类型会保存到蓝图和<span className="font-mono text-zinc-300"> docs/hosting.md</span> 中，不会改变生成的部署文件。
         </p>
       ) : (
-        <p className="text-xs text-zinc-400 max-w-3xl">
+        <p className="text-[13px] text-zinc-400 max-w-3xl">
         Every app is <span className="text-white font-semibold">local only</span> until you choose where it runs. The suggestion comes from
         each app&apos;s role, framework and connections. It&apos;s advice only: choosing a type saves it in the blueprint and in
         <span className="font-mono text-zinc-300"> docs/hosting.md</span>, and doesn&apos;t change the generated deploy files.
@@ -47,19 +47,19 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
             <section key={item.app.id} className="bg-surface-900 border border-surface-700 rounded-xl p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-white font-mono">{item.app.folderName}</h3>
-                  <p className="text-[11px] text-zinc-500">{item.tech?.name || item.app.techId} · {item.app.role}</p>
+                  <h3 className="text-[15px] font-semibold text-white font-mono">{item.app.folderName}</h3>
+                  <p className="text-xs text-zinc-500">{item.tech?.name || item.app.techId} · {item.app.role}</p>
                 </div>
                 {onDevice && !item.override ? (
-                  <span className="text-[11px] text-zinc-400 border border-surface-700 rounded px-2 py-1">{tr("Runs on the user's device")}</span>
+                  <span className="text-xs text-zinc-400 border border-surface-700 rounded px-2 py-1">{tr("Runs on the user's device")}</span>
                 ) : (
-                  <label className="text-[11px] text-zinc-400 flex items-center gap-2">
+                  <label className="text-xs text-zinc-400 flex items-center gap-2">
                     {tr('Hosting')}
                     <select
                       value={item.override ?? 'local'}
                       onChange={event => choose(item.app, event.target.value, item.suggestion.type)}
                       disabled={!onUpdateApp}
-                      className="rounded border border-surface-700 bg-surface-950 px-2 py-1.5 text-xs text-white focus:outline-none focus:border-zinc-400"
+                      className="rounded border border-surface-700 bg-surface-950 px-2 py-1.5 text-[13px] text-white focus:border-zinc-400"
                     >
                       {item.suggestion.type && item.suggestion.type !== (item.override ?? 'local') && (
                         <option value={USE_SUGGESTION}>{tr(`Use suggestion (${hostingLabel(item.suggestion.type)})`)}</option>
@@ -72,16 +72,16 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
                 )}
               </div>
 
-              <div className="mt-3 grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+              <div className="mt-3 grid grid-cols-1 lg:grid-cols-3 gap-4 text-[13px]">
                 <div>
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 mb-1">{tr('Suggested')}</h4>
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1">{tr('Suggested')}</h4>
                   <p className="text-white font-semibold">{tr(hostingLabel(item.suggestion.type))}</p>
                   <ul className="mt-1 space-y-0.5 text-zinc-400">
                     {item.suggestion.reasons.map(reason => <li key={reason}>{tr(reason)}</li>)}
                   </ul>
                 </div>
                 <div>
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 mb-1">{tr('Alternatives')}</h4>
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1">{tr('Alternatives')}</h4>
                   {item.suggestion.alternatives.length ? (
                     <ul className="space-y-1 text-zinc-400">
                       {item.suggestion.alternatives.map(alt => (
@@ -91,7 +91,7 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
                   ) : <p className="text-zinc-500">{tr('None')}</p>}
                 </div>
                 <div>
-                  <h4 className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 mb-1">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1">
                     {tr(item.effective ? `Files for ${hostingLabel(item.effective)}` : 'Files')}
                   </h4>
                   {item.files.length ? (
@@ -111,18 +111,18 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
       </div>
 
       <section>
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-zinc-300 mb-2">{tr('Stack notes')}</h3>
-        <ul className="list-disc pl-5 space-y-1 text-xs text-zinc-400">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-300 mb-2">{tr('Stack notes')}</h3>
+        <ul className="list-disc pl-5 space-y-1 text-[13px] text-zinc-400">
           {plan.notes.map(note => <li key={note}>{tr(note)}</li>)}
         </ul>
       </section>
 
       <section>
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-zinc-300 mb-2">{tr('Hosting types')}</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-300 mb-2">{tr('Hosting types')}</h3>
         <div className="bg-surface-900 border border-surface-700 rounded-xl overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="w-full text-left border-collapse text-[13px]">
             <thead>
-              <tr className="border-b border-surface-700 bg-surface-950 text-zinc-400 text-[11px] uppercase">
+              <tr className="border-b border-surface-700 bg-surface-950 text-zinc-400 text-xs uppercase">
                 <th className="p-3">{tr('Type')}</th>
                 <th className="p-3">{tr('Good for')}</th>
                 <th className="p-3">{tr('Watch out for')}</th>
@@ -138,7 +138,7 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
                   <tr key={option.id} className="hover:bg-surface-850">
                     <td className="p-3">
                       <div className="font-semibold text-white">{tr(option.label)}</div>
-                      <div className="text-[11px] text-zinc-500">{tr(option.summary)}</div>
+                      <div className="text-xs text-zinc-500">{tr(option.summary)}</div>
                     </td>
                     <td className="p-3">{option.goodFor.map(tr).join(lang === 'zh' ? '；' : '; ')}</td>
                     <td className="p-3">{option.watchOutFor.map(tr).join(lang === 'zh' ? '；' : '; ')}</td>
@@ -151,17 +151,17 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-zinc-400"><span className="text-zinc-200 font-semibold">{tr('VPS vs cloud VM.')}</span> {tr(VPS_VS_CLOUD_VM_NOTE)}</p>
+        <p className="mt-3 text-[13px] text-zinc-400"><span className="text-zinc-200 font-semibold">{tr('VPS vs cloud VM.')}</span> {tr(VPS_VS_CLOUD_VM_NOTE)}</p>
       </section>
 
       <section>
-        <h3 className="text-[11px] font-semibold uppercase tracking-wide text-zinc-300 mb-2">{tr('Before you pick')}</h3>
-        <ul className="list-disc pl-5 space-y-1 text-xs text-zinc-400">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-300 mb-2">{tr('Before you pick')}</h3>
+        <ul className="list-disc pl-5 space-y-1 text-[13px] text-zinc-400">
           {BEFORE_YOU_PICK.map(item => <li key={item}>{tr(item)}</li>)}
         </ul>
       </section>
 
-      <p className="text-[11px] text-zinc-500">
+      <p className="text-xs text-zinc-500">
         <a href={HOSTING_CREDIT.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-zinc-400 hover:text-white underline underline-offset-2">
           {tr(HOSTING_CREDIT.text)} <ExternalLink className="w-3 h-3" />
         </a>

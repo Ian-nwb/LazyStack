@@ -1,181 +1,41 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
-import { ProjectSettings } from '../types'
-import { validateFolderName, validatePath } from '../utils/pathValidation'
-import { applyPortMoves, applyPortSuggestions, collectPortUses, describePortConflict, findPortConflicts, findReservedPortWarnings, planMachinePortMoves } from '../utils/portCheck'
-import { useI18n, localizeValidation } from '../i18n'
+import type { ProjectSettings } from '../types'
+import { findStackProblems } from '../utils/stackProblems'
+import { applyPortSuggestions, findPortConflicts } from '../utils/portCheck'
+import { localizeValidation, useI18n, useTr } from '../i18n'
 
-type PortProbe = { port: number; inUse: boolean; process?: string }
-
-/** Asks the Electron main process (or the Vite dev middleware) which of these ports are in use on this machine. */
-async function probeMachinePorts(ports: number[]): Promise<PortProbe[]> {
-  return window.electronAPI?.checkPorts
-    ? window.electronAPI.checkPorts(ports)
-    : (await fetch('/api/ports', { method: 'POST', body: JSON.stringify(ports) })).json()
-}
-
-interface ValidationBannerProps {
+/** The bar under every page: whether the stack can be generated, and the button that does it. */
+export const ValidationBanner: React.FC<{
   settings: ProjectSettings
   onGenerate: () => void
   /** Overrides the action label (e.g. when applying changes to an existing project). */
   generateLabel?: string
+  onReadyCheck: () => void
   /** Receives the blueprint with each conflicting port moved to the suggested free port. */
-  onApplyPortFixes?: (next: ProjectSettings) => void
-}
-
-export const ValidationBanner: React.FC<ValidationBannerProps> = ({ settings, onGenerate, generateLabel, onApplyPortFixes }) => {
+  onApplyPortFixes: (next: ProjectSettings) => void
+}> = ({ settings, onGenerate, generateLabel, onReadyCheck, onApplyPortFixes }) => {
   const { t, lang } = useI18n()
-  const [machineWarnings, setMachineWarnings] = useState<string[]>([])
-  const [probing, setProbing] = useState(false)
-  const [busyPorts, setBusyPorts] = useState<number[]>([])
-  const errors: string[] = []
-  const warnings: string[] = []
-
-  // 1. Validate Project Name
-  const nameVal = validateFolderName(settings.projectName, 'project')
-  if (!nameVal.valid) {
-    errors.push(nameVal.error || 'Project name is invalid')
-  }
-
-  // 2. Validate Parent Directory Location
-  const pathVal = validatePath(settings.parentDir)
-  if (!pathVal.valid) {
-    errors.push(`Parent location: ${pathVal.error}`)
-  }
-
-  // 3. Validate App Folder Names
-  settings.apps.forEach(app => {
-    const appVal = validateFolderName(app.folderName, 'app')
-    if (!appVal.valid) {
-      errors.push(`App folder '${app.folderName || 'unnamed'}': ${appVal.error}`)
-    }
-  })
-
-  // 4. Validate Apps count
-  if (settings.apps.length === 0) {
-    warnings.push(t.noAppsWarning)
-  }
-
-  // 5. Check duplicate folder names
-  const folderNames = settings.apps.map(a => a.folderName?.trim().toLowerCase()).filter(Boolean)
-  const duplicateFolders = folderNames.filter((item, index) => folderNames.indexOf(item) !== index)
-  if (duplicateFolders.length > 0) {
-    errors.push(`Duplicate app folder name: ${Array.from(new Set(duplicateFolders)).join(', ')}`)
-  }
-
-  // 6. Port collisions across apps, databases (and their fixed extra ports), admin UIs and the proxy
-  const portConflicts = findPortConflicts(settings)
-  portConflicts.forEach(conflict => errors.push(describePortConflict(conflict)))
-  findReservedPortWarnings(settings).forEach(warning => warnings.push(warning))
-  if (machineWarnings.length > 0) warnings.push(...machineWarnings)
-
-  const checkMachine = async () => {
-    setProbing(true)
-    try {
-      const uses = collectPortUses(settings)
-      const ports = uses.map(use => use.port)
-      const probes = await probeMachinePorts(ports)
-      const busy = probes.filter(probe => probe.inUse)
-      setBusyPorts(busy.map(probe => probe.port))
-      setMachineWarnings(busy.map(probe => `Port ${probe.port} (${uses.filter(use => use.port === probe.port).map(use => use.owner).join(', ')}) is already in use on this machine${probe.process ? ` by ${probe.process}` : ''}.`))
-      if (busy.length === 0) setMachineWarnings([t.allPortsFree])
-    } catch {
-      setBusyPorts([])
-      setMachineWarnings([t.cannotCheckPorts])
-    } finally {
-      setProbing(false)
-    }
-  }
-
-  // Busy ports found by the last check that the blueprint still uses.
-  const stillBusy = busyPorts.filter(port => collectPortUses(settings).some(use => use.port === port))
-
-  const useFreePorts = async () => {
-    if (!onApplyPortFixes) return
-    setProbing(true)
-    try {
-      const probe = async (ports: number[]) => new Set((await probeMachinePorts(ports)).filter(item => item.inUse).map(item => item.port))
-      const { moves, stuck } = await planMachinePortMoves(settings, stillBusy, probe)
-      if (moves.length) onApplyPortFixes(applyPortMoves(settings, moves))
-      setBusyPorts(stuck.map(use => use.port))
-      setMachineWarnings([
-        ...moves.map(move => `Moved ${move.owner.owner} from ${move.from} to ${move.to}.`),
-        ...stuck.map(use => `Port ${use.port} (${use.owner}) is fixed by its image; free it on this machine instead.`)
-      ])
-    } catch {
-      setMachineWarnings([t.cannotCheckPorts])
-    } finally {
-      setProbing(false)
-    }
-  }
-
-  const isValid = errors.length === 0 && settings.apps.length > 0
-
+  const tr = useTr()
+  const { errors, warnings } = findStackProblems(settings)
+  const conflicts = findPortConflicts(settings)
+  const empty = settings.apps.length === 0
+  const text = empty ? t.noAppsWarning
+    : errors.length ? localizeValidation(errors[0], lang)
+    : warnings.length ? tr(warnings[0])
+    : t.blueprintSummary(settings.apps.length, settings.databases.filter(db => db.enabled).length, settings.proxy.type)
+  const failed = !empty && errors.length > 0
   return (
-    <div className="min-h-14 px-3 sm:px-6 py-2 gap-2 flex-wrap border-t border-surface-700 bg-surface-900 flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-3">
-        {errors.length > 0 ? (
-          <div className="flex items-center gap-2 text-rose-300 text-xs font-mono">
-            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-            <span className="font-bold text-rose-200">{t.issues(errors.length)}</span>
-            <span className="truncate max-w-[60vw] sm:max-w-xl text-rose-300" title={errors.join(' | ')}>{localizeValidation(errors[0], lang)}</span>
-          </div>
-        ) : warnings.length > 0 ? (
-          <div className="flex items-center gap-2 text-zinc-300 text-xs font-mono">
-            <AlertCircle className="w-4 h-4 text-zinc-400 shrink-0" />
-            <span className="font-bold text-white">{t.notice}</span>
-            <span className="truncate max-w-md text-zinc-400">{warnings[0]}</span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-zinc-300 text-xs font-mono">
-            <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
-            <span className="font-bold text-white">{t.blueprintValidated}</span>
-            <span className="text-zinc-400">
-              {t.blueprintSummary(settings.apps.length, settings.databases.filter(d => d.enabled).length, settings.proxy.type)}
-            </span>
-          </div>
-        )}
+    <footer className="shrink-0 flex items-center gap-3 px-4 py-2.5 border-t border-surface-700 bg-surface-900 text-sm">
+      {failed ? <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" /> : <CheckCircle2 className={`w-4 h-4 shrink-0 ${empty ? 'text-zinc-600' : 'text-emerald-400'}`} />}
+      <p role="status" className={`min-w-0 truncate ${failed ? 'text-rose-300' : 'text-zinc-300'}`} title={failed ? errors.map(error => localizeValidation(error, lang)).join('\n') : text}>
+        {failed && errors.length > 1 && <span className="font-semibold">{t.issues(errors.length)} </span>}{text}
+      </p>
+      <div className="ml-auto flex items-center gap-2 shrink-0">
+        {conflicts.length > 0 && <button type="button" className="btn" onClick={() => onApplyPortFixes(applyPortSuggestions(settings, conflicts))}>{t.autoFixPorts}</button>}
+        <button type="button" className="btn" onClick={onReadyCheck}>{tr('Ready check')}</button>
+        <button type="button" className="btn btn-primary" onClick={onGenerate} disabled={empty || errors.length > 0} title="Ctrl+Enter">{generateLabel || t.scaffoldMonorepo}</button>
       </div>
-
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        {portConflicts.length > 0 && onApplyPortFixes && (
-          <button
-            onClick={() => onApplyPortFixes(applyPortSuggestions(settings, portConflicts))}
-            className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-200 hover:bg-surface-800 transition cursor-pointer"
-          >
-            {t.autoFixPorts}
-          </button>
-        )}
-        {stillBusy.length > 0 && portConflicts.length === 0 && onApplyPortFixes && (
-          <button
-            onClick={useFreePorts}
-            disabled={probing}
-            className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-200 hover:bg-surface-800 transition cursor-pointer disabled:opacity-60"
-            title="Move ports that are busy on this machine to the next free ones"
-          >
-            {t.useFreePorts}
-          </button>
-        )}
-        <button
-          onClick={checkMachine}
-          disabled={probing}
-          className="px-3 py-2 rounded-lg font-semibold text-xs border border-surface-600 text-zinc-300 hover:bg-surface-800 transition cursor-pointer disabled:opacity-60"
-          title="Check whether the ports in this blueprint are free on this machine"
-        >
-          {probing ? t.checkingPorts : t.checkPorts}
-        </button>
-        <button
-          onClick={onGenerate}
-          disabled={!isValid}
-          className={`px-5 py-2 rounded-lg font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition cursor-pointer shadow-sm ${
-            isValid
-              ? 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 dark:text-zinc-950 active:scale-95'
-              : 'bg-surface-850 text-zinc-500 border border-surface-700 cursor-not-allowed opacity-90'
-          }`}
-        >
-          <span>{generateLabel || t.scaffoldMonorepo}</span>
-        </button>
-      </div>
-    </div>
+    </footer>
   )
 }

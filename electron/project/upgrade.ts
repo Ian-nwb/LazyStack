@@ -1,7 +1,7 @@
 import os from 'os'
 import path from 'path'
 import fs from 'fs-extra'
-import { spawnSync } from 'child_process'
+import { spawn, spawnSync } from 'child_process'
 import { ProjectSettings } from '../../src/types'
 import { GENERATOR_VERSION, splitBlueprint } from '../../src/utils/blueprintMeta'
 import { scaffoldProject } from '../scaffolding/generator'
@@ -101,14 +101,18 @@ async function renderWithPublishedCli(version: string, settings: ProjectSettings
   // npx is a .cmd shim on Windows, which needs a shell; quote paths that may contain spaces.
   const quote = (value: string) => windows && /\s/.test(value) ? `"${value}"` : value
   const args = ['--yes', `lazystack@${version}`, 'scaffold', '--config', blueprintFile, '--out', parentDir, '--skip-port-check'].map(quote)
-  const result = spawnSync('npx', args, {
-    encoding: 'utf8',
-    shell: windows,
-    env: { ...process.env, npm_config_update_notifier: 'false' }
+  // Not spawnSync: downloading the old version takes a while, and the desktop app runs this in its main process.
+  const result = await new Promise<{ status: number | null; output: string }>(resolve => {
+    let output = ''
+    const child = spawn('npx', args, { shell: windows, env: { ...process.env, npm_config_update_notifier: 'false' } })
+    child.stdout.on('data', chunk => { output += chunk })
+    child.stderr.on('data', chunk => { output += chunk })
+    child.on('error', error => resolve({ status: null, output: error.message }))
+    child.on('close', status => resolve({ status, output }))
   })
-  if (result.error || result.status !== 0) {
-    const detail = `${result.stderr || ''}${result.stdout || ''}`.trim().split('\n').slice(-3).join(' ')
-    throw new Error(`could not run LazyStack ${version} from npm (npx lazystack@${version}): ${detail || result.error?.message || 'unknown error'}`)
+  if (result.status !== 0) {
+    const detail = result.output.trim().split('\n').slice(-3).join(' ')
+    throw new Error(`could not run LazyStack ${version} from npm (npx lazystack@${version}): ${detail || 'unknown error'}`)
   }
   return path.join(parentDir, settings.projectName)
 }

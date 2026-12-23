@@ -69,7 +69,7 @@ export const DiagramSvg: React.FC<DiagramSvgProps> = ({ topology, columns, edges
   })
 
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ minWidth: width }} role="img" aria-label={ariaLabel} fontFamily="ui-sans-serif, system-ui, sans-serif">
+    <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ minWidth: width * 0.75, maxWidth: width * 1.25 }} role="img" aria-label={ariaLabel} fontFamily="ui-sans-serif, system-ui, sans-serif">
       <defs>
         <marker id="diagram-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#a1a1aa" /></marker>
       </defs>

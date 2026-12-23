@@ -255,59 +255,22 @@ export default defineConfig({
           })
         })
 
-        server.middlewares.use('/api/open-vscode', async (req, res) => {
+        // Same dispatcher as the desktop app's 'project-action' handler.
+        server.middlewares.use('/api/project', async (req, res) => {
           let body = ''
           req.on('data', chunk => { body += chunk })
           req.on('end', async () => {
+            res.setHeader('Content-Type', 'application/json')
             try {
-              const { targetPath } = JSON.parse(body || '{}')
-              const { exec } = await import('child_process')
-              exec(`code "${targetPath}"`)
-              res.setHeader('Content-Type', 'application/json')
-              res.end(JSON.stringify({ success: true }))
+              const { runProjectAction } = await import('./electron/project/actions')
+              res.end(JSON.stringify(await runProjectAction(JSON.parse(body || '{}'))))
             } catch (err: any) {
               res.statusCode = 500
-              res.setHeader('Content-Type', 'application/json')
-              res.end(JSON.stringify({ error: err.message }))
-            }
-          })
-        })
-
-        server.middlewares.use('/api/start-stack', async (req, res) => {
-          let body = ''
-          req.on('data', chunk => { body += chunk })
-          req.on('end', async () => {
-            try {
-              const { targetPath } = JSON.parse(body || '{}')
-              const { runStack } = await import('./electron/environment/stack')
-              const result = await runStack(targetPath, 'up')
-              res.setHeader('Content-Type', 'application/json')
-              res.end(JSON.stringify(result))
-            } catch (err: any) {
-              res.statusCode = 500
-              res.setHeader('Content-Type', 'application/json')
               res.end(JSON.stringify({ success: false, error: err.message }))
             }
           })
         })
 
-        server.middlewares.use('/api/stop-stack', async (req, res) => {
-          let body = ''
-          req.on('data', chunk => { body += chunk })
-          req.on('end', async () => {
-            try {
-              const { targetPath } = JSON.parse(body || '{}')
-              const { runStack } = await import('./electron/environment/stack')
-              const result = await runStack(targetPath, 'down')
-              res.setHeader('Content-Type', 'application/json')
-              res.end(JSON.stringify(result))
-            } catch (err: any) {
-              res.statusCode = 500
-              res.setHeader('Content-Type', 'application/json')
-              res.end(JSON.stringify({ success: false, error: err.message }))
-            }
-          })
-        })
         server.middlewares.use('/api/select-directory', async (req, res) => {
           let body = ''
           req.on('data', chunk => { body += chunk })

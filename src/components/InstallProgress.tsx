@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Check, CircleSlash, Loader2, X } from 'lucide-react'
+import { useTr } from '../i18n'
 import type { InstallProgressEvent, InstallResultSummary, InstallStep, InstallStepResult } from '../../electron/environment/dependencies'
 
 export interface InstallState {
@@ -43,6 +44,7 @@ const StatusIcon: React.FC<{ status: InstallStepResult['status'] }> = ({ status 
       : <X className="w-3.5 h-3.5 text-red-400 shrink-0" />
 
 export const InstallProgressPanel: React.FC<{ state: InstallState; onDismiss: () => void }> = ({ state, onDismiss }) => {
+  const tr = useTr()
   const [now, setNow] = useState(Date.now())
   const logRef = useRef<HTMLPreElement>(null)
 
@@ -63,15 +65,15 @@ export const InstallProgressPanel: React.FC<{ state: InstallState; onDismiss: ()
   const skipped = state.results.filter(result => result.status === 'skipped')
 
   return (
-    <div className="mt-4 bg-surface-950 border border-surface-700 rounded-lg p-3 text-xs space-y-3" aria-live="polite">
+    <div className="bg-surface-950 border border-surface-700 rounded-lg p-3 text-[13px] space-y-3" aria-live="polite">
       {state.running ? (
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-zinc-200">
             <Loader2 className="w-4 h-4 animate-spin text-cyan-400 shrink-0" />
             <span className="font-semibold">
-              {state.current
+              {tr(state.current
                 ? `Installing ${state.current.index + 1} of ${state.current.total}: ${state.current.step.label}`
-                : 'Scanning project for package manifests…'}
+                : 'Scanning project for package manifests…')}
             </span>
             <span className="ml-auto font-mono text-zinc-500">{formatDuration(now - state.startedAt)}</span>
           </div>
@@ -84,16 +86,16 @@ export const InstallProgressPanel: React.FC<{ state: InstallState; onDismiss: ()
         <div className="flex items-center gap-2">
           {state.summary?.success && !skipped.length ? <Check className="w-4 h-4 text-emerald-400" /> : <AlertTriangle className="w-4 h-4 text-amber-400" />}
           <span className="font-semibold text-zinc-100">
-            {state.summary?.error && !state.results.length
+            {tr(state.summary?.error && !state.results.length
               ? state.summary.error
               : failed.length
                 ? `${failed.length} step${failed.length === 1 ? '' : 's'} failed`
                 : skipped.length
                   ? `Installed with ${skipped.length} step${skipped.length === 1 ? '' : 's'} skipped (missing tools)`
-                  : 'All packages installed'}
+                  : 'All packages installed')}
           </span>
           <span className="ml-auto font-mono text-zinc-500">{formatDuration(now - state.startedAt)}</span>
-          <button onClick={onDismiss} className="text-zinc-500 hover:text-white cursor-pointer" title="Hide"><X className="w-3.5 h-3.5" /></button>
+          <button onClick={onDismiss} className="text-zinc-500 hover:text-white cursor-pointer" title={tr('Hide')} aria-label={tr('Hide')}><X className="w-3.5 h-3.5" /></button>
         </div>
       )}
 
@@ -111,7 +113,7 @@ export const InstallProgressPanel: React.FC<{ state: InstallState; onDismiss: ()
               {result.output && (
                 <details className="pl-5">
                   <summary className="text-zinc-500 cursor-pointer">Show output</summary>
-                  <pre className="mt-1 max-h-40 overflow-auto font-mono text-[10px] text-zinc-400 whitespace-pre-wrap">{result.output}</pre>
+                  <pre className="mt-1 max-h-40 overflow-auto font-mono text-xs text-zinc-400 whitespace-pre-wrap">{result.output}</pre>
                 </details>
               )}
             </li>
@@ -120,7 +122,7 @@ export const InstallProgressPanel: React.FC<{ state: InstallState; onDismiss: ()
       )}
 
       {state.running && state.lines.length > 0 && (
-        <pre ref={logRef} className="max-h-32 overflow-auto font-mono text-[10px] text-zinc-500 whitespace-pre-wrap bg-black/30 rounded p-2">
+        <pre ref={logRef} className="max-h-32 overflow-auto font-mono text-xs text-zinc-500 whitespace-pre-wrap bg-black/30 rounded p-2">
           {state.lines.slice(-60).join('\n')}
         </pre>
       )}

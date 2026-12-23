@@ -18,6 +18,7 @@ import { getNativeEnvironmentDefaults } from '../../src/utils/nativeEnvironment'
 import { supabaseLocalEnv } from './templates/supabaseLocal'
 import { isHostOnlyTech } from '../../src/data/frameworks'
 import { getAppDatabases, getServiceOwnedDatabases } from '../../src/utils/databaseScope'
+import { formatEnvValue, withoutVariableValues } from '../../src/utils/appVariables'
 
 /** Version of the embedded `lazystack.json` blueprint format. */
 export const BLUEPRINT_VERSION = 1
@@ -352,6 +353,13 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
     const appCloudVars = generateCloudEnvVars(settings.databases.filter(db => db.assignedAppId === app.id || db.assignedAppId === 'global' || !db.assignedAppId))
     appEnv += appCloudVars.env
     appEnvExample += appCloudVars.envExample
+    if (app.environment?.length) {
+      // The user's own variables. One that LazyStack also sets replaces the generated line.
+      const names = new Set(app.environment.map(item => item.name))
+      const without = (text: string) => text.split('\n').filter(line => !names.has(line.split('=')[0])).join('\n')
+      appEnv = `${without(appEnv)}\n# Your variables\n${app.environment.map(item => `${item.name}=${formatEnvValue(item.value)}\n`).join('')}`
+      appEnvExample = `${without(appEnvExample)}\n# Your variables\n${app.environment.map(item => `${item.name}=\n`).join('')}`
+    }
     out.write(path.join(appDir, '.env'), appEnv, 'utf8')
     out.write(path.join(appDir, '.env.example'), appEnvExample, 'utf8')
 
@@ -495,7 +503,7 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
 
   // 9. Embedded blueprint: lets LazyStack reopen, visualize and extend this project later.
   //    Machine-specific locations are omitted; secrets live only in .env.
-  const { parentDir: _parentDir, targetDir: _targetDir, ...portableSettings } = settings
+  const { parentDir: _parentDir, targetDir: _targetDir, ...portableSettings } = withoutVariableValues(settings)
   out.write(path.join(targetDir, 'lazystack.json'), JSON.stringify({ $lazystack: BLUEPRINT_VERSION, $generator: GENERATOR_VERSION, ...splitBlueprint(portableSettings).settings }, null, 2) + '\n')
 
   // The README's directory tree is rendered from the finished plan, so it cannot drift from the files written.

@@ -1,6 +1,6 @@
 {
   "name": "lazystack",
-  "version": "4.4.0",
+  "version": "5.0.0",
   "description": "Desktop app and CLI that scaffolds polyglot projects: 203 frameworks, 47 databases and services, Docker Compose, reverse proxy and a dev orchestrator from one blueprint.",
   "type": "module",
   "main": "dist-electron/main.js",
@@ -53,7 +53,7 @@
     "productName": "LazyStack",
     "icon": "build/icon.png",
     "directories": {
-      "output": "release/4.4.0"
+      "output": "release/5.0.0"
     },
     "files": [
       "dist/**/*",
@@ -92,7 +92,7 @@
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.21",
-    "electron": "^35.1.2",
+    "electron": "^45.8.2",
     "electron-builder": "^26.15.3",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.1",

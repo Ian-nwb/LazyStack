@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { auditTools } from '../utils/host'
 import { CheckCircle2, AlertCircle, RefreshCw, Download, ShieldAlert } from 'lucide-react'
 import { BinaryAudit } from '../../electron/environment/auditor'
 import { useI18n, useTr } from '../i18n'
@@ -11,21 +12,11 @@ export const EnvironmentAuditor: React.FC = () => {
   const [installingId, setInstallingId] = useState<string | null>(null)
   const [statusMessage, setStatusMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null)
 
-  const runAudit = async () => {
+  const runAudit = async (refresh = false) => {
     setLoading(true)
-    setStatusMessage(null)
     try {
-      if (window.electronAPI?.auditEnvironment) {
-        const results = await window.electronAPI.auditEnvironment()
-        setAudits(results)
-      } else {
-        // Query real host environment audit from Vite dev server API
-        const response = await fetch('/api/audit')
-        const results = await response.json()
-        if (Array.isArray(results)) {
-          setAudits(results)
-        }
-      }
+      const results = await auditTools(refresh)
+      if (Array.isArray(results)) setAudits(results as typeof audits)
     } catch (err: any) {
       console.error('Audit error:', err)
       setStatusMessage({ text: `Host audit failed: ${err.message || 'Unable to scan host environment'}`, type: 'error' })
@@ -57,7 +48,7 @@ export const EnvironmentAuditor: React.FC = () => {
 
       if (res?.success) {
         setStatusMessage({ text: res.message, type: 'success' })
-        await runAudit()
+        await runAudit(true)
       } else {
         setStatusMessage({ text: res?.message || 'Installation failed', type: 'error' })
       }
@@ -73,23 +64,21 @@ export const EnvironmentAuditor: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-surface-950">
       {/* Action Header */}
-      <div className="px-3 sm:px-6 py-3 sm:py-4 gap-3 flex-wrap border-b border-surface-700 bg-surface-900 flex items-center justify-between shrink-0">
+      <div className="px-8 pt-6 pb-5 gap-4 flex flex-wrap items-start justify-between shrink-0">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-white uppercase tracking-wider">{t.hostAuditTitle}</h2>
-            <span className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 text-xs font-mono font-medium border border-zinc-700">
-              {t.hostAuditAvailable(installedCount, audits.length)}
-            </span>
+          <div className="flex items-baseline gap-3">
+            <h1 className="page-title">{t.hostAuditTitle}</h1>
+            <span className="text-sm text-zinc-500">{t.hostAuditAvailable(installedCount, audits.length)}</span>
           </div>
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="page-lead">
             {t.hostAuditDesc}
           </p>
         </div>
 
         <button
-          onClick={runAudit}
+          onClick={() => void runAudit(true)}
           disabled={loading}
-          className="px-3.5 py-2 bg-surface-850 hover:bg-surface-800 text-zinc-200 rounded-lg border border-surface-700 transition flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+          className="px-3.5 py-2 bg-surface-850 hover:bg-surface-800 text-zinc-200 rounded-lg border border-surface-700 transition flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-zinc-400 ${loading ? 'animate-spin' : ''}`} />
           {t.reAuditHost}
@@ -98,7 +87,7 @@ export const EnvironmentAuditor: React.FC = () => {
 
       {/* Status banner */}
       {statusMessage && (
-        <div className={`mx-6 mt-4 p-3 rounded-xl border text-xs flex items-center gap-2 ${
+        <div className={`mx-6 mt-4 p-3 rounded-xl border text-[13px] flex items-center gap-2 ${
           statusMessage.type === 'success'
             ? 'bg-zinc-900 border-zinc-600 text-zinc-200'
             : 'bg-zinc-900 border-zinc-500 text-zinc-300'
@@ -109,7 +98,7 @@ export const EnvironmentAuditor: React.FC = () => {
       )}
 
       {/* Auditor Grid */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div className="flex-1 overflow-y-auto px-8 pb-8 grid items-start grid-cols-1 md:grid-cols-2 gap-3.5">
         {audits.map(item => (
           <div
             key={item.id}
@@ -127,17 +116,17 @@ export const EnvironmentAuditor: React.FC = () => {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-xs font-bold text-white truncate">{item.name}</h4>
-                  <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-surface-950 text-zinc-400 border border-surface-700 capitalize">
+                  <h4 className="text-[13px] font-bold text-white truncate">{item.name}</h4>
+                  <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-surface-950 text-zinc-400 border border-surface-700 capitalize">
                     {tr(item.category)}
                   </span>
                 </div>
                 {item.installed ? (
-                  <p className="text-[11px] font-mono text-zinc-400 truncate mt-0.5" title={item.version}>
+                  <p className="text-xs font-mono text-zinc-400 truncate mt-0.5" title={item.version}>
                     {item.version}
                   </p>
                 ) : (
-                  <p className="text-[11px] text-zinc-500 mt-0.5">
+                  <p className="text-xs text-zinc-500 mt-0.5">
                     {tr('Binary')} <code className="font-mono text-zinc-400">{item.binary}</code> {tr('not in PATH')}
                   </p>
                 )}
@@ -148,7 +137,7 @@ export const EnvironmentAuditor: React.FC = () => {
               <button
                 onClick={() => handleInstall(item.id)}
                 disabled={installingId === item.id}
-                className="px-3 py-1.5 bg-zinc-200 hover:bg-white text-zinc-950 font-bold rounded-lg text-xs flex items-center gap-1.5 transition disabled:opacity-50 shrink-0 ml-3 cursor-pointer shadow-sm"
+                className="px-3 py-1.5 bg-zinc-200 hover:bg-white text-zinc-950 font-bold rounded-lg text-[13px] flex items-center gap-1.5 transition disabled:opacity-50 shrink-0 ml-3 cursor-pointer shadow-sm"
               >
                 {installingId === item.id ? (
                   <>
