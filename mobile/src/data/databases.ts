@@ -255,4 +255,5 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Keep workflow code free of random values, clocks and network calls; use activities.', 'Set timeouts and retries for each activity.', 'Version workflows that are still running.'],
     services: 'Replaces home-made sagas: one workflow calls each service and undoes steps on failure.', cap: assumed(200, 200, 'instance', { ms: 10 })
   },
+  'firebase-emulator': { use: 'Building on Firebase offline and free.', concurrency: 'For development only.', tips: ['Test your security rules here.', 'Save data between runs with --export-on-exit.'], services: 'Point all apps at the emulator with environment variables.' },
 }
