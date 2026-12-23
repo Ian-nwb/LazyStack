@@ -81,3 +81,7 @@ erl_crash.dump
 
 # Impeccable design tool working files
 .impeccable/
+
+# Mobile app: made by npm run mobile:data
+mobile/src/data/starters.json
+mobile/android/build/

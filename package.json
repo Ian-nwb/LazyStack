@@ -28,7 +28,12 @@
     "dist:linux": "npm run build && electron-builder --linux AppImage",
     "dist:deb": "npm run build && electron-builder --linux deb",
     "dist:win": "npm run build && electron-builder --win portable",
-    "dist:release": "npm run build && electron-builder --linux AppImage --win portable"
+    "dist:release": "npm run build && electron-builder --linux AppImage --win portable",
+    "mobile:data": "esbuild mobile/scripts/starters.ts --bundle --platform=node --format=esm --packages=external --loader:.svg=dataurl --outfile=dist-scripts/mobile-starters.mjs --log-level=warning && node dist-scripts/mobile-starters.mjs",
+    "mobile:dev": "npm run mobile:data && vite -c mobile/vite.config.ts",
+    "mobile:build": "npm run mobile:data && tsc --noEmit -p mobile/tsconfig.json && vite build -c mobile/vite.config.ts",
+    "mobile:apk": "npm run mobile:build && mobile/android/build.sh",
+    "mobile:test": "npm run mobile:data && esbuild mobile/scripts/tests.ts --bundle --platform=node --format=esm --packages=external --loader:.svg=dataurl --outfile=dist-scripts/mobile-tests.mjs --log-level=warning && node --test dist-scripts/mobile-tests.mjs"
   },
   "keywords": [
     "electron",

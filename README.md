@@ -396,6 +396,24 @@ cd projects/my-api && npx lazystack dev                          # databases in 
 | `dev` | Start a generated project's stack with the dashboard (`--plain` for plain logs, `--docker` to run everything in containers) |
 | `upgrade` | Pull template fixes from this version into a generated project (`--dry-run`, `--from <version>` for projects made before 2.1.0) |
 
+## LazyStack Pocket (mobile)
+
+A small companion app for your phone. It works offline.
+
+- **Library**: a page for each framework, database, proxy, project layout and testing tool in LazyStack. It covers what the tool is for, how it handles many requests at once, tips, its place in microservices, and starter code.
+- **Speed**: requests per second for 65 frameworks, measured by [TechEmpower in Round 23](https://www.techempower.com/benchmarks/#section=data-r23). Compare two of them from 16 to 512 connections.
+- **Guides**: short lessons on RPS, concurrency, caching, database pools, queues, microservices, scaling and LazyStack itself.
+- **Build**: drag parts onto a canvas and link them. It estimates how much traffic the stack can carry, names the part that fills up first and tries out fixes. Share gives you a `lazystack scaffold --code` command that creates the project on your computer.
+
+Each speed in the builder is marked as measured, published, borrowed from a related framework, or assumed. You can replace any of them with your own result. The estimates are a first guess, not a load test.
+
+```bash
+npm run mobile:dev     # open the address it prints
+npm run mobile:build   # static site in mobile/dist, can be installed from the browser
+npm run mobile:apk     # Android app in mobile/android/build (needs the Android SDK and a JDK)
+npm run mobile:test    # wiki coverage and the calculator
+```
+
 ## Generated projects
 
 Every project includes a root README, `.env` and `.env.example`, Docker Compose files under the infrastructure folder, `scripts/dev-orchestrator.mjs`, `docs/architecture.md`, `docs/hosting.md` (the hosting plan, refreshed whenever the blueprint is applied again), and an embedded `lazystack.json` so it can be opened again later.
@@ -496,6 +514,7 @@ src/                 Desktop interface (React), shared catalogs and the CLI sour
 packages/cli/        The published lazystack npm package
 scripts/             Template verifier used in CI
 docs/                Framework layouts, release guides and release plans
+mobile/              LazyStack Pocket, the mobile wiki and stack builder
 showcase/            Project website
 ```
 

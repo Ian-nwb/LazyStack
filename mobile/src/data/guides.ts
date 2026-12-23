@@ -1,0 +1,175 @@
+/** Short lessons. `do` is a list of steps or rules, `table` rows are label and text. */
+export interface Section { h: string; p?: string[]; do?: string[]; table?: [string, string][]; code?: string }
+export interface Guide { id: string; title: string; lead: string; group: 'Speed' | 'Architecture' | 'Running it' | 'LazyStack'; sections: Section[]; related?: string[] }
+
+export const GUIDES: Guide[] = [
+  {
+    id: 'rps', title: 'Requests per second, explained', group: 'Speed', lead: 'What the speed numbers mean, and why your app will be slower than them.',
+    sections: [
+      { h: 'What RPS measures', p: ['RPS is how many requests a server finishes each second. The numbers in this app come from TechEmpower Round 23, run on 56 cores with a 40 Gbps network. The handler does almost nothing, so they show the most a framework can do and not what your app will do.'] },
+      { h: 'Your own code decides', p: ['A handler that uses 5 ms of processor time can run 200 times a second on one core, in any framework. If the framework adds 0.1 ms or 0.02 ms to that, no user will notice.', 'Framework speed matters when your handlers are tiny and traffic is very high. Before that, look at queries and calls to other services.'] },
+      { h: 'How much do you need?', table: [['10,000 visits a day', 'about 2 requests per second at a busy time'], ['100,000 a day', 'about 20 per second'], ['1 million a day', 'about 200 per second'], ['10 million a day', 'about 2,000 per second']], p: ['This counts 5 requests per visit, with the busy hour at 3 to 4 times the average.'] },
+      { h: 'Measure your own', do: ['Test a release build on a machine like production.', 'Run the load tool on another machine.', 'Warm up for 30 seconds first.', 'Raise the load step by step until the slowest 5% become too slow. That is your real limit.'], code: 'k6 run --vus 50 --duration 60s test.js' }
+    ], related: ['latency', 'concurrency', 'load-testing']
+  },
+  {
+    id: 'concurrency', title: 'Concurrency', group: 'Speed', lead: 'How one server serves many people at once, and what happens when it cannot.',
+    sections: [
+      { h: 'In progress at once', p: ['Requests in progress = requests per second × seconds each one takes. At 200 per second and 0.1 seconds each, 20 are in progress.', 'If something behind you slows down to 1 second, those same 200 per second become 200 in progress. This is how a slow database takes down a healthy API.'] },
+      { h: 'Four ways servers do it', table: [['Event loop', 'Node, Bun, Deno, Python async. One thread switches while requests wait. Bad at long calculations.'], ['Light threads', 'Go, Elixir, Java virtual threads. Plain code, many at once, all cores.'], ['Thread pool', 'Spring Boot, .NET. A set number of threads; await gives one back early.'], ['Worker processes', 'PHP-FPM, Gunicorn, Puma. One request holds one worker. Simple, and quickly full when requests wait.']] },
+      { h: 'Waiting or working?', p: ['Waiting work (database, network) gains from more requests at once. Calculating work gains only from more cores. Find out which one you have before you change a setting.'] },
+      { h: 'Rules that hold everywhere', do: ['Put a limit on everything: pool size, queue length, body size, time.', 'Refuse work early with 429 or 503 instead of letting it pile up.', 'Never do slow calculations on an event loop.', 'Do not hold a database transaction while you call another service.'] }
+    ], related: ['pools', 'rps', 'queues']
+  },
+  {
+    id: 'latency', title: 'Response time and p95', group: 'Speed', lead: 'Why the average lies, and why servers become slow before they are full.',
+    sections: [
+      { h: 'Percentiles', p: ['p50 is the middle request. p95 means 95 of 100 were quicker. A page that makes 20 requests will often meet a slow one, so the slow end is what people feel.'] },
+      { h: 'The curve', p: ['Response time stays flat up to about 70% load, then climbs steeply. At 90% on a single server, a request waits about nine times as long as the work itself takes. Plan for 60 to 70% at your busiest time.'] },
+      { h: 'Rough costs', table: [['Read from memory', '0.0001 ms'], ['Redis in the same data centre', '0.5 to 1 ms'], ['Database row by key', '1 to 2 ms'], ['Call to another service', '2 to 20 ms'], ['Europe to US and back', '80 to 100 ms']], p: ['These are orders of size, not measurements.'] },
+      { h: 'Make it shorter', do: ['Do independent calls together, not one after another.', 'Send the first part of the page early.', 'Bring files closer with a CDN.', 'Move work the user need not wait for into a queue.'] }
+    ], related: ['rps', 'caching', 'queues']
+  },
+  {
+    id: 'caching', title: 'Caching', group: 'Speed', lead: 'The cheapest speed there is, as long as you know when to throw things away.',
+    sections: [
+      { h: 'Where to cache', table: [['Browser', 'Cache-Control on files; one year for names with a hash'], ['CDN', 'Pages and files that are equal for everybody'], ['Redis', 'Query results and sessions that all copies share'], ['In the process', 'Small settings; each copy has its own version']] },
+      { h: 'Cache-aside', p: ['Look in the cache. If it is not there, read the database and store the answer with an expiry time. Delete the entry when the data changes.'], code: 'let user = await cache.get(key)\nif (!user) {\n  user = await db.user(id)\n  await cache.set(key, user, { ttl: 300 })\n}' },
+      { h: 'Hit rate', p: ['The database sees only the misses. Going from 80% to 90% halves its reads. Going from 90% to 95% halves them again.'] },
+      { h: 'What goes wrong', do: ['Many entries expire at once: add some random seconds.', 'A popular entry expires and a thousand requests rebuild it: let one do it while others wait.', 'Private data under a shared key: put the user id in the key.', 'The app cannot run without its cache: test a cold start.'] }
+    ], related: ['pools', 'latency']
+  },
+  {
+    id: 'pools', title: 'Database connections and queries', group: 'Speed', lead: 'Most slow apps are slow here.',
+    sections: [
+      { h: 'Small pools are quicker', p: ['A database with 8 cores can work on about 8 queries at a time. 200 connections only make them fight. Start with 2 × cores for the whole database, shared by all copies of your app.'] },
+      { h: 'Count them', p: ['Connections = copies × processes per copy × pool size. 4 containers with 4 workers and a pool of 10 can open 160, and Postgres allows 100. Use PgBouncer when the sum is too high.'] },
+      { h: 'Repeated queries (N+1)', p: ['One query for 50 orders, then 50 more for their customers. Load them together with a join or an IN list. ORMs call it include, with, preload or select_related.'] },
+      { h: 'Checklist', do: ['Index the columns you filter, join and sort on.', 'Ask for the columns you need, not *.', 'Page by key instead of a big OFFSET.', 'Read the plan of each slow query.', 'Set a query timeout.', 'Keep transactions short.'] }
+    ], related: ['concurrency', 'caching']
+  },
+  {
+    id: 'load-testing', title: 'Load testing', group: 'Speed', lead: 'Replace the estimates in this app with your own numbers.',
+    sections: [
+      { h: 'A first test with k6', code: "import http from 'k6/http'\nimport { check } from 'k6'\n\nexport const options = {\n  stages: [\n    { duration: '30s', target: 20 },\n    { duration: '1m', target: 100 },\n    { duration: '30s', target: 0 }\n  ],\n  thresholds: { http_req_duration: ['p(95)<300'] }\n}\nexport default () => {\n  const res = http.get('http://localhost:3000/api/items')\n  check(res, { ok: r => r.status === 200 })\n}" },
+      { h: 'Do it right', do: ['Test only systems that are yours.', 'Fill the database with a realistic amount of data.', 'Mix reads and writes the way users do.', 'Watch processor, memory, connections and queue length during the test.', 'Change one thing at a time.'] },
+      { h: 'Put the result to work', p: ['Divide the RPS by the cores the app used. Enter that number for the part in the builder, and its estimate becomes yours.'] }
+    ], related: ['rps', 'latency']
+  },
+  {
+    id: 'microservices', title: 'Microservices', group: 'Architecture', lead: 'When to split an app, how to do it, and when to leave it alone.',
+    sections: [
+      { h: 'Start with one app', p: ['Splitting solves a people problem first: teams that get in each other\'s way. It costs network calls, more things to run and data that is spread out. With one team, a well-divided single app is quicker to build and quicker to run.'] },
+      { h: 'Good reasons to split', do: ['A part needs very different scaling, such as image work.', 'A part must stay up when the rest fails.', 'Separate teams want to release on their own.', 'A part needs another language.'] },
+      { h: 'Where to cut', p: ['Cut along the business: orders, payments, catalogue. Do not cut by layer. If two services must always be released together, they are one service.'] },
+      { h: 'Rules', do: ['Each service owns its data; nobody else reads its tables.', 'Set a timeout on every call.', 'Retry only what is safe to repeat, with growing pauses.', 'Stop calling a service that keeps failing (circuit breaker).', 'Give each request an id and pass it on.', 'Give every service /health, logs, metrics and traces from day one.'] },
+      { h: 'The price of a chain', p: ['Times add up and so do failures. Five services in a row, each up 99.9% of the time, are up 99.5% together: about 3.6 hours down a month. Keep chains short and use events where nobody waits.'] },
+      { h: 'Try it in LazyStack', p: ['Choose the Microservices layout: each service gets its folder, its own database and shared contracts. Link apps with connections and LazyStack writes the addresses into each .env.'] }
+    ], related: ['talking', 'queues', 'gateway']
+  },
+  {
+    id: 'talking', title: 'How services talk', group: 'Architecture', lead: 'REST, gRPC, GraphQL and events side by side.',
+    sections: [
+      { h: 'Choose', table: [['REST', 'Public APIs and browsers. Easy to test and cache.'], ['gRPC', 'Calls between your own services. Typed, compact, quick. Browsers need a proxy.'], ['GraphQL', 'Many screens that need different data. Limit query depth and join lookups.'], ['Events', 'Others should know something happened, and you do not wait.'], ['WebSocket', 'The server must send to the client at any time.']] },
+      { h: 'Contracts', do: ['Write OpenAPI or Protobuf files and generate the clients.', 'Only add fields. Never change what one means.', 'Run old and new side by side before you remove something.', 'Check contracts in CI, for example with Pact.'] },
+      { h: 'Safe to repeat', p: ['Networks drop answers, so the caller will ask again. Send an Idempotency-Key with payments and orders, store it with the result and return the same answer the second time.'] }
+    ], related: ['microservices', 'queues']
+  },
+  {
+    id: 'queues', title: 'Queues and events', group: 'Architecture', lead: 'Answer now, do the work later, and survive busy moments.',
+    sections: [
+      { h: 'Why', p: ['A sign-up that sends mail, makes a thumbnail and tells the sales system takes seconds. Put those in a queue and answer in milliseconds. In a rush the queue grows, and the workers catch up afterwards.'] },
+      { h: 'Which one', table: [['Redis or your database', 'Small apps; you have it already'], ['RabbitMQ', 'Jobs, priorities, routing'], ['Kafka or Redpanda', 'Streams that many read, and can read again'], ['NATS', 'Light messages between services'], ['Temporal', 'Long processes with many steps']] },
+      { h: 'Rules', do: ['A message can arrive twice. Make the work safe to repeat.', 'Limit retries, then move the message to a dead-letter queue and raise an alarm.', 'Save the data and the event in one transaction with an outbox table.', 'Watch the age of the oldest message.'] },
+      { h: 'How many workers', p: ['Workers = jobs per second × seconds per job, plus a third. 20 jobs a second at 0.5 seconds each need 10 busy workers, so run 13.'] }
+    ], related: ['microservices', 'concurrency']
+  },
+  {
+    id: 'gateway', title: 'Proxies and load balancing', group: 'Architecture', lead: 'One front door for all your apps.',
+    sections: [
+      { h: 'What it does', p: ['It ends TLS, sends each path to the right app, spreads traffic over copies, serves files and protects apps from slow clients.'] },
+      { h: 'Which one', table: [['Caddy', 'HTTPS with no setup'], ['NGINX', 'Highest speed, known everywhere'], ['Traefik', 'Containers that change often'], ['Apache', 'Classic hosting and .htaccess']] },
+      { h: 'Spread the traffic', do: ['Take turns (round robin) when requests are alike.', 'Use least connections when they differ much.', 'Keep sessions in Redis or a signed cookie so any copy can answer.', 'Remove a copy that fails its health check.'] },
+      { h: 'Backend for frontend', p: ['Mobile and web need different data. A small service for each client joins the calls to your services, so a phone makes one request and not seven.'] }
+    ], related: ['microservices', 'scaling']
+  },
+  {
+    id: 'scaling', title: 'Scaling step by step', group: 'Architecture', lead: 'What to do first when it gets slow. The order saves money.',
+    sections: [
+      { h: 'The order', do: ['Measure, and find the slowest part.', 'Fix queries and add indexes.', 'Cache what is read often.', 'Move slow work into a queue.', 'Take a larger machine.', 'Run more copies of the app; it must keep no state.', 'Add read replicas for the database.', 'Split off a service, or split the data, only when all this is used up.'] },
+      { h: 'Copies need a stateless app', do: ['Sessions in Redis or a cookie', 'Files in object storage', 'Scheduled jobs in one place, not in each copy', 'Logs to standard output'] },
+      { h: 'Why replicas do not help writes', p: ['Every replica must repeat each write. Two replicas triple the room for reads, and leave the room for writes as it was. The builder shows this: turn the reads down and watch the database.'] }
+    ], related: ['caching', 'pools', 'queues']
+  },
+  {
+    id: 'production', title: 'Before you go live', group: 'Running it', lead: 'A short list that prevents most bad nights.',
+    sections: [
+      { h: 'Safety', do: ['Keep secrets out of Git and out of images.', 'Use HTTPS everywhere.', 'Do not open database ports to the internet.', 'Check every input on the server.', 'Limit logins and costly routes.', 'Update dependencies each month.'] },
+      { h: 'Staying up', do: ['Run at least two copies.', 'Separate "alive" from "ready": ready also checks the database.', 'Finish open requests on SIGTERM.', 'Set memory and processor limits.', 'Restore a backup once. Only then do you have one.'] },
+      { h: 'Seeing', do: ['Log as JSON with a request id.', 'Watch traffic, errors, response time and load.', 'Send traces with OpenTelemetry.', 'Alarm on what users feel, not on processor load.'] }
+    ], related: ['containers', 'scaling']
+  },
+  {
+    id: 'containers', title: 'Docker for small, quick apps', group: 'Running it', lead: 'What makes images small and builds fast.',
+    sections: [
+      { h: 'Images', do: ['Build in one stage and copy only the result into the last one.', 'Copy the lock file and install before you copy your code; the layer is then reused.', 'Use a .dockerignore.', 'Run as a normal user.', 'Pin versions and not :latest.'] },
+      { h: 'Compose', do: ['Reach other containers by service name, not localhost.', 'Wait for the database with a health check and depends_on.', 'Keep data in named volumes.', 'Use docker compose logs -f to follow along.'] },
+      { h: 'From LazyStack', p: ['Every project has Compose files for production and for development, with health checks and named volumes. docker compose down -v deletes the data as well.'], code: 'docker compose -f infra/docker-compose.yml up --build' }
+    ], related: ['production', 'lazystack-start']
+  },
+  {
+    id: 'lazystack-start', title: 'Start a project with LazyStack', group: 'LazyStack', lead: 'From this phone to a running project on your computer.',
+    sections: [
+      { h: 'With this app', do: ['Build a stack in the Build tab.', 'Tap Share and copy the command.', 'Run it on your computer. It needs Node.js 20 or newer.'], code: 'npx lazystack scaffold --code <your code> --name my-app' },
+      { h: 'From the command line', code: 'npx lazystack presets\nnpx lazystack scaffold --preset fastapi-react --name my-app\nnpx lazystack search queue\nnpx lazystack doctor' },
+      { h: 'With the desktop app', p: ['Pick apps, databases and a proxy, look at every file before it is written, then generate. The Run page starts and stops the project and shows its logs.'] },
+      { h: 'What you get', do: ['A folder per app with the framework\'s own layout', 'Docker Compose for all apps and databases', 'A .env with generated passwords', 'A reverse proxy that is already set up', 'One command that starts everything in development'] }
+    ], related: ['lazystack-dev', 'lazystack-existing']
+  },
+  {
+    id: 'lazystack-dev', title: 'Daily work in a LazyStack project', group: 'LazyStack', lead: 'Start everything, see all logs, and know which mode you are in.',
+    sections: [
+      { h: 'One command', p: ['The dev orchestrator starts the databases in Docker and the apps on your machine in the right order, and shows status and logs in one screen.'], code: 'npx lazystack dev' },
+      { h: 'Workspace modes', table: [['Unified', 'One root package.json and pnpm workspace for all JavaScript apps, with Turborepo'], ['Native only', 'Each app stands alone with its own tools and nothing shared at the root']] },
+      { h: 'Links between apps', p: ['When one app needs another, add a connection. LazyStack writes the address into the .env of the first, with the service name in Docker and localhost in development.'] }
+    ], related: ['lazystack-start', 'containers']
+  },
+  {
+    id: 'lazystack-existing', title: 'Use LazyStack with a project you have', group: 'LazyStack', lead: 'Read it, add to it, and keep it up to date without losing your changes.',
+    sections: [
+      { h: 'Import', p: ['LazyStack reads your manifests and Compose files and works out the apps, databases and ports.'], code: 'npx lazystack import --dir .' },
+      { h: 'Add an app', p: ['See what would change first, then do it. Existing app folders are never written to.'], code: 'npx lazystack add --dir . --tech go-gin --dry-run\nnpx lazystack add --dir . --tech go-gin' },
+      { h: 'Upgrade', p: ['Merges the newer templates with your edits, three ways as Git does. Conflicts are marked for you to solve. Commit first, so you can go back.'], code: 'npx lazystack upgrade --dir .' }
+    ], related: ['lazystack-start']
+  }
+]
+export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
+
+/** When each LazyStack layout fits. Names and folders come from the catalog. */
+export const LAYOUT_NOTES: Record<string, [when: string, watch: string]> = {
+  monorepo: ['One team, a few apps, shared code. The right start for most projects.', 'Keep packages/ small, or everything depends on everything.'],
+  microservices: ['Several teams, or parts that scale and fail on their own.', 'Each service brings its own database, pipeline and alarms.'],
+  'domain-driven': ['Complex business rules that experts explain in their own words.', 'Too much structure for simple forms over data.'],
+  polyglot: ['Apps in several languages, each with its native tools.', 'Shared types need OpenAPI or Protobuf instead of a common library.'],
+  'modular-monolith': ['You want clear borders now and maybe services later.', 'Enforce the borders in CI, or they fade.'],
+  hexagonal: ['The core logic must not know about databases or HTTP.', 'More files for each feature.'],
+  serverless: ['Traffic that comes and goes, and no servers to look after.', 'Cold starts, time limits, and database connections need a pooler.'],
+  'event-driven': ['Many parts react to the same events.', 'Harder to follow; add tracing from the start.'],
+  'data-platform': ['Pipelines that collect, clean and serve data.', 'Watch data quality as closely as uptime.'],
+  'ai-ml-platform': ['Models, prompts and vector search next to normal apps.', 'Model calls are slow and costly: queue them and cache them.'],
+  'clean-architecture': ['Long-lived products where rules outlive frameworks.', 'Mapping between layers takes work.'],
+  cqrs: ['Reading and writing need very different models or scale.', 'Reads lag a little behind writes; design the screens for that.'],
+  'jamstack-edge': ['Content sites that must be quick all over the world.', 'Anything personal needs an API or edge code.'],
+  'mobile-crossplatform': ['One product for phone, web and desktop.', 'Keep the API stable; old app versions stay in use.'],
+  custom: ['You have a structure already and want LazyStack to follow it.', 'Name the folders by what they hold.']
+}
+
+export const TESTING_NOTES: Record<string, string> = {
+  unit: 'Many small, quick tests of single functions. Run them on each save.',
+  api: 'Call your endpoints and check status, body and permissions. The best value for backends.',
+  e2e: 'Use a real browser for the few paths that earn money: sign up, pay, search.',
+  visual: 'Compare screenshots or components to catch changes nobody meant to make.',
+  performance: 'Find the load your app can carry before your users do.',
+  contract: 'Check that two services still agree, without starting both.',
+  security: 'Look for known holes in dependencies, code and images. Test only what is yours.'
+}

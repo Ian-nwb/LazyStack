@@ -1,0 +1,11 @@
+{
+  "name": "LazyStack Pocket",
+  "short_name": "LazyStack",
+  "description": "Every framework and database in LazyStack, with measured speeds and a stack builder.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
