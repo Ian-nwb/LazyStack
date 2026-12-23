@@ -8,7 +8,6 @@ dist/
 dist-electron/
 dist-cli/
 packages/cli/dist/
-release/
 !build/
 build/*
 !build/icon.png

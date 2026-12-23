@@ -41,10 +41,11 @@ A framework is keyed by its tech id across several tables. Keep them in sync:
 
 ## Checking your change
 
-There is no unit-test suite; CI scaffolds real projects and builds them. Before opening a pull request, run:
+CI runs the unit tests on Linux and Windows, then scaffolds real projects and builds them. Before opening a pull request, run:
 
 ```bash
 npx tsc --noEmit
+npm run test:unit            # installer helpers, PATH parsing, generator rules (scripts/unit-tests.ts)
 npm run verify:templates     # starter files vs Dockerfiles, start scripts, README/.gitignore
 ```
 
@@ -61,4 +62,5 @@ npm run cli -- add --dir /tmp/out/demo --tech <tech-id> --name app
 
 - Keep each pull request to one change, and describe how you checked it.
 - Add a line to `CHANGELOG.md` under the unreleased version for anything user-visible.
-- Don't commit generated output (`dist/`, `release/`, scaffolded projects) or secrets.
+- Don't commit build output (`dist/`, app packages in `release/`, scaffolded projects) or secrets.
+- Report security problems privately, as described in [SECURITY.md](SECURITY.md), and follow the [code of conduct](CODE_OF_CONDUCT.md).
