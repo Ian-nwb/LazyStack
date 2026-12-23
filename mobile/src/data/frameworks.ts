@@ -233,5 +233,15 @@ export const FRAMEWORK_NOTES: Record<string, FrameworkNote> = {
   'lynx-app': f('device', 'Native mobile interfaces from React-style code, by ByteDance.', ['Run gesture code on the main thread with its directive.', 'Use list for long content.'], 'A client; use one API gateway.'),
   'arkui-app': f('device', 'Native apps for HarmonyOS.', ['Use LazyForEach with component reuse.', 'Keep state close to where it is shown.'], 'A client; share the API with your other apps.'),
 
-
+  // Workers and scripts
+  'bash-worker': f('job', 'Glue between tools, backups and container start scripts.', ['Start with set -euo pipefail.', 'Check scripts with ShellCheck.', 'Quote every variable.'], 'Good for scheduled jobs. Use a real language past about 100 lines.'),
+  'sql-migrations': f('job', 'Changing the database structure in steps that you can repeat.', ['Never edit a migration that has run.', 'Create indexes CONCURRENTLY in Postgres.', 'Add first, remove in a later release.'], 'Each service owns its tables and its migrations.'),
+  'google-apps-script': f('hosted', 'Automating Sheets, Docs, Gmail and Forms.', ['Read and write ranges at once, not cell by cell.', 'Use LockService when triggers can overlap.', 'A run is cut off after 6 minutes.'], 'Good for office automation. Call your own API with UrlFetchApp.'),
+  assemblyscript: f('job', 'Small, quick WebAssembly modules in a TypeScript-like language.', ['Work on typed arrays; copying strings over the border is slow.', 'Build with -O3.'], 'Use it as a library inside a service or page.'),
+  'moonbit-app': f('job', 'Small WebAssembly programs in a young, modern language.', ['Choose the wasm-gc target for browsers.', 'Expect changes; pin the toolchain.'], 'Good for a small isolated module, not a whole platform yet.'),
+  'goose-app': f('job', 'Command-line programs and experiments in Goose.', ['Run goose check before you build.', 'Pin the compiler version.'], 'Best for small tools that run by themselves.'),
+  'goose-http': f('basic', 'Trying an HTTP service in Goose.', ['The socket layer is a small C file; read it before you extend it.', 'Put a proxy in front.'], 'For learning, not for important traffic.'),
+  'cangjie-http': f('basic', 'HTTP services in Huawei\'s Cangjie language with its own library.', ['Set CANGJIE_STDX_PATH before you build.', 'Use the language\'s light threads for waiting work.'], 'A small service for teams in the HarmonyOS world.'),
+  'cangjie-cjoy': f('basic', 'Cangjie APIs with Gin-like routing.', ['Group routes that share middleware.', 'Pin the package version.'], 'Early community; keep services small.'),
+  'cangjie-spire': f('basic', 'Cangjie web services with the Spire framework.', ['Pin the framework and compiler together.', 'Test under load yourself; no public results exist.'], 'Early community; keep services small.')
 }
