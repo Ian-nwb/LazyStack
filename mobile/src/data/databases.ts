@@ -228,4 +228,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     figures: [{ value: '47,019/s', label: 'random reads of small files', ...SEAWEED }, { value: '15,708/s', label: 'writes of small files', ...SEAWEED }],
     cap: { r: 47000, w: 15700, per: 'instance', basis: 'published', ms: 0.3, why: '47,019 reads and 15,708 writes per second (SeaweedFS README).' }
   },
+  'dynamodb-local': {
+    use: 'Building against DynamoDB on your own machine, free and offline.',
+    concurrency: 'The real service splits data by key: one partition gives about 3,000 reads and 1,000 writes per second. The local copy does not enforce this.',
+    tips: ['Design the keys from your questions.', 'Use Query and avoid Scan.', 'Test throttling against the real service.'],
+    services: 'One table per service. DynamoDB Streams tell others about changes.', cap: assumed(3000, 1000, 'instance', { ms: 3 })
+  },
 }
