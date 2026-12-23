@@ -5,7 +5,9 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [5.1.0] - 2026-12-23
+
+This release is about the mobile app. The desktop app gets the same version number, and the CLI on npm stays at 5.0.1 because the files it writes have not changed.
 
 ### Added
 - LazyStack Pocket: **type an exact number of users a day** or requests per second beside the slider. Users are turned into requests from actions, requests per action and the busiest time.
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - LazyStack Pocket: Android's Back button closes an open sheet instead of leaving the page.
 - LazyStack Pocket: a tap that opened a part could also press a button inside it.
+- Projects record the version of the CLI that writes the same files, so `upgrade` always finds it on npm.
 
 ## [5.0.1] - 2026-12-23
 
