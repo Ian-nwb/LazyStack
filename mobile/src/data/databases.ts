@@ -194,4 +194,12 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     services: 'Nice for development, since one small container is enough.',
     cap: { r: 670000, w: 670000, per: 'instance', basis: 'assumed', ms: 2, why: 'Assumed equal to one Kafka broker.' }
   },
+  rabbitmq: {
+    use: 'Job queues and flexible routing between services.',
+    concurrency: 'A queue is handled by one process, so one queue uses about one core. Use more queues for more speed.',
+    tips: ['Acknowledge after the work is done, and set a prefetch limit.', 'Use quorum queues for data you cannot lose.', 'Open few connections and many channels.', 'Send failed messages to a dead-letter exchange.', 'Keep queues short.'],
+    services: 'The usual choice for commands and jobs. Choose Kafka when others need to read the history again.',
+    figures: [{ value: '25K/s', label: 'messages in one classic queue in a published test', ...RABBIT }],
+    cap: { r: 25000, w: 25000, per: 'instance', basis: 'published', ms: 1, why: 'About 25,000 messages per second through one queue (RabbitMQ blog, 3.12). Several queues reach more.' }
+  },
 }
