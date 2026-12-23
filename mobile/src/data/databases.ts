@@ -34,4 +34,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     services: 'Give each service its own database or schema and user. Other services ask its API and never read its tables. Use an outbox table to publish events safely.',
     figures: [{ value: '1.45M/s', label: 'single-row reads, the best of 425 framework setups, on 56 cores', ...TFB }, { value: '59K/s', label: 'requests that each update 20 rows', ...TFB }], cap: PG_CAP
   },
+  mysql: {
+    use: 'Read-heavy websites and shops, and wherever PHP and WordPress live.',
+    concurrency: 'One thread per connection, 151 connections by default. InnoDB locks rows, not tables, and readers do not block writers.',
+    tips: ['Set innodb_buffer_pool_size to 60 to 75% of memory on its own server.', 'Rows are stored in primary key order, so keep that key short and growing.', 'Use utf8mb4.', 'Turn on the slow query log.', 'Keep transactions short to avoid deadlocks, and retry when one happens.'],
+    services: 'Replicas scale reads, with a small delay. Read your own fresh writes from the primary.',
+    figures: [{ value: '862K/s', label: 'single-row reads, the best of 199 framework setups, on 56 cores', ...TFB }],
+    cap: { r: 15400, w: 3800, per: 'core', basis: 'measured', primary: true, why: 'Reads: 861,888 single-row queries per second on 56 cores (TechEmpower). Writes: assumed to cost four times as much.' }
+  },
 }
