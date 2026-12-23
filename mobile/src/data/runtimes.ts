@@ -188,6 +188,13 @@ export const RUNTIMES = {
     tips: ['Put it on a CDN, and purge the cache when you deploy.', 'Rebuild from a webhook when content changes.', 'Send comments, search and forms to a separate service.'],
     services: 'Keep docs and marketing here, apart from the app, so they stay up when the app does not.', slots: null
   },
+  device: {
+    name: 'Runs on the device', model: 'Every user brings their own processor; your API carries the shared load.',
+    how: 'The app is installed on the user\'s device. The main thread draws the screen and other work must stay off it. What you scale on the server is only the API it calls.',
+    limit: 'The main thread: anything over 16 ms drops a frame at 60 frames per second.',
+    tips: ['Keep network, files and parsing off the main thread.', 'Make it work offline: store locally and sync later.', 'Retry with growing pauses so a server restart does not bring every client back at once.', 'Old versions live for years, so never break an API they use.'],
+    services: 'Give the app one API address. A gateway behind it can split into services without an app update.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
