@@ -153,4 +153,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     services: 'Fill it through a queue so a slow index never slows down orders.',
     figures: [{ value: '717/s', label: 'vector searches at 0.95 precision, 1M vectors (measured by a competitor)', ...QDRANT }], cap: assumed(100, 1000, 'core', { ms: 8 })
   },
+  surrealdb: {
+    use: 'Documents, relations and live queries in one database. Good for prototypes.',
+    concurrency: 'Transactions can fail on conflict; retry them.',
+    tips: ['Choose the storage engine on purpose; memory loses everything on restart.', 'Define fields and permissions when the model settles.', 'Use record links instead of joins.'],
+    services: 'Young, so back up often and test upgrades.', cap: assumed(3000, 1500, 'core', { primary: true })
+  },
 }
