@@ -159,4 +159,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Choose the storage engine on purpose; memory loses everything on restart.', 'Define fields and permissions when the model settles.', 'Use record links instead of joins.'],
     services: 'Young, so back up often and test upgrades.', cap: assumed(3000, 1500, 'core', { primary: true })
   },
+  neo4j: {
+    use: 'Questions about connections: fraud, recommendations, networks.',
+    concurrency: 'Writes lock the nodes and relations they touch. The community edition runs on one server.',
+    tips: ['Create an index for the node where each query starts.', 'Always pass parameters, so plans are reused.', 'Limit path length in patterns.', 'Check queries with PROFILE.'],
+    services: 'Keep it as a special view, filled from events, and not as the main store.', cap: assumed(1000, 250, 'core', { primary: true, ms: 2 })
+  },
 }
