@@ -5,13 +5,14 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [5.0.1] - 2026-12-23
 
 ### Added
-- **LazyStack Pocket**, a mobile companion app in `mobile/`: a wiki for every framework, database, proxy, layout and testing tool, measured speeds for 65 frameworks, guides, and a drag-and-drop stack builder that estimates capacity and response time. Runs as an installable website or an Android app, and works offline.
+- **LazyStack Pocket**, a companion app for Android 7 or newer (`LazyStack-Pocket-5.0.1.apk`): a wiki for every framework, database, proxy, layout and testing tool, measured speeds for 65 frameworks, guides, and a drag-and-drop stack builder that estimates capacity and response time. It works offline and asks for no permissions. It also runs as a website: see `mobile/`.
 
 ### Fixed
 - Google Apps Script starters: the README's `clasp create` command shows the app's name instead of `${folderName}`.
+- CLI: unified workspaces always list plain HTML/CSS/JS, HTMX, Elysia, Egg.js, AssemblyScript and Google Apps Script apps in the root workspace. The 5.0.0 desktop apps already had this fix; the 5.0.0 package on npm did not.
 
 ## [5.0.0] - 2026-12-23
 

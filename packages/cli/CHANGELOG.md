@@ -1,5 +1,10 @@
 # LazyStack CLI changelog
 
+## 5.0.1
+
+- Unified workspaces always list plain HTML/CSS/JS, HTMX, Elysia, Egg.js, AssemblyScript and Google Apps Script apps in the root workspace.
+- Google Apps Script starters: the README's `clasp create` command shows the app's name.
+
 ## 5.0.0
 
 - `export --code` prints a stack as a short code, and `scaffold --code <code>` generates from one. Codes leave out folder paths, passwords and variable values.
