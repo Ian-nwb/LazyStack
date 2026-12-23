@@ -218,7 +218,8 @@ mongo_data/
     if (app.techId === 'bun-native') return 'bun run dev'
 
     // 10. Haskell
-    if (app.techId === 'haskell-scotty') return 'cabal run'
+    if (app.techId === 'haskell-scotty' || app.techId === 'haskell-servant') return 'cabal run server'
+    if (app.techId === 'zig-jetzig') return `zig build run -- --bind 0.0.0.0 --port ${app.port}`
 
     // 11. Deno & Bun
     if (app.techId === 'deno-fresh') return 'deno task dev'

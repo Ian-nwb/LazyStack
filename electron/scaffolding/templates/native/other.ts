@@ -696,7 +696,6 @@ export const otherExtras: Record<string, (c: NativeContext, files: Files) => Fil
   },
   'julia-genie': () => ({ '.gitignore': 'Manifest.toml\nlog/\n.env.local\n', 'public/.gitkeep': '' }),
   'nim-happyx': c => ({ [`${c.snake}.nimble`]: `version       = "0.1.0"\nauthor        = "LazyStack"\ndescription   = "${c.name} HappyX service"\nlicense       = "MIT"\nbin           = @["main"]\n\nrequires "nim >= 2.0.0"\nrequires "happyx"\n`, '.gitignore': 'nimcache/\nmain\n*.exe\n.env.local\n' }),
-  'haskell-scotty': () => ({ 'CHANGELOG.md': '# Revision history\n\n## 0.1.0.0\n\n* First version.\n', '.gitignore': 'dist-newstyle/\n.stack-work/\n.env.local\n' }),
   'c-microhttpd': () => ({ 'include/.gitkeep': '', 'tests/.gitkeep': '', '.gitignore': 'server\n*.o\nbuild/\n.env.local\n' }),
   'cpp-drogon': () => ({ 'controllers/.gitkeep': '', 'filters/.gitkeep': '', 'plugins/.gitkeep': '', 'models/.gitkeep': '', 'views/.gitkeep': '', 'test/.gitkeep': '', '.gitignore': 'build/\n.env.local\n' }),
   'r-plumber': () => ({ 'R/.gitkeep': '', 'tests/testthat/.gitkeep': '', '.gitignore': '.Rhistory\n.RData\n.Rproj.user/\n.env.local\n' }),

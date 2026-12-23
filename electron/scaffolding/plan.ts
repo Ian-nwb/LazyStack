@@ -228,6 +228,11 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
       appEnv += `APP_KEY=base64:${options.randomSecret ? options.randomSecret(32) : 'replace_me'}\nSESSION_DRIVER=file\nCACHE_STORE=file\n`
       appEnvExample += 'APP_KEY=\nSESSION_DRIVER=file\nCACHE_STORE=file\n'
     }
+    if (app.techId === 'zig-jetzig') {
+      // Production builds refuse to start without it.
+      appEnv += `JETZIG_SECRET=${options.randomSecret ? options.randomSecret(32) : 'replace_me'}\n`
+      appEnvExample += 'JETZIG_SECRET=\n'
+    }
     if (app.techId === 'laravel-go') {
       // Its web routes keep the session in an encrypted cookie.
       appEnv += `APP_KEY=base64:${options.randomSecret ? options.randomSecret(32) : 'replace_me'}\n`

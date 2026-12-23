@@ -1,7 +1,9 @@
 /** Chinese framework descriptions for the 中文 UI, keyed by techId. Missing ids fall back to English. */
 export const TECH_DESC_ZH: Record<string, string> = {
   'assembly-nasm': '【实验 / 研究】纯汇编实现、直接调用内核系统调用的裸机 Linux TCP 服务器，容器镜像不到 5MB，供底层学习与实验使用。',
-  'haskell-scotty': '由 GHC 与 Warp 驱动的纯函数式、静态类型、稳健的 Web 服务。',
+  'haskell-scotty': '基于 Scotty 与 Warp 的小型 Haskell Web 服务：Sinatra 风格路由，附进程内 hspec 测试。',
+  'haskell-servant': '类型安全的 Haskell Web API：Servant 用类型描述每个路由，处理函数必须与之匹配。',
+  'zig-jetzig': '实验性的 Zig 全栈框架：基于文件的路由、Zmpl 模板、后台任务与邮件。需要 Zig 0.15.2。',
   'c-microhttpd': '超低延迟的 C 语言服务器，使用 CMake 与 GCC 工具链。',
   'cpp-drogon': '超高性能、非阻塞异步的 C++ Web 应用框架。',
   'zig-http': '基于 Zig 标准库（std.http）的 HTTP 服务，无第三方依赖。',

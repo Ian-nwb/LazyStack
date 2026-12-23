@@ -10,6 +10,7 @@ import { jsFrameworkStarters } from './jsFrameworks'
 import { languageStarters } from './languages'
 import { v2Starters } from './v2'
 import { v3Starters } from './v3'
+import { v5Starters } from './v5'
 import { localRunCommand } from '../runCommands'
 import { TECH_CATALOG } from '../../../../src/data/frameworks'
 
@@ -31,7 +32,8 @@ const STARTERS: Record<string, Starter> = {
   ...jsFrameworkStarters,
   ...languageStarters,
   ...v2Starters,
-  ...v3Starters
+  ...v3Starters,
+  ...v5Starters
 }
 
 /**

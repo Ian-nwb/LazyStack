@@ -22,6 +22,7 @@ import type { CartApp, HostingType, ProjectSettings, SelectedDatabase } from '..
 import { planHosting, resolveGeneratedFiles, suggestHosting } from '../src/utils/hostingPlanner'
 import { renderHostingMarkdown } from '../src/utils/hostingDoc'
 import { upgradeProject } from '../electron/project/upgrade'
+import { importProject } from '../electron/project/importer'
 import { DEV_ORCHESTRATOR_RUNTIME, renderDevOrchestrator } from '../electron/scaffolding/templates/devOrchestrator'
 import { spawn as spawnChild } from 'node:child_process'
 import net from 'node:net'
@@ -646,4 +647,24 @@ test('starters with test files install the test runner those files import', asyn
     }
   }
   assert.deepEqual(missing, [])
+})
+
+// ---------------------------------------------------------------- 4.4.0 starters
+
+test('Scotty, Servant, Jetzig and plain Zig projects import as themselves', async () => {
+  const { getStarterFilesForTech } = await import('../electron/scaffolding/templates/appTemplates')
+  for (const techId of ['haskell-scotty', 'haskell-servant', 'zig-jetzig', 'zig-http']) {
+    const dir = await fsExtra.mkdtemp(path.join(os.tmpdir(), 'lazystack-import-'))
+    try {
+      for (const [file, content] of Object.entries(getStarterFilesForTech(techId, 'app', 3000, 'typescript') as Record<string, string>)) await fsExtra.outputFile(path.join(dir, file), content)
+      const result = await importProject(dir)
+      assert.deepEqual(result.settings?.apps.map(item => item.techId), [techId])
+    } finally { await fsExtra.remove(dir) }
+  }
+})
+
+test('Jetzig gets a session secret, and only the example file is safe to commit', () => {
+  const plan = planOf(settingsWith([app({ techId: 'zig-jetzig', role: 'fullstack', port: 8080 })]))
+  assert.match(fileText(plan, 'api/.env'), /^JETZIG_SECRET=.+$/m)
+  assert.match(fileText(plan, 'api/.env.example'), /^JETZIG_SECRET=$/m)
 })

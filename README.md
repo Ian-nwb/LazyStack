@@ -30,14 +30,14 @@
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 4.3.1.** Repairs seven starters that could not be installed or built: Egg.js, MidwayJS, Kitex, Laravel (Go), Roda, Lynx and Zig. 4.3.0 added the Crow C++ microframework (201 frameworks total). 4.2.0 reached 200 frameworks with Groovy (Spring Boot, Micronaut, Grails), Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal), and completed the Chinese UI, including framework descriptions. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
+**Current version: 4.4.0.** Adds Jetzig (Zig, experimental) and splits Haskell into separate Scotty and Servant starters (203 frameworks total). It is the last version with the classic interface; 5.0 replaces it. 4.3.1 repaired seven starters that could not be installed or built: Egg.js, MidwayJS, Kitex, Laravel (Go), Roda, Lynx and Zig. 4.3.0 added the Crow C++ microframework (201 frameworks total). 4.2.0 reached 200 frameworks with Groovy (Spring Boot, Micronaut, Grails), Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal), and completed the Chinese UI, including framework descriptions. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
 
 ## Download
 
 | Platform | Package |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.3.1.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.3.1/LazyStack-4.3.1.AppImage) |
-| Windows x64 | [`LazyStack.4.3.1.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.3.1/LazyStack.4.3.1.exe) (portable) |
+| Linux x64 | [`LazyStack-4.4.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack-4.4.0.AppImage) |
+| Windows x64 | [`LazyStack.4.4.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack.4.4.0.exe) (portable) |
 | macOS |package not yet available (sponsor me a Macbook for app signature) |
 
 The CLI is on npm: `npx lazystack --help`.
@@ -112,9 +112,9 @@ Based on Flavio Copes's [Where to host your app](https://flaviocopes.com/where-t
 
 ## Supported frameworks, databases and tools
 
-LazyStack ships **201 frameworks** in 41 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 8 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
+LazyStack ships **203 frameworks** in 41 languages, **47 databases and services**, 32 testing tools, 15 architecture layouts, 8 stack presets and 4 reverse proxies. Every framework below generates a framework-native starter with a Dockerfile, a test, a README and a `.gitignore`.
 
-### Frameworks (201)
+### Frameworks (203)
 
 | Language | Frameworks and app types |
 | --- | --- |
@@ -133,8 +133,10 @@ LazyStack ships **201 frameworks** in 41 languages, **47 databases and services*
 | Swift | SwiftUI Apple Client (desktop/mobile), Swift (Vapor 4) (backend), Swift (Hummingbird 2) (backend) |
 | C++ | C++ (Drogon Framework) (backend), C++ (Crow) (backend) |
 | Goose | Goose (Vanilla) (worker), Goose (HTTP) (backend, experimental) |
+| Haskell | Haskell (Scotty) (backend), Haskell (Servant) (backend) |
 | HTML / CSS / JS | Vanilla HTML5 / CSS3 / JS (frontend), HTMX + Modern Web (frontend) |
 | R | R (Plumber API) (backend), R (Shiny) (full-stack) |
+| Zig | Zig (std.http) (backend), Zig (Jetzig) (full-stack, experimental) |
 | ArkTS | ArkUI (HarmonyOS) (desktop/mobile) |
 | Assembly | Assembly (x86_64 NASM) (backend, experimental) |
 | Bash | Bash Shell Worker / CLI Service (worker) |
@@ -146,7 +148,6 @@ LazyStack ships **201 frameworks** in 41 languages, **47 databases and services*
 | Erlang | Erlang (Cowboy) (backend) |
 | F# | F# (Giraffe) (backend) |
 | Gleam | Gleam (Wisp) (backend) |
-| Haskell | Haskell (Scotty / Servant) (backend) |
 | Julia | Julia (Genie.jl) (backend) |
 | Lua | Lua (OpenResty / Lapis) (backend) |
 | MoonBit | MoonBit (worker) |
@@ -158,7 +159,6 @@ LazyStack ships **201 frameworks** in 41 languages, **47 databases and services*
 | SQL | SQL Migration & Seeder Service (worker) |
 | V | V (veb) (backend) |
 | Visual Basic | Visual Basic (ASP.NET Core) (backend) |
-| Zig | Zig (std.http) (backend) |
 
 ### Databases, brokers and cloud services (47)
 

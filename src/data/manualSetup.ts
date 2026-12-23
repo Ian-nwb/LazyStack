@@ -135,9 +135,15 @@ export function getAppManualSetup(app: Pick<CartApp, 'techId' | 'folderName' | '
         steps: ['Use Linux on x86_64 (or the Docker service) and install `nasm` and `binutils`.', 'Run `make run`.']
       }
     case 'haskell-scotty':
+    case 'haskell-servant':
       return {
         reason: 'Cabal needs a package index before the first build.',
-        steps: ['Install GHC and cabal with GHCup (https://www.haskell.org/ghcup/).', 'Run `cabal update`, then `cabal run`.']
+        steps: ['Install GHC and cabal with GHCup (https://www.haskell.org/ghcup/).', 'Run `cabal update`, then `cabal run server`.']
+      }
+    case 'zig-jetzig':
+      return {
+        reason: 'Jetzig is experimental and builds only with Zig 0.15.2, which is older than the Zig most package managers install.',
+        steps: ['Install that version for this app only: run `mise install` in its folder (https://mise.jdx.dev), or download it from https://ziglang.org/download/.', `Run \`zig build run -- --port ${app.port || 8080}\`.`]
       }
     case 'nim-happyx':
       return { reason: 'HappyX is installed with Nimble.', steps: ['Run `nimble install happyx`.', 'Run `nim c -r main.nim`.'] }
