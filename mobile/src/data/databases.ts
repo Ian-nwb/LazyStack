@@ -240,4 +240,5 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Check tokens in your services with the public keys; do not call Keycloak each time.', 'Keep access tokens short, about 5 minutes.', 'Use a real database and start mode in production.', 'Keep the realm as an exported file in Git.'],
     services: 'One identity provider for all services. Pass the user\'s token along and check it in each.', cap: assumed(15, 15, 'core', { ms: 60 })
   },
+  mailpit: { use: 'Catching all mail in development, so nobody gets a test message.', concurrency: 'Made for development. Not a mail server.', tips: ['Open its web page to see each mail.', 'Use its API in tests to check that a mail was sent.'], services: 'Let all services send to the same Mailpit in development.' },
 }
