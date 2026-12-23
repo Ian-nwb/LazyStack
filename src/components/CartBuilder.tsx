@@ -3,6 +3,7 @@ import { X, Plus, Trash2, Copy, ArrowUp, ArrowDown, Server, Monitor, Check, Aler
 import { CartApp, AppRole, SelectedDatabase, FolderStructureConfig } from '../types'
 import { TECH_CATALOG, isHostOnlyTech } from '../data/frameworks'
 import { validateFolderName } from '../utils/pathValidation'
+import { auditTools } from '../utils/host'
 import { TechIcon } from './TechIcon'
 import { ServiceOptionsPanel } from './ServiceOptionsPanel'
 import { useI18n, useTr } from '../i18n'
@@ -31,16 +32,9 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
   const [installNotification, setInstallNotification] = useState<{ text: string; type: 'success' | 'error' } | null>(null)
 
   // Fetch host binary status
-  const fetchAudit = async () => {
+  const fetchAudit = async (refresh = false) => {
     try {
-      let results: any[] = []
-      if (window.electronAPI?.auditEnvironment) {
-        results = await window.electronAPI.auditEnvironment()
-      } else {
-        // Query live host environment audit from Vite dev server API
-        const response = await fetch('/api/audit')
-        results = await response.json()
-      }
+      const results = await auditTools(refresh)
 
       if (Array.isArray(results)) {
         const map: Record<string, { installed: boolean; version?: string }> = {}
@@ -82,7 +76,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
           text: res.message || `Successfully installed ${label} and added to PATH!`,
           type: 'success'
         })
-        await fetchAudit()
+        await fetchAudit(true)
       } else {
         setInstallNotification({
           text: res?.message || `Failed to install ${label}`,

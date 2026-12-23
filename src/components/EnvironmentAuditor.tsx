@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { auditTools } from '../utils/host'
 import { CheckCircle2, AlertCircle, RefreshCw, Download, ShieldAlert } from 'lucide-react'
 import { BinaryAudit } from '../../electron/environment/auditor'
 import { useI18n, useTr } from '../i18n'
@@ -11,21 +12,11 @@ export const EnvironmentAuditor: React.FC = () => {
   const [installingId, setInstallingId] = useState<string | null>(null)
   const [statusMessage, setStatusMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null)
 
-  const runAudit = async () => {
+  const runAudit = async (refresh = false) => {
     setLoading(true)
-    setStatusMessage(null)
     try {
-      if (window.electronAPI?.auditEnvironment) {
-        const results = await window.electronAPI.auditEnvironment()
-        setAudits(results)
-      } else {
-        // Query real host environment audit from Vite dev server API
-        const response = await fetch('/api/audit')
-        const results = await response.json()
-        if (Array.isArray(results)) {
-          setAudits(results)
-        }
-      }
+      const results = await auditTools(refresh)
+      if (Array.isArray(results)) setAudits(results as typeof audits)
     } catch (err: any) {
       console.error('Audit error:', err)
       setStatusMessage({ text: `Host audit failed: ${err.message || 'Unable to scan host environment'}`, type: 'error' })
@@ -57,7 +48,7 @@ export const EnvironmentAuditor: React.FC = () => {
 
       if (res?.success) {
         setStatusMessage({ text: res.message, type: 'success' })
-        await runAudit()
+        await runAudit(true)
       } else {
         setStatusMessage({ text: res?.message || 'Installation failed', type: 'error' })
       }
@@ -85,7 +76,7 @@ export const EnvironmentAuditor: React.FC = () => {
         </div>
 
         <button
-          onClick={runAudit}
+          onClick={() => void runAudit(true)}
           disabled={loading}
           className="px-3.5 py-2 bg-surface-850 hover:bg-surface-800 text-zinc-200 rounded-lg border border-surface-700 transition flex items-center gap-1.5 text-[13px] font-semibold cursor-pointer"
         >
