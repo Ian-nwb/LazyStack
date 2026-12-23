@@ -256,4 +256,5 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     services: 'Replaces home-made sagas: one workflow calls each service and undoes steps on failure.', cap: assumed(200, 200, 'instance', { ms: 10 })
   },
   'firebase-emulator': { use: 'Building on Firebase offline and free.', concurrency: 'For development only.', tips: ['Test your security rules here.', 'Save data between runs with --export-on-exit.'], services: 'Point all apps at the emulator with environment variables.' },
+  'supabase-local': { use: 'The whole of Supabase on your machine, started with its CLI.', concurrency: 'About ten containers, so it needs some 4 GB of memory.', tips: ['Keep changes as migrations with supabase db diff.', 'Fill test data with seed.sql.'], services: 'Use it to test row-level security before you deploy.', cap: { ...PG_CAP, basis: 'assumed', why: 'Assumed equal to PostgreSQL, which does the work.' } },
 }
