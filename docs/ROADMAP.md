@@ -10,12 +10,12 @@ the template format.
 
 ## Shipped in 2.1.0: hosting planner, new logo, `lazystack upgrade`, `lazystack dev` dashboard
 
-Full plan: [docs/roadmap/v2.1.0.md](docs/roadmap/v2.1.0.md).
+Full plan: [docs/roadmap/v2.1.0.md](roadmap/v2.1.0.md).
 
 ### New logo and app icon
 **Proposal.** A black-and-white mark (two stack chevrons under a 2×2 plan grid) replaces the
 current logo in the app header, the desktop app icon and the showcase. No color anywhere.
-Reference: [docs/roadmap/v2.1.0-icon.png](docs/roadmap/v2.1.0-icon.png).
+Reference: [docs/roadmap/v2.1.0-icon.png](roadmap/v2.1.0-icon.png).
 
 ### Hosting planner
 **Proposal.** Suggest what kind of hosting each app needs (static/CDN, serverless, BaaS, PaaS,
@@ -67,7 +67,7 @@ the URL on the PR. The environment is torn down when the PR closes.
 
 # Shipped in 3.0.0
 
-28 frameworks (Strapi, Payload, Directus, Laravel + Inertia/Livewire, CodeIgniter, CakePHP, Jakarta EE, Vaadin, Vert.x, Spring Boot in Kotlin, Android/Jetpack Compose, Compose Multiplatform, Nitro, hapi, Feathers, Ember, Quart, Falcon, aiohttp, Bottle, Beego, Iris, Loco, Warp, Salvo, Hanami, Roda), 170 in total, real JavaScript variants, a startup screen and a black-and-white app theme. See the [changelog](CHANGELOG.md).
+28 frameworks (Strapi, Payload, Directus, Laravel + Inertia/Livewire, CodeIgniter, CakePHP, Jakarta EE, Vaadin, Vert.x, Spring Boot in Kotlin, Android/Jetpack Compose, Compose Multiplatform, Nitro, hapi, Feathers, Ember, Quart, Falcon, aiohttp, Bottle, Beego, Iris, Loco, Warp, Salvo, Hanami, Roda), 170 in total, real JavaScript variants, a startup screen and a black-and-white app theme. See the [changelog](../CHANGELOG.md).
 
 # Next (3.x): projects that are known to work, and keep working
 

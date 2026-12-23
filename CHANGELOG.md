@@ -123,7 +123,7 @@ The last release with the classic interface. 5.0 replaces it; blueprints and pro
   - **Mobile / Cross-platform (host-only)**: Tencent **Hippy** (`hippy-app`), HarmonyOS **ArkUI** (`arkui-app`, ArkTS), ByteDance **Lynx** (`lynx-app`, ReactLynx)
   - **Laravel**: **Laravel (Go)** (`laravel-go`), **Laravel (Rust)** (`laravel-rust`)
 - **Simplified Chinese UI localization** in the Electron desktop app (starts in English, with an `EN / 中文` toggle in the header).
-- **Chinese README** ([`README.zh-CN.md`](README.zh-CN.md)) linked from [`README.md`](README.md).
+- **Chinese README** ([`README.zh-CN.md`](docs/README.zh-CN.md)) linked from [`README.md`](README.md).
 - Updated the showcase site (`showcase/index.html`) for v4.0.0 and 189 frameworks.
 
 ## [3.0.4] - 2026-12-12
