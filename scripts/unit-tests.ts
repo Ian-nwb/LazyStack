@@ -361,7 +361,7 @@ test('upgrade: three-way merge of template changes into a generated project', as
     assert.match(await read(readme), /<<<<<<< yours\n# my own first line\n=======\n/)
     assert.equal(action('docs/hosting.md'), 'created')
     assert.ok((await read('.env')).includes('MY_SECRET=keep-me'), '.env keeps the user\'s keys and secrets')
-    assert.equal(JSON.parse(await read('lazystack.json')).$generator, (await import('../package.json')).default.version)
+    assert.equal(JSON.parse(await read('lazystack.json')).$generator, (await import('../packages/cli/package.json')).default.version)
     assert.ok(result.backupDir && await fsExtra.pathExists(path.join(project, result.backupDir, apiDocker)), 'originals are backed up')
 
     // Recorded version means a second run has nothing to do.
