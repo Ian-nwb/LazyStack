@@ -106,4 +106,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Write batches of about 5,000 lines.', 'Keep ids out of tags; too many series use up memory.', 'Set how long each bucket keeps data.', 'Downsample old data with tasks.'],
     services: 'Send metrics through one collector such as Telegraf, not from each service.', cap: assumed(200, 1000)
   },
+  timescaledb: {
+    use: 'Time series inside Postgres, with normal SQL and joins.',
+    concurrency: 'The same as Postgres. Data is split into chunks by time, so recent writes stay quick.',
+    tips: ['Choose a chunk size so recent chunks fit in memory.', 'Compress old chunks.', 'Use continuous aggregates for dashboards.', 'Set a retention policy.'],
+    services: 'One database for both business data and time series keeps small systems simple.', cap: { ...PG_CAP, basis: 'assumed', why: 'Assumed equal to PostgreSQL, which it extends.' }
+  },
 }
