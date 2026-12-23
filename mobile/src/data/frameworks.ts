@@ -222,5 +222,16 @@ export const FRAMEWORK_NOTES: Record<string, FrameworkNote> = {
   vitepress: f('static', 'Quick Markdown docs with Vue where needed.', ['Use the local search before you add a service.', 'Set lastUpdated for trust.'], 'Fits in the repository next to the code it explains.'),
   'astro-starlight': f('static', 'Documentation that is quick and accessible from the start.', ['Sidebars can be made from folders.', 'Change components by overriding them.'], 'A good home for an API and service handbook.'),
 
+  // Desktop, mobile and extensions
+  'tauri-app': f('device', 'Small desktop and mobile apps with a web interface and a Rust core.', ['Allow only the commands and folders you need in capabilities.', 'Run slow commands as async.', 'Test on each system; the web view differs.'], 'Keep secrets and heavy work in the Rust side or on your server.'),
+  'electron-app': f('device', 'Desktop apps in JavaScript that look the same everywhere.', ['Keep contextIsolation on and expose little in the preload.', 'Never block the main process.', 'Load modules late for a faster start.'], 'Update clients with electron-updater; they still need a stable API.'),
+  'react-native-expo': f('device', 'Native Android and iOS apps for teams that know React.', ['Use FlashList or a well-set FlatList.', 'Run animations with Reanimated on the UI thread.', 'Test a release build on a cheap Android phone.', 'Small fixes can go out with EAS Update.'], 'Use one API address and version it; old app versions stay around.'),
+  'ionic-framework': f('device', 'Mobile apps with web technology and native-looking components.', ['Use virtual scrolling.', 'Unsubscribe when a page leaves the view.'], 'The same code is also a web app on the same API.'),
+  'capacitor-app': f('device', 'Turning an existing web app into a mobile app.', ['Bundle the files instead of loading a remote site.', 'Run npx cap sync after each change.'], 'Keep one web codebase and one API.'),
+  'wxt-extension': f('device', 'Browser extensions for Chrome, Firefox and Edge from one project.', ['The background worker stops when idle; keep state in storage.', 'Ask for few permissions.'], 'Call your API from the background script, not from the page.'),
+  'hippy-app': f('device', 'React or Vue apps on Android and iOS with Tencent\'s native renderer.', ['Use its ListView with cell reuse.', 'Keep calls over the bridge few.'], 'A client; use one API gateway.'),
+  'lynx-app': f('device', 'Native mobile interfaces from React-style code, by ByteDance.', ['Run gesture code on the main thread with its directive.', 'Use list for long content.'], 'A client; use one API gateway.'),
+  'arkui-app': f('device', 'Native apps for HarmonyOS.', ['Use LazyForEach with component reuse.', 'Keep state close to where it is shown.'], 'A client; share the API with your other apps.'),
+
 
 }
