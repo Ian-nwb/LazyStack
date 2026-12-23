@@ -173,4 +173,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
 figures: [{ value: '12.5K/s', label: 'simple operations per physical core that its makers tell you to expect, at least', ...SCYLLA }],
     cap: { r: 12500, w: 12500, per: 'core', basis: 'published', why: '12,500 simple operations per second and physical core (ScyllaDB documentation). A cloud vCPU is usually half a core.' }
   },
+  cockroachdb: {
+    use: 'SQL that survives the loss of a server or region.',
+    concurrency: 'Transactions are strictly isolated and spread over nodes. A conflict gives a retry error (40001) that your code must handle.',
+    tips: ['Use UUID keys; a growing number puts all writes on one node.', 'Keep transactions small and retry on 40001.', 'Each write waits for a majority of nodes, so keep them close.'],
+    services: 'Speaks the Postgres protocol, so most drivers work. Worth it when you need several regions.', cap: assumed(2500, 800, 'core', { ms: 2 })
+  },
 }
