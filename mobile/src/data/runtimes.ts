@@ -83,6 +83,13 @@ export const RUNTIMES = {
     tips: ['Use async all the way down, and never call .Result on a task.', 'Create HTTP clients with IHttpClientFactory.', 'Add AsNoTracking() to read-only EF Core queries.', 'Publish in Release mode before you measure.', 'Accept a CancellationToken and pass it on.'],
     services: 'Fast, with built-in health checks, gRPC and OpenTelemetry. Containers of about 100 MB are normal.', slots: null
   },
+  php: {
+    name: 'PHP-FPM workers', model: 'A pool of processes; each one handles one request, then starts fresh.',
+    how: 'PHP-FPM keeps a set of worker processes. Each request takes one worker, builds the app from zero and throws it away after. Nothing leaks between requests, and nothing is remembered.',
+    limit: 'pm.max_children. When every worker is busy, new requests wait in a queue.',
+    tips: ['Turn on OPcache; it is the biggest single gain.', 'Set pm.max_children to free memory ÷ memory per worker.', 'Keep an app booted between requests with FrankenPHP, Swoole or RoadRunner.', 'Send slow work to a queue worker.', 'Run composer install --no-dev -o for production.'],
+    services: 'Each instance needs a web server and FPM, or FrankenPHP, which is both. Outgoing calls block a worker, so keep timeouts short.', slots: 5, slotsWhy: 'an assumed 5 PHP-FPM workers per core; yours is pm.max_children'
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
