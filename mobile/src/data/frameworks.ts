@@ -131,5 +131,16 @@ export const FRAMEWORK_NOTES: Record<string, FrameworkNote> = {
   'python-taichi': f('job', 'Physics, graphics and number work that Python is too slow for. It compiles to the CPU or GPU.', ['Put the heavy loops in @ti.kernel functions; the outermost loop runs in parallel.', 'Copy data to Python rarely.'], 'Run it as a worker behind a queue, on a machine with a GPU.'),
   'mkdocs-material': f('static', 'Project documentation in Markdown with very good search.', ['Use strict mode in CI to catch broken links.', 'Turn on navigation.instant for quick page changes.'], 'One docs site for all services helps more than one per service.'),
 
+  // PHP
+  'fullstack-laravel': f('php', 'Complete PHP products: auth, queues, mail, ORM and a large community.', ['Run php artisan optimize when you deploy.', 'Use Octane to keep the app in memory: measured at about twice the speed with FrankenPHP.', 'Stop repeated queries with with(), and turn on preventLazyLoading in development.', 'Use Horizon to watch Redis queues.'], 'Start as one app with queues. When you split, share events through a broker, not through the database.'),
+  'php-symfony': f('php', 'Large PHP systems that must last, built from reusable components.', ['Run composer dump-env prod and warm the cache.', 'Use Messenger for async work.', 'Measured about 5 times faster on Swoole than on FPM.'], 'Messenger connects services over RabbitMQ, Redis or SQS.'),
+  'php-slim': f('php', 'Small PHP APIs with standard PSR-7 middleware.', ['Turn on the route cache for production.', 'Add a container for shared objects.'], 'The PHP choice for a small service. Add only what you need.'),
+  'php-codeigniter': f('php', 'Simple PHP apps with a gentle learning curve.', ['Set CI_ENVIRONMENT=production.', 'Use query builder caching for heavy pages.'], 'Better for one app on simple hosting.'),
+  'php-cakephp': f('php', 'Data-driven PHP apps with code made for you.', ['Create code with bin/cake bake.', 'Use contain() to load relations.', 'Turn debug off in production.'], 'Best as one complete app. Put shared parts in plugins before you think about services.'),
+  'php-phalcon': f('php', 'PHP with the framework as a C extension.', ['The extension must match your PHP version; check before you upgrade.', 'Use the Micro app for APIs: measured at twice the full version.'], 'Good for a quick small API, if you control the servers.'),
+  'php-laravel-inertia': f('php', 'Laravel with React pages and no separate API.', ['Send only the props a page needs; they are visible in the page.', 'Use partial reloads and deferred props.', 'Split pages with lazy imports.'], 'A mobile app will need real API routes; plan them early.', 'fullstack-laravel'),
+  'php-laravel-livewire': f('php', 'Interactive Laravel pages without writing JavaScript.', ['Each action is a request; use wire:model.blur for fields.', 'Use lazy components for slow parts.', 'Keep public properties small.'], 'Every click reaches the server, so watch latency for users far away.', 'fullstack-laravel'),
+  'php-wordpress': f('php', 'Blogs, shops and sites that non-developers edit.', ['Use a page cache; most visitors then never reach PHP.', 'Add Redis as object cache.', 'Each plugin costs time and risk. Remove those you do not use.'], 'Run it as its own content service and read it over the REST API.'),
+
 
 }
