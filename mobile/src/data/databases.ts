@@ -269,4 +269,5 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['You pay per document read; design lists with that in mind.', 'Write security rules first.', 'Spread counters over several documents.'],
     services: 'Cloud Functions react to changes. Keep other logic in your own API to stay free to move.', cap: assumed(10000, 5000, 'instance', { ms: 20 })
   },
+  planetscale: { use: 'Hosted MySQL that changes its tables without downtime.', concurrency: 'Built on Vitess, which holds very many connections for MySQL.', tips: ['Use branches and deploy requests for table changes.', 'Read its query insights each week.', 'Foreign keys need to be turned on.'], services: 'One database per service, with branches for tests.', cap: { r: 15400, w: 3800, per: 'core', basis: 'assumed', primary: true, ms: 3, why: 'Assumed equal to MySQL. Your plan sets the real limit.' } },
 }
