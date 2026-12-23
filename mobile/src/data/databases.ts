@@ -126,4 +126,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     figures: [{ value: '1,261/s', label: 'searches at 0.95 precision or better, 1M OpenAI vectors, 100 clients', ...QDRANT }, { value: '1.64 ms', label: 'mean time with one client on the same data', ...QDRANT }],
     cap: { r: 1260, w: 1000, per: 'instance', basis: 'published', ms: 1.6, why: '1,261 searches per second on 1 million vectors (Qdrant\'s own benchmark). Writes are assumed.' }
   },
+  meilisearch: {
+    use: 'Search as you type for apps and shops, ready in minutes.',
+    concurrency: 'Searches run in parallel. Changes to an index go through a queue, one batch after another.',
+    tips: ['Set searchable and filterable attributes before you add documents.', 'Send documents in large batches.', 'Use tenant tokens for per-user limits; never give the master key to a browser.'],
+    services: 'Fill it from events or a job. Your main database stays the source of truth.', cap: assumed(100, 50)
+  },
 }
