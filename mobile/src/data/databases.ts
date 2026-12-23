@@ -187,4 +187,11 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     figures: [{ value: '2.02M/s', label: 'records of 100 bytes written, 3 machines, 3 copies each (async)', ...KAFKA }, { value: '2 ms', label: 'typical end-to-end delay in the same test, 14 ms at p99.9', ...KAFKA }],
     cap: { r: 670000, w: 670000, per: 'instance', basis: 'published', ms: 2, why: '2,024,032 records per second on three machines (LinkedIn, 2014).' }
   },
+  redpanda: {
+    use: 'Kafka\'s API without the JVM: quick to start and easy to run.',
+    concurrency: 'One thread per core, each with its own partitions.',
+    tips: ['Kafka clients and tools work as they are.', 'Use fast NVMe disks; it writes safely by default.', 'Check the licence (BSL) for your use.'],
+    services: 'Nice for development, since one small container is enough.',
+    cap: { r: 670000, w: 670000, per: 'instance', basis: 'assumed', ms: 2, why: 'Assumed equal to one Kafka broker.' }
+  },
 }
