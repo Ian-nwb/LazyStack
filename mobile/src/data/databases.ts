@@ -263,4 +263,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Turn on row-level security for every table; the anon key is public.', 'Index the columns your policies use.', 'Wrap auth.uid() in a select in policies, which is much quicker.'],
     services: 'Good as the backend of one product. Add your own services with the service key on the server only.', cap: { ...PG_CAP, basis: 'assumed', ms: 5, why: 'Assumed equal to PostgreSQL. Your plan sets the real limit.' }
   },
+  firebase: {
+    use: 'Mobile and web apps with realtime data, logins and push messages and no server.',
+    concurrency: 'Scales by itself. One document takes about one lasting write per second.',
+    tips: ['You pay per document read; design lists with that in mind.', 'Write security rules first.', 'Spread counters over several documents.'],
+    services: 'Cloud Functions react to changes. Keep other logic in your own API to stay free to move.', cap: assumed(10000, 5000, 'instance', { ms: 20 })
+  },
 }
