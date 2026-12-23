@@ -132,4 +132,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Set searchable and filterable attributes before you add documents.', 'Send documents in large batches.', 'Use tenant tokens for per-user limits; never give the master key to a browser.'],
     services: 'Fill it from events or a job. Your main database stays the source of truth.', cap: assumed(100, 50)
   },
+  typesense: {
+    use: 'Quick, typo-tolerant search with simple clustering.',
+    concurrency: 'Holds the index in memory and searches on several threads.',
+    tips: ['Plan memory at 2 to 3 times the size of the fields you search.', 'Give the schema by hand for steady results.', 'Use scoped keys in the browser.'],
+    services: 'Run three nodes for high availability. Fill it from your main database.',
+    figures: [{ value: '104/s', label: 'searches on 2.2M recipes with 4 vCPU, 11 ms on average', ...TYPESENSE }, { value: '46/s', label: 'searches on 28M books with 4 vCPU, 28 ms on average', ...TYPESENSE }],
+    cap: { r: 26, w: 100, per: 'core', basis: 'published', ms: 11, why: '104 searches per second on 4 vCPU with 2.2 million records (Typesense README). Smaller data is much quicker.' }
+  },
 }
