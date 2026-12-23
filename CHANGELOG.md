@@ -5,6 +5,18 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.4.0] - 2026-12-23
+
+The last release with the classic interface. 5.0 replaces it; blueprints and projects made with 4.4 open in 5.0.
+
+### Added
+- **Jetzig** (`zig-jetzig`), an experimental full-stack Zig framework: file-based routes, Zmpl templates and a smoke check that runs in the Docker build. It pins Zig 0.15.2, the version Jetzig supports.
+- **Haskell (Servant)** (`haskell-servant`): a type-safe API with an in-process hspec test (203 frameworks in total).
+
+### Changed
+- "Haskell (Scotty / Servant)" is split in two. The id `haskell-scotty` stays with Scotty, so existing blueprints keep working. Its starter is now a full Cabal project with `/health`, `PORT` support and a test.
+- The importer tells Scotty, Servant, Jetzig and plain Zig projects apart.
+
 ## [4.3.1] - 2026-12-23
 
 ### Fixed

@@ -1,5 +1,10 @@
 # LazyStack CLI changelog
 
+## 4.4.0
+
+- Added Jetzig (`zig-jetzig`, experimental) and Haskell Servant (`haskell-servant`), 203 frameworks in total.
+- `haskell-scotty` is now Scotty only, with a health route and a test. `import` tells Scotty and Servant projects apart.
+
 ## 4.3.1
 
 - Fixed seven starters that could not be installed or built: Egg.js, MidwayJS, Kitex, Laravel (Go), Roda, Lynx and Zig.
