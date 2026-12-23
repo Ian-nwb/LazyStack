@@ -39,6 +39,9 @@ jobs:
       - name: Unit tests (installer helpers, generator invariants)
         run: npm run test:unit
 
+      - name: Mobile app (wiki coverage, stack calculator, build)
+        run: npm run mobile:test && npm run mobile:build
+
       - name: Verify README catalog matches the data files
         run: npm run docs:catalog -- --check
 
