@@ -20,6 +20,13 @@ export const RUNTIMES = {
     tips: ['Run one process per core: node:cluster, PM2, or one container per core.', 'Never use the *Sync functions while serving requests.', 'Start independent queries together with Promise.all instead of awaiting them one by one.', 'Move image, PDF and hashing work to worker_threads or a queue.', 'Reuse connections: one database pool per process, created at start.'],
     services: 'Starts fast and is small, so it suits many small services. Give each one its own pool, and set a timeout on every call to another service with AbortSignal.timeout.', slots: null
   },
+  bun: {
+    name: 'Bun event loop', model: 'One thread takes every request, on a faster HTTP server than Node\'s.',
+    how: 'Bun works like Node: one JavaScript thread, and waiting costs nothing. Its HTTP server is native code, so less time goes into each request before your code runs.',
+    limit: 'CPU work in JavaScript, as with Node. One process uses one core unless you start more.',
+    tips: ['Start several processes on the same port with reusePort: true (Linux).', 'Check that your npm packages work on Bun before you commit to it, above all native ones.', 'Use the built-in SQL and SQLite clients before adding packages.', 'Keep slow CPU work in Workers.'],
+    services: 'Quick to start and small in memory, which helps when services scale up and down often.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
