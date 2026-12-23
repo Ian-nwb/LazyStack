@@ -257,4 +257,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
   },
   'firebase-emulator': { use: 'Building on Firebase offline and free.', concurrency: 'For development only.', tips: ['Test your security rules here.', 'Save data between runs with --export-on-exit.'], services: 'Point all apps at the emulator with environment variables.' },
   'supabase-local': { use: 'The whole of Supabase on your machine, started with its CLI.', concurrency: 'About ten containers, so it needs some 4 GB of memory.', tips: ['Keep changes as migrations with supabase db diff.', 'Fill test data with seed.sql.'], services: 'Use it to test row-level security before you deploy.', cap: { ...PG_CAP, basis: 'assumed', why: 'Assumed equal to PostgreSQL, which does the work.' } },
+  supabase: {
+    use: 'Postgres with logins, storage and realtime, ready in minutes.',
+    concurrency: 'Postgres underneath. Use the pooler address from serverless code.',
+    tips: ['Turn on row-level security for every table; the anon key is public.', 'Index the columns your policies use.', 'Wrap auth.uid() in a select in policies, which is much quicker.'],
+    services: 'Good as the backend of one product. Add your own services with the service key on the server only.', cap: { ...PG_CAP, basis: 'assumed', ms: 5, why: 'Assumed equal to PostgreSQL. Your plan sets the real limit.' }
+  },
 }
