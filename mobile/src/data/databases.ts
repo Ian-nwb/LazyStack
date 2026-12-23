@@ -112,4 +112,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Choose a chunk size so recent chunks fit in memory.', 'Compress old chunks.', 'Use continuous aggregates for dashboards.', 'Set a retention policy.'],
     services: 'One database for both business data and time series keeps small systems simple.', cap: { ...PG_CAP, basis: 'assumed', why: 'Assumed equal to PostgreSQL, which it extends.' }
   },
+  pgvector: {
+    use: 'Search by meaning next to your normal data, without a second database.',
+    concurrency: 'The same as Postgres. Searches use much CPU, so limit how many run together.',
+    tips: ['Use an HNSW index and raise ef_search for better matches.', 'Load data first and build the index after, with more maintenance_work_mem.', 'Use halfvec to halve the size.', 'Filters run after the index; use iterative scans if you get too few rows.'],
+    services: 'Good up to some millions of vectors. Move to a vector database if search slows down the rest.', cap: assumed(120, 200, 'core', { primary: true, ms: 5 })
+  },
 }
