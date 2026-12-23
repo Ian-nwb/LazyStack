@@ -1,7 +1,11 @@
-import appPackage from '../../package.json'
+import cliPackage from '../../packages/cli/package.json'
 
-/** Version of LazyStack that is running, recorded in every generated `lazystack.json` as `$generator`. */
-export const GENERATOR_VERSION: string = appPackage.version
+/**
+ * Version of the CLI that writes the same files as this build, recorded in every generated
+ * `lazystack.json` as `$generator`. `upgrade` runs it from npm, so it must be a published version:
+ * raise it whenever generated files change, and leave it alone for releases that skip npm.
+ */
+export const GENERATOR_VERSION: string = cliPackage.version
 
 /** Metadata keys in an embedded `lazystack.json` that are not part of `ProjectSettings`. */
 export interface BlueprintMeta {
