@@ -1,25 +1,28 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Bot, Box, Boxes, Brain, Building2, Cable, Check, CircleAlert, Clock, Cloud, CloudLightning, CloudOff, Coffee, Coins, Copy, CreditCard, Database, FlaskConical, Globe, GraduationCap, HardDrive, HardHat, House, Layers, Lock, Megaphone, Minus, Moon, Network, Plug, Plus, Radio, SatelliteDish, Search, Server, ServerCog, Shield, ShieldAlert, Shuffle, Signal, SignalLow, Smartphone, Split, Sprout, TrendingUp, TriangleAlert, Unplug, UserCog, Users, Waypoints, Wifi, Wrench, X, Zap, ZapOff, type LucideIcon } from 'lucide-react'
+import { Activity, Bot, Box, Boxes, Brain, Building2, Cable, Check, CircleAlert, Clock, Cloud, CloudLightning, CloudOff, Coffee, Coins, Copy, CreditCard, Database, FlaskConical, Globe, GraduationCap, HardDrive, HardHat, House, KeyRound, Layers, Lock, Megaphone, MessageSquare, Minus, Moon, Network, Plug, Plus, Radio, RadioTower, Rocket, SatelliteDish, Search, Server, ServerCog, Shield, ShieldAlert, Shuffle, Signal, SignalLow, Smartphone, Split, Sprout, TrendingUp, TriangleAlert, Unplug, UserCog, Users, Waypoints, Wifi, Wrench, X, Zap, ZapOff, type LucideIcon } from 'lucide-react'
 import logos from './data/logos.json'
 import type { Basis, NodeKind } from './engine'
 import { dbById } from './engine'
 import { conditionById, groupById, netById, type Icon } from './data/environment'
 import type { Host } from './data/hosts'
+import { serviceById, type ServiceGroup } from './data/services'
 
-export { nf, percent, rate, short, time } from './format'
+export { brief, nf, percent, rate, short, time } from './format'
 import { nf } from './format'
 
 const LOGOS = logos as Record<string, string>
 const DB_ICON: Record<string, LucideIcon> = { cache: Zap, 'message-broker': Waypoints, search: Search, storage: HardDrive, vector: Brain, ai: Brain, auth: Shield, devtools: Wrench, observability: Layers, workflow: Split, baas: Cloud, 'cloud-db': Cloud }
-const DARK = /^(rust|denojs|django|flask|nextjs|astro|symfony|bash|lua|erlang|nimble|crystal|markdown|perl|express|fastify|goose)-|^(apachekafka)-|^(ollama|temporal|planetscale|keycloak|vercel|railway|render|flydotio|ovh|scaleway|heroku|amazonwebservices)-/
+const DARK = /^(rust|denojs|django|flask|nextjs|astro|symfony|bash|lua|erlang|nimble|crystal|markdown|perl|express|fastify|goose)-|^(apachekafka)-|^(ollama|temporal|planetscale|keycloak|vercel|railway|render|flydotio|ovh|scaleway|heroku|amazonwebservices)-|^(resend|paypal|pusher|livekit|mapbox|sentry|betterstack|posthog|datadog|cloudinary|algolia)-/
+const SERVICE_ICON: Record<ServiceGroup, LucideIcon> = { edge: Globe, gate: Split, files: HardDrive, login: KeyRound, message: MessageSquare, money: CreditCard, live: RadioTower, find: Search, watch: Activity, ship: Rocket }
 
 const AROUND: Record<Icon, LucideIcon> = { users: Users, phone: Smartphone, office: Building2, school: GraduationCap, field: HardHat, globe: Globe, plug: Plug, sensor: Radio, bot: Bot, admin: UserCog, cable: Cable, wifi: Wifi, crowd: Coffee, signal: Signal, weak: SignalLow, satellite: SatelliteDish, mix: Shuffle, sale: Megaphone, growth: TrendingUp, clock: Clock, moon: Moon, power: ZapOff, line: Unplug, attack: ShieldAlert, coin: Coins, offline: CloudOff, lock: Lock, card: CreditCard, learn: Sprout, storm: CloudLightning }
 
 /** Brand logo when there is one, otherwise a line icon for the kind of thing it is. */
 export function Logo({ id, kind, size = 22 }: { id: string; kind: NodeKind | 'test' | 'layout'; size?: number }) {
-  const file = LOGOS[id]
-  if (file && (kind === 'tech' || kind === 'db' || kind === 'proxy')) return <img src={`./logos/${file}`} alt="" width={size} height={size} draggable={false} className={`shrink-0 object-contain ${DARK.test(file) ? 'logo-dark' : ''}`} style={{ width: size, height: size }} />
-  const Icon = kind === 'users' || kind === 'net' || kind === 'env' ? AROUND[(kind === 'users' ? groupById : kind === 'net' ? netById : conditionById).get(id)?.icon ?? 'users'] : kind === 'proxy' ? Network : kind === 'test' ? FlaskConical : kind === 'layout' ? Boxes : kind === 'db' ? DB_ICON[dbById.get(id)?.category || ''] || Database : Box
+  const service = kind === 'svc' ? serviceById.get(id) : undefined
+  const file = service ? service.logo : LOGOS[id]
+  if (file && (kind === 'tech' || kind === 'db' || kind === 'proxy' || kind === 'svc')) return <img src={`./logos/${file}`} alt="" width={size} height={size} draggable={false} className={`shrink-0 object-contain ${DARK.test(file) ? 'logo-dark' : ''}`} style={{ width: size, height: size }} />
+  const Icon = kind === 'users' || kind === 'net' || kind === 'env' ? AROUND[(kind === 'users' ? groupById : kind === 'net' ? netById : conditionById).get(id)?.icon ?? 'users'] : kind === 'svc' ? (service ? (id === 'ai-api' ? Brain : SERVICE_ICON[service.group]) : Cloud) : kind === 'proxy' ? Network : kind === 'test' ? FlaskConical : kind === 'layout' ? Boxes : kind === 'db' ? DB_ICON[dbById.get(id)?.category || ''] || Database : Box
   return <Icon size={size} strokeWidth={1.75} className="shrink-0 text-zinc-400" aria-hidden />
 }
 
@@ -90,6 +93,10 @@ export const Mark = ({ state, label }: { state: 'good' | 'fair' | 'poor'; label:
 export function Range({ label, hint, value, min, max, step = 1, text, onChange, onDone }: { label: string; hint?: string; value: number; min: number; max: number; step?: number; text: string; onChange: (value: number) => void; onDone?: () => void }) {
   return <label className="block py-2"><span className="flex justify-between gap-3"><span className="font-semibold">{label}</span><output className="font-bold tabular-nums">{text}</output></span>{hint && <span className="block text-sm text-zinc-400">{hint}</span>}<input className="slider" type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} onChange={event => onChange(+event.target.value)} onPointerUp={onDone} /></label>
 }
+
+/** One of a few, next to each other. */
+export const Segments = <T extends string>({ label, value, options, onChange, className = '' }: { label: string; value: T; options: ReadonlyArray<readonly [T, string]>; onChange: (value: T) => void; className?: string }) => <div className={`segments ${className}`} role="group" aria-label={label}>{options.map(([id, name]) => <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)}>{name}</button>)}</div>
+export const Chips = <T extends string>({ label, value, options, onChange }: { label: string; value: T | undefined; options: ReadonlyArray<readonly [T, string]>; onChange: (value: T) => void }) => <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={label}>{options.map(([id, name]) => <button key={id} type="button" className="chip" aria-pressed={value === id} onClick={() => onChange(id)}>{name}</button>)}</div>
 
 const BASIS: Record<Basis, string> = { measured: 'Measured', published: 'Published', borrowed: 'Borrowed', assumed: 'Assumed', yours: 'Yours' }
 export function BasisTag({ basis }: { basis: Basis }) {

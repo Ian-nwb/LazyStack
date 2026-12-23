@@ -26,8 +26,6 @@ export const APP_TYPES = [
   { id: 'search', label: 'Search', about: 'People type and filter to find things: marketplaces, job boards.', reads: 0.85, slow: 500 },
   { id: 'live', label: 'Live', about: 'Updates appear at once: chat, live scores, multiplayer, shared editing.', reads: 0.5, slow: 150 }
 ] as const
-/** Someone who is using the app sends a request about every two seconds. */
-export const RPS_PER_PERSON = 0.5
 
 // ---------------------------------------------------------------- devices
 /** `rtt` in ms, `mbps` as downloaded, `cpu` in ms to run 1 KB of JavaScript. */
@@ -94,4 +92,4 @@ export const TEAMS = { solo: { label: 'Just me', times: 1, extra: 0.12, perConta
 export type Team = keyof typeof TEAMS
 
 /** Share of the time one copy is up. */
-export const UPTIME = { app: 0.995, data: 0.995, queue: 0.997, proxy: 0.998, file: 0.999, managed: 0.9995, serverless: 0.9995, server: 0.999, /** A hosted database without its standby. */ managedAlone: 0.999 }
+export const UPTIME = { app: 0.995, data: 0.995, queue: 0.997, proxy: 0.998, file: 0.999, managed: 0.9995, serverless: 0.9995, server: 0.999, /** A hosted database without its standby. */ managedAlone: 0.999, /** A CDN or a load balancer at a provider. */ front: 0.9999 }

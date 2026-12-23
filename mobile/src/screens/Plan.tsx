@@ -1,13 +1,18 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Check, ChevronRight, Plus, Rocket, Wand2 } from 'lucide-react'
-import { GRADES, advice, autoSize, compare, cost, costText, devices, downtime, effort, functions, goals, grade, groups, memoryOf, outside, peopleADay, peopleAtOnce, ranges, resize, serverSize, stages, uptime, working, type Rating, type Verdict } from '../analysis'
-import { addPart, arrange, commit, endMerge, patchHardware, patchScenario, patchTraffic, savedStacks, setPlace } from '../builder/store'
+import { GRADES, advice, autoSize, compare, cost, costText, devices, downtime, effort, functions, goals, grade, groups, memoryOf, peopleADay, peopleAtOnce, ranges, resize, serverSize, uptime, working, type Rating, type Verdict } from '../analysis'
+import { loadTest } from '../builder/export'
+import { addPart, amountOf, arrange, commit, countBy, endMerge, patchHardware, patchScenario, patchTraffic, savedStacks, setAmount, setPlace, suggestName } from '../builder/store'
 import { HOST_KINDS } from '../data/hosts'
 import { cityOf } from '../data/places'
 import { APP_TYPES, DISTANCES, TEAMS, serviceOf } from '../data/planning'
-import { DEFAULT_TRAFFIC, MAX_RPS, averageRps, dailyUsers, evaluate, findHost, hardwareOf, ideas, nodeName, solve, warnings, type Goals, type Result, type Stack } from '../engine'
+import { talkName } from '../data/protocols'
+import { MAX_RPS, crowds, evaluate, findHost, hardwareOf, ideas, nodeName, solve, trafficOf, warnings, type Goals, type Result, type Stack, type StackNode } from '../engine'
+import { journey, outside } from '../journey'
 import { effects, readiness, type Fix, type State } from '../outlook'
-import { Bar, BasisTag, Field, H, HostLogo, Logo, Mark, NumberField, Range, Sheet, Stepper, percent, rate, short, time } from '../ui'
+import { canShare, saveFile, shareText } from '../phone'
+import { Bar, BasisTag, Field, H, HostLogo, Logo, Mark, NumberField, Range, Segments, Sheet, Stepper, percent, rate, short, time } from '../ui'
+import { Journey, percentileNote } from './Journey'
 import { HardwareFields, hostAndCity, hostPrice } from './Where'
 
 // ---------------------------------------------------------------- traffic
@@ -15,32 +20,32 @@ import { HardwareFields, hostAndCity, hostPrice } from './Where'
 const toSlider = (value: number) => Math.round(Math.log10(Math.max(1, value)) * 100)
 const fromSlider = (value: number) => { const number = 10 ** (value / 100); const size = 10 ** Math.max(0, Math.floor(Math.log10(number)) - 1); return Math.max(1, Math.round(number / size) * size) }
 
-/** Users a day or requests per second: slide for a rough number, type for an exact one. */
-export function TrafficInput({ stack, full = false }: { stack: Stack; full?: boolean }) {
-  const { rps } = stack.scenario
-  const traffic = stack.scenario.traffic ?? { ...DEFAULT_TRAFFIC, by: 'rps' as const }
-  const users = traffic.by === 'users'
-  const value = users ? traffic.daily : rps
+/** Users a day or requests per second: slide for a rough number, type for an exact one. With `node` it is the part of one group. */
+export function TrafficInput({ stack, node }: { stack: Stack; node?: StackNode }) {
+  const { by, daily } = trafficOf(stack)
+  const users = by === 'users'
+  const amount = node ? amountOf(stack, node.id) : users ? daily : stack.scenario.rps
+  const value = users ? Math.max(1, Math.round(amount)) : amount < 100 ? +amount.toPrecision(2) : Math.round(amount)
   const max = users ? 1e9 : MAX_RPS
-  const set = (next: number, merge = '') => (users ? patchTraffic({ daily: next }, undefined, merge) : patchTraffic({ by: 'rps' }, next, merge))
+  const least = node && !users ? 0.01 : 1
+  const set = (next: number, merge = '') => (node ? setAmount(node.id, next, `${merge}-${node.id}`) : users ? patchTraffic({ daily: next }, undefined, merge) : patchTraffic({ by: 'rps' }, next, merge))
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <div className="segments max-w-80 flex-1" role="group" aria-label="Count traffic by">
-          <button type="button" aria-pressed={users} onClick={() => { if (!users) patchTraffic({ by: 'users', daily: Math.min(1e9, Math.max(1, +dailyUsers(rps, traffic).toPrecision(2))) }) }}>Users a day</button>
-          <button type="button" aria-pressed={!users} onClick={() => patchTraffic({ by: 'rps' })}>Requests/s</button>
-        </div>
-        <NumberField key={traffic.by} label={users ? 'Users a day' : 'Requests per second'} className="w-[6.75rem] shrink-0 text-base font-bold min-[360px]:w-[8.25rem]" value={value} min={1} max={max} onChange={next => { if (next !== undefined) set(next, 'traffic') }} onDone={endMerge} />
+        <Segments className="max-w-80 flex-1" label="Count traffic by" value={by} options={[['users', 'Users a day'], ['rps', 'Requests/s']]} onChange={countBy} />
+        <NumberField key={by} label={users ? 'Users a day' : 'Requests per second'} className="w-[6.75rem] shrink-0 text-base font-bold min-[360px]:w-[8.25rem]" value={value} min={least} max={max} onChange={next => { if (next !== undefined) set(next, 'traffic') }} onDone={endMerge} />
       </div>
       <input className="slider -my-1" type="range" min={0} max={users ? 900 : 700} value={toSlider(value)} aria-label={users ? 'Users a day, roughly' : 'Requests per second, roughly'} aria-valuetext={`${short(value)} ${users ? 'users a day' : 'requests per second'}`} onChange={event => set(fromSlider(+event.target.value), 'traffic')} onPointerUp={endMerge} />
-      {full && users && <div className="divide-y divide-surface-750">
-        <Field label="Actions each" hint="Taps, page views and saves in a day."><NumberField label="Actions each" className="w-24" value={traffic.actions} min={0.1} max={10000} onChange={next => patchTraffic({ actions: next }, undefined, 'actions')} onDone={endMerge} /></Field>
-        <Field label="Requests for each action" hint="Often 2 to 5."><NumberField label="Requests for each action" className="w-24" value={traffic.requests} min={0.1} max={1000} onChange={next => patchTraffic({ requests: next }, undefined, 'requests')} onDone={endMerge} /></Field>
-        <Field label="Busiest time" hint="How many times the average. 3 to 10 is common."><NumberField label="Busiest time" className="w-24" value={traffic.peak} min={1} max={100} onChange={next => patchTraffic({ peak: next }, undefined, 'peak')} onDone={endMerge} /></Field>
-      </div>}
-      {full && <p className="pt-2 text-sm text-zinc-400 tabular-nums">{users ? <>That is {short(averageRps(traffic))} requests per second on average and <b className="text-zinc-200">{short(rps)} at the busiest time</b>.</> : <>About {short(peopleAtOnce(rps))} people using it at the same moment, if each sends a request every two seconds.</>}</p>}
     </div>
   )
+}
+/** What a group makes of its numbers, in one line. */
+export function CrowdLine({ stack, user }: { stack: Stack; user: string }) {
+  const crowd = crowds(stack).find(item => item.node.id === user)
+  if (!crowd) return null
+  const { talk, load, online } = crowd
+  const what = talk.api.id === 'link' ? 'messages' : talk.api.id === 'graphql' ? 'queries' : 'requests'
+  return <p className="text-sm text-zinc-400 tabular-nums">About <b className="text-zinc-200">{short(load.calls)} {what} per second</b> at the busiest time, from {short(online)} people online at once.</p>
 }
 
 // ---------------------------------------------------------------- results
@@ -53,7 +58,7 @@ export function ResultsSheet({ stack: latest, tab, onTab, onHost, onOpen, onClos
   return (
     <Sheet title="Estimate" page={tab} onClose={onClose}>
       <div className="sticky -top-1 z-10 mb-3 bg-surface-900 py-1"><div className="segments" role="group" aria-label="Show">{TABS.map(([id, label]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => onTab(id)}>{label}</button>)}</div></div>
-      {tab === 'traffic' ? <TrafficTab stack={latest} result={result} />
+      {tab === 'traffic' ? <TrafficTab stack={latest} result={result} onOpen={onOpen} />
         : !result.connected ? <p>Link at least one backend to the users, and the estimate appears here.</p>
         : tab === 'speed' ? <SpeedTab stack={stack} result={result} /> : tab === 'hosting' ? <HostingTab stack={stack} result={result} onHost={onHost} onOpen={onOpen} /> : tab === 'devices' ? <DevicesTab stack={stack} result={result} /> : <PlanTab stack={stack} result={result} onHost={onHost} onOpen={onOpen} />}
     </Sheet>
@@ -71,39 +76,47 @@ const span = ([low, high]: [number, number], show: (value: number) => string) =>
 function SpeedTab({ stack, result }: { stack: Stack; result: Result }) {
   const range = useMemo(() => ranges(stack, result), [stack, result])
   const tips = useMemo(() => ideas(stack, result), [stack, result])
-  const parts = useMemo(() => stages(stack, result), [stack, result])
+  const way = useMemo(() => (Number.isFinite(result.ms) ? outside(journey(stack, result)) : 0), [stack, result])
   const [people, setPeople] = useState(false)
   const [said, setSaid] = useState('')
   const slow = stack.nodes.find(node => node.id === result.bottleneck)
   const loaded = stack.nodes.filter(node => Number.isFinite(result.nodes[node.id]?.capacity) && result.nodes[node.id].arriving > 0).sort((a, b) => result.nodes[b.id].load - result.nodes[a.id].load)
   const mark = grade(stack, result)
-  const way = outside(stack, parts)
   const size = () => { const next = autoSize(stack); if (next.changes.length) commit(next.stack); setSaid(next.stuck ? `More machines do not help ${next.stuck}. Cut its work, or add a cache or a queue.` : next.changes.length ? `Changed ${next.changes.join(', ')}.` : 'Every part is already at most 70% busy.') }
   return <>
     <div className="flex items-start gap-4">
       <p className="flex-1 text-lg leading-snug">{Number.isFinite(result.capacity) ? <>This stack can carry about <b className="tabular-nums">{short(result.capacity)} requests per second</b>.{slow && <> {nodeName(slow)} fills up first.</>}</> : 'Nothing here has a fixed limit; the platform adds copies as needed.'}</p>
       <p className="grid size-12 shrink-0 place-items-center rounded-lg border border-surface-650 text-xl font-extrabold" aria-label={`Grade ${mark}`}>{mark}</p>
     </div>
-    {Number.isFinite(result.capacity) && <p className="mt-1 text-zinc-400 tabular-nums">Keeping 30% free, that is enough for about {short(peopleADay(stack, result))} users a day, or {short(peopleAtOnce(result.capacity * 0.7))} using it at the same moment.</p>}
+    {Number.isFinite(result.capacity) && <p className="mt-1 text-zinc-400 tabular-nums">Keeping 30% free, that is enough for about {short(peopleADay(stack, result))} users a day, or {short(peopleAtOnce(stack, result.capacity * 0.7))} using it at the same moment.</p>}
     <dl className="rows mt-4 text-[0.9375rem]">
       <div><dt>Can carry</dt><dd className="tabular-nums">{rate(result.capacity)}<span className="block text-sm text-zinc-400">likely {span(range.capacity, rate)}</span></dd></div>
       {result.overloaded ? <div><dt>Right now</dt><dd>{short(stack.scenario.rps)} requests per second arrive. That is more than it can take, so the wait keeps growing.</dd></div> : <>
-        <div><dt>Typical</dt><dd className="tabular-nums">{time(result.ms)}<span className="block text-sm text-zinc-400">likely {span(range.ms, time)}</span></dd></div>
-        {way > 0 && <div><dt>On the way</dt><dd className="tabular-nums">{time(way)} of that<span className="block text-sm text-zinc-400">the users’ network and the distance; your stack itself takes {time(Math.max(0, result.ms - way))}</span></dd></div>}
-        <div><dt>Slowest 5%</dt><dd className="tabular-nums">over {time(result.p95)}<span className="block text-sm text-zinc-400">likely {span(range.p95, time)}</span></dd></div>
-        <div><dt>Slowest 1%</dt><dd className="tabular-nums">over {time(result.p99)}</dd></div>
+        {([['p50', 'Half are faster'], ['p95', '95 of 100 are faster'], ['p99', '99 of 100 are faster']] as const).map(([key, about]) => <div key={key}><dt>{key}</dt><dd className="tabular-nums">{time(result[key])}<span className="block text-sm text-zinc-400">{about}, likely {span(range[key], time)}</span></dd></div>)}
+        <div><dt>Average</dt><dd className="tabular-nums">{time(result.ms)}{way > 0 && <span className="block text-sm text-zinc-400">{time(way)} on the way, {time(Math.max(0, result.ms - way))} in your stack</span>}</dd></div>
         <div><dt>At once</dt><dd className="tabular-nums">{short(Math.max(result.inFlight, 0.01))} requests in progress</dd></div>
       </>}
     </dl>
     {Number.isFinite(result.capacity) && <><div className="mt-6 mb-2 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Response time under load</h3><div className="segments" role="group" aria-label="Count load by"><button type="button" aria-pressed={!people} onClick={() => setPeople(false)}>Requests</button><button type="button" aria-pressed={people} onClick={() => setPeople(true)}>People online</button></div></div><LoadChart stack={stack} result={result} people={people} /></>}
+    {!result.overloaded && <Journey stack={stack} result={result} />}
     <div className="mt-6 flex items-center justify-between gap-3"><h3 className="font-bold">How busy each part is</h3><button type="button" className="btn" onClick={size}><Wand2 size={18} />Auto-size</button></div>
     {said && <p role="status" className="mt-2 text-sm text-zinc-300">{said}</p>}
     <ul className="mt-2">{loaded.map(node => { const { load } = result.nodes[node.id]; return <Bar key={node.id} name={nodeName(node)} value={percent(load)} share={load} hot={load >= 1 ? 'full' : load >= 0.7 ? 'warm' : undefined} /> })}</ul>
-    {parts.length > 0 && <><H>Where the time goes</H><ul className="mt-1">{parts.map(part => <Bar key={part.id} name={part.name} value={time(part.ms)} share={part.ms / Math.max(result.ms, 1e-9)} />)}</ul></>}
     {tips.length > 0 && <section><H>What would help most</H>{tips.map(tip => <div key={tip.id} className="flex items-center gap-3 border-b border-surface-750 py-3"><div className="min-w-0 flex-1"><p className="font-semibold">{tip.title}</p><p className="text-sm text-zinc-400">{tip.why}</p><p className="mt-0.5 text-sm font-semibold tabular-nums">{rate(result.capacity)} to {rate(tip.capacity)}</p></div><button type="button" className="btn shrink-0" onClick={() => commit(tip.id === 'cache' ? arrange(tip.stack) : tip.stack)}>Apply</button></div>)}</section>}
-    <p className="mt-5 text-sm text-zinc-400">The grade needs both: {GRADES.map(([name, ms, rps]) => `${name} is under ${ms} ms and ${short(rps)}/s`).join('; ')}. It counts the slowest 5%, the distance to your server and 30 ms for a user on broadband.</p>
+    {!result.overloaded && <Measured stack={stack} result={result} />}
+    <p className="mt-5 text-sm text-zinc-400">The grade needs both: {GRADES.map(([name, ms, rps]) => `${name} is under ${ms} ms and ${short(rps)}/s`).join('; ')}. It counts p95, the distance to your server and 30 ms for a user on broadband.</p>
     <Sources stack={stack} result={result} />
   </>
+}
+
+/** The way from these estimates to real numbers. */
+function Measured({ stack, result }: { stack: Stack; result: Result }) {
+  const file = `${suggestName(stack).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-stack'}-load-test.js`
+  return <section><H>The real p50, p95 and p99</H>
+    <p className="mt-1 text-[0.9375rem] text-zinc-300">{percentileNote(stack)}</p>
+    <p className="mt-2 text-sm text-zinc-400">These are estimates. This script for k6 sends the same traffic to your real app, the way each group of users talks to it, and prints the three numbers.</p>
+    <div className="mt-3 flex flex-wrap gap-2"><button type="button" className="btn" onClick={() => saveFile(file, 'text/javascript', loadTest(stack, result))}>Save the test</button>{canShare && <button type="button" className="btn" onClick={() => shareText('Load test', loadTest(stack, result))}>Send it</button>}<a className="btn btn-quiet" href="#/guide/load-testing">How to run it</a></div>
+  </section>
 }
 
 function Sources({ stack, result }: { stack: Stack; result: Result }) {
@@ -113,18 +126,22 @@ function Sources({ stack, result }: { stack: Stack; result: Result }) {
   </section>
 }
 
-function TrafficTab({ stack, result }: { stack: Stack; result: Result }) {
+function TrafficTab({ stack, result, onOpen }: { stack: Stack; result: Result; onOpen: (id: string) => void }) {
   const { reads, weight, payloadKb = 12, distance = 'near', place } = stack.scenario
+  const { by, peak } = trafficOf(stack)
   const type = APP_TYPES.find(item => Math.abs(item.reads - reads) < 0.001)
   return <>
-    <TrafficInput stack={stack} full />
+    <TrafficInput stack={stack} />
+    {by === 'users' && <Field label="Busiest time" hint="How many times the average. 3 to 10 is common."><NumberField label="Busiest time" className="w-24" value={peak} min={1} max={100} onChange={next => patchTraffic({ peak: next }, undefined, 'peak')} onDone={endMerge} /></Field>}
+    <H>Who sends it</H>
+    {crowds(stack).map(({ node, talk, load, daily }) => <button key={node.id} type="button" className="row w-full text-left" onClick={() => onOpen(node.id)}><Logo id={node.ref} kind="users" size={22} /><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{nodeName(node)}</span><span className="block truncate text-sm text-zinc-400 tabular-nums">{talkName(talk.api, talk.live)}, {short(daily)} a day, {short(load.calls)} per second</span></span><ChevronRight size={18} className="shrink-0 text-zinc-500" aria-hidden /></button>)}
     {result.connected && Number.isFinite(result.capacity) && <p className="mt-3 tabular-nums">{result.overloaded ? 'This is more than the stack can carry.' : <>This uses {Math.round((stack.scenario.rps / result.capacity) * 100)}% of what the stack can carry.</>}</p>}
     <H>Kind of app</H>
     <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Kind of app">{APP_TYPES.map(item => <button key={item.id} type="button" className="chip" aria-pressed={type?.id === item.id} onClick={() => patchScenario({ reads: item.reads })}>{item.label}</button>)}</div>
     <p className="mt-2 text-sm text-zinc-400">{type ? `${type.about} Aim for answers within ${type.slow} ms.` : 'Your own mix.'}</p>
     <Range label="Reads" hint="The rest are writes, which cost databases more." value={Math.round(reads * 100)} min={0} max={100} text={`${Math.round(reads * 100)}%`} onChange={value => patchScenario({ reads: value / 100 }, 'reads')} onDone={endMerge} />
     <div className="flex flex-wrap items-center justify-between gap-2 py-2"><span className="font-semibold">A typical query</span><span className="flex flex-wrap gap-2" role="group" aria-label="A typical query">{([[1, 'One row'], [5, 'Short list'], [50, 'Heavy report']] as const).map(([value, label]) => <button key={value} type="button" className="chip" aria-pressed={weight === value} onClick={() => patchScenario({ weight: value })}>{label}</button>)}</span></div>
-    <Field label="Size of an answer" hint="In kilobytes, as sent."><NumberField label="Size of an answer in kilobytes" className="w-24" value={payloadKb} min={0.1} max={100000} onChange={next => patchScenario({ payloadKb: next }, 'payload')} onDone={endMerge} /></Field>
+    <Field label="Size of an answer" hint="In kilobytes, as sent. A group of users can have its own."><NumberField label="Size of an answer in kilobytes" className="w-24" value={payloadKb} min={0.1} max={100000} onChange={next => patchScenario({ payloadKb: next }, 'payload')} onDone={endMerge} /></Field>
     <Field label="Your parts are in the" hint={place ? `In ${cityOf(place)}, ${DISTANCES[distance].ms} ms for each call between them.` : `${DISTANCES[distance].ms} ms for each call between them.`}><select className="field max-w-40" aria-label="Distance between the parts" value={distance} onChange={event => patchScenario({ distance: event.target.value as keyof typeof DISTANCES })}><option value="near">same place</option><option value="zones">same region</option>{(!place || distance === 'regions') && <option value="regions">other region</option>}</select></Field>
     <p className="mt-2 text-sm text-zinc-400">Tap a part to change how long your own code takes, or tap a link to set the queries for each request.</p>
   </>
@@ -219,7 +236,7 @@ function PlanTab({ stack, result, onHost, onOpen }: { stack: Stack; result: Resu
   const goalField = (label: string, key: keyof Goals, max: number) => <Field label={label}><NumberField label={label} className="w-28" placeholder="none" value={wanted[key]} min={1} max={max} onChange={value => set({ [key]: value })} onDone={endMerge} /></Field>
   return <>
     <h3 className="font-bold">Your goals</h3>
-    <div className="divide-y divide-surface-750">{goalField('Dollars a month, at most', 'cost', 1e7)}{goalField('Slowest 5% within (ms)', 'p95', 60000)}{goalField('Built within (weeks)', 'weeks', 520)}</div>
+    <div className="divide-y divide-surface-750">{goalField('Dollars a month, at most', 'cost', 1e7)}{goalField('p95 within (ms)', 'p95', 60000)}{goalField('p99 within (ms)', 'p99', 60000)}{goalField('Built within (weeks)', 'weeks', 520)}</div>
     {checks.length > 0 && <ul className="mt-2" aria-live="polite">{checks.map(goal => <li key={goal.key} className="flex items-center gap-3 border-b border-surface-750 py-2"><span className="min-w-0 flex-1"><span className="block font-semibold">{goal.name}</span><span className="block text-sm text-zinc-400 tabular-nums">{goal.actual}</span></span><Mark state={VERDICT[goal.verdict][0]} label={VERDICT[goal.verdict][1]} /></li>)}</ul>}
     <H>What to expect</H>
     {around.length ? <ul>{around.map(item => <li key={item.id} className="border-b border-surface-750 py-3"><button type="button" className="flex w-full items-center gap-3 text-left" onClick={() => onOpen(item.id)}><Logo id={item.ref} kind="env" size={20} /><b className="min-w-0 flex-1 truncate">{item.name}</b><Mark state={item.state} label={item.brief} /></button><span className="mt-1 flex items-center gap-3"><span className="flex-1 text-sm text-zinc-400 tabular-nums">{item.text}</span><FixButton fix={item.fix} onHost={onHost} onOpen={onOpen} /></span></li>)}</ul>
@@ -242,24 +259,25 @@ function PlanTab({ stack, result, onHost, onOpen }: { stack: Stack; result: Resu
   </>
 }
 
+const LINES: Array<['p50' | 'p95' | 'p99', string, string | undefined]> = [['p50', 'var(--text-primary)', undefined], ['p95', 'var(--text-secondary)', '6 4'], ['p99', 'var(--text-muted)', '1.5 4']]
 function LoadChart({ stack, result, people }: { stack: Stack; result: Result; people: boolean }) {
   const [W, H0, L, R, T, B] = [340, 180, 48, 14, 14, 28]
   const max = result.capacity
-  const points = useMemo(() => Array.from({ length: 48 }, (_, i) => { const rps = (max * (i + 0.5)) / 48; const at = evaluate(stack, rps); return { rps, ms: at.ms, p95: at.p95 } }).filter(point => Number.isFinite(point.p95)), [stack, max])
+  const points = useMemo(() => Array.from({ length: 40 }, (_, i) => { const rps = (max * (i + 0.5)) / 40; const { p50, p95, p99 } = evaluate(stack, rps); return { rps, p50, p95, p99 } }).filter(point => Number.isFinite(point.p99)), [stack, max])
   if (points.length < 3) return null
-  const top = Math.min(points[Math.floor(points.length * 0.9)].p95 * 1.6, points.at(-1)!.p95)
+  const top = Math.min(points[Math.floor(points.length * 0.85)].p99 * 1.4, points.at(-1)!.p99)
   const x = (rps: number) => L + (rps / max) * (W - L - R)
   const y = (ms: number) => T + (1 - Math.min(1, ms / top)) * (H0 - T - B)
-  const path = (key: 'ms' | 'p95') => points.map(point => `${x(point.rps).toFixed(1)},${y(point[key]).toFixed(1)}`).join(' ')
+  const path = (key: 'p50' | 'p95' | 'p99') => points.map(point => `${x(point.rps).toFixed(1)},${y(point[key]).toFixed(1)}`).join(' ')
   const here = stack.scenario.rps
-  const at = (value: number) => (people ? short(peopleAtOnce(value)) : `${short(value)}/s`)
+  const at = (value: number) => (people ? short(peopleAtOnce(stack, value)) : `${short(value)}/s`)
   return <>
-    <p className="mb-1 flex gap-5 text-sm text-zinc-300" aria-hidden>{([['Typical', 'var(--text-primary)', undefined], ['Slowest 5%', 'var(--text-muted)', '5 4']] as const).map(([label, color, dash]) => <span key={label} className="flex items-center gap-2"><svg width="24" height="6"><line x1="0" x2="24" y1="3" y2="3" stroke={color} strokeWidth="2.5" strokeDasharray={dash} /></svg>{label}</span>)}</p>
-    <svg viewBox={`0 0 ${W} ${H0}`} className="w-full" role="img" aria-label={`Response time stays near ${time(points[0].ms)} and climbs as load nears ${people ? `${at(max)} people at once` : `${short(max)} requests per second`}`}>
+    <p className="mb-1 flex gap-5 text-sm text-zinc-300" aria-hidden>{LINES.map(([label, color, dash]) => <span key={label} className="flex items-center gap-2"><svg width="24" height="6"><line x1="0" x2="24" y1="3" y2="3" stroke={color} strokeWidth="2.5" strokeDasharray={dash} /></svg>{label}</span>)}</p>
+    <svg viewBox={`0 0 ${W} ${H0}`} className="w-full" role="img" aria-label={`Half of the answers take ${time(points[0].p50)} at first, and the times climb as load nears ${people ? `${at(max)} people at once` : `${short(max)} requests per second`}`}>
       {[0, top / 2, top].map(value => <g key={value}><line x1={L} x2={W - R} y1={y(value)} y2={y(value)} stroke="var(--surface-750)" /><text x={L - 6} y={y(value) + 4} fontSize="11" textAnchor="end" fill="var(--text-muted)">{value ? time(value) : 0}</text></g>)}
       {[0, 0.5, 1].map(part => <text key={part} x={x(max * part)} y={H0 - 8} fontSize="11" textAnchor={part === 1 ? 'end' : part ? 'middle' : 'start'} fill="var(--text-muted)">{part ? at(max * part) : '0'}</text>)}
       {here < max && <g><line x1={x(here)} x2={x(here)} y1={T} y2={H0 - B} stroke="var(--text-muted)" /><text x={x(here) + (here > max * 0.75 ? -5 : 5)} y={T + 8} fontSize="11" textAnchor={here > max * 0.75 ? 'end' : 'start'} fill="var(--text-secondary)">now</text></g>}
-      <polyline fill="none" stroke="var(--text-muted)" strokeWidth="2" strokeDasharray="5 4" points={path('p95')} /><polyline fill="none" stroke="var(--text-primary)" strokeWidth="2" points={path('ms')} />
+      {[...LINES].reverse().map(([key, color, dash]) => <polyline key={key} fill="none" stroke={color} strokeWidth="2" strokeDasharray={dash} points={path(key)} />)}
     </svg>
   </>
 }

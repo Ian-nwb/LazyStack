@@ -28,15 +28,15 @@ export function PlaceSelect({ label, value, world, empty = 'Not said', className
     {AREAS.map(area => <optgroup key={area} label={area}>{PLACES.filter(place => place.area === area).map(place => <option key={place.id} value={place.id}>{fullName(place.city, place.country)}</option>)}</optgroup>)}
   </select>
 }
-/** The cities a host has, closest first, with what each costs. */
-function Cities({ host, value, from, whose, onPick }: { host: Host; value: string | undefined; from: Audience; whose: string; onPick: (place: string) => void }) {
+/** The cities a host or a service has, closest first, with what each costs when that differs. */
+export function Cities({ at, value, from, whose, price, onPick }: { at: Host['at']; value: string | undefined; from: Audience; whose: string; price?: (place: string) => [number, number]; onPick: (place: string) => void }) {
   const [all, setAll] = useState(false)
-  const list = placesFor(host, from)
+  const list = placesFor({ at }, from)
   const shown = list.filter((item, i) => all || list.length <= 6 || i < 5 || item.id === value)
   return <>
     {shown.map(item => <button key={item.id} type="button" className="row w-full text-left" aria-pressed={item.id === value} onClick={() => onPick(item.id)}>
       <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{cityOf(item.id)}</span><span className="block truncate text-sm text-zinc-400 tabular-nums">{item.ms === undefined ? countryOf(item.id) : item.ms < 1 ? `right where ${whose}` : `${Math.round(item.ms)} ms from ${whose.replace(/ (are|is)$/, '')}`}</span></span>
-      <span className="shrink-0 text-right text-sm text-zinc-300 tabular-nums">{(([low, high]) => (Math.round(low) === Math.round(high) ? dollars(low) : `${dollars(low)} to ${dollars(high)}`))(priceAt(host, item.id))}</span>
+      {price && <span className="shrink-0 text-right text-sm text-zinc-300 tabular-nums">{(([low, high]) => (Math.round(low) === Math.round(high) ? dollars(low) : `${dollars(low)} to ${dollars(high)}`))(price(item.id))}</span>}
       <span className="grid w-5 shrink-0 place-items-center">{item.id === value && <Check size={20} aria-label="Chosen" />}</span>
     </button>)}
     {shown.length < list.length && <button type="button" className="btn mt-3 w-full" onClick={() => setAll(true)}>All {list.length} cities</button>}
@@ -128,7 +128,7 @@ function Chosen({ stack, node, host }: { stack: Stack; node?: StackNode; host: H
       {users.length === 1 && !users[0].place && <Field label="Your users are in"><PlaceSelect label="Where your users are" className="w-40" world value={undefined} onChange={next => patchNode(users[0].id, { place: next })} /></Field>}
       {host.at === 'edge' ? <p className="mt-1 text-zinc-400">It runs in hundreds of cities at once, so it is about {EDGE_MS} ms from everybody. A database in one city is still far from most of them.</p>
         : host.at === 'any' ? <PlaceSelect label="City it runs in" className="mt-2 w-full" value={place} empty="Choose a city" onChange={pick} />
-        : <Cities host={host} value={place} from={from} whose={whose} onPick={pick} />}
+        : <Cities at={host.at} value={place} from={from} whose={whose} price={id => priceAt(host, id)} onPick={pick} />}
       {hardware && !node && host.kind !== 'containers' && <details className="group mt-4" open={host.kind === 'self'}><summary className="flex min-h-12 items-center justify-between font-semibold">Set cores and memory<ChevronRight size={20} className="text-zinc-400 group-open:rotate-90" aria-hidden /></summary><HardwareFields id={host.id} hardware={hardware} />{stack.scenario.hardware && <button type="button" className="btn mt-2 w-full" onClick={() => patchScenario({ hardware: undefined })}>Back to the usual size</button>}</details>}
       {hardware && <Fullness stack={stack} host={host} place={place} />}
     </>}

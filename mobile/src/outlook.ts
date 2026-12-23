@@ -2,16 +2,19 @@
  * What the conditions around a stack do to it, what it still needs before real users arrive, and complete setups at
  * several providers. Everything is worked out with the same model as the rest. Pure functions, no UI.
  */
-import { CITY_LOST_YEARS, REPAIR_HOURS, TARGET, atHome, autoSize, citiesOf, cost, costText, devices, dollars, downtime, effort, groups, uptime } from './analysis'
+import { CITY_LOST_YEARS, REPAIR_HOURS, TARGET, atHome, autoSize, citiesOf, cost, costText, devices, dollars, downtime, effort, groups, isWatching, socketsMb, uptime } from './analysis'
 import { PRIVACY_LAWS, conditionById, countryName, inEu } from './data/environment'
 import { HOSTS, away, closest, hostById, offers as hasCity, type Host } from './data/hosts'
 import { WORLD, cityOf, countryOf } from './data/places'
 import { nativeApp } from './data/planning'
-import { audienceOf, conditionOf, evaluate, findHost, hostOf, isManaged, isServerless, lacksStandby, nodeName, placeOf, roleOf, runsSomewhere, shortName, solve, uncovered, valueOf, DEFAULT_TRAFFIC, type Result, type Stack, type StackNode } from './engine'
+import { PUBSUB, toolFor, type LiveId } from './data/protocols'
+import { serviceById } from './data/services'
+import { audienceOf, busiestRps, conditionOf, crowds, deviceOf, evaluate, findHost, habitsOf, holderOf, hostOf, isManaged, isServerless, lacksStandby, nodeName, placeOf, roleOf, runsSomewhere, shortName, solve, trafficOf, uncovered, valueOf, type Crowd, type Result, type Stack, type StackNode } from './engine'
 import { percent, short, time } from './format'
+import { monthly } from './journey'
 
 export type State = 'good' | 'fair' | 'poor'
-export interface Fix { label: string; stack?: Stack; part?: { kind: 'tech' | 'db' | 'proxy'; ref: string }; host?: true; open?: string }
+export interface Fix { label: string; stack?: Stack; part?: { kind: 'tech' | 'db' | 'proxy' | 'svc'; ref: string }; host?: true; open?: string }
 /** `brief` fits on the canvas. */
 export interface Effect { id: string; ref: string; name: string; brief: string; state: State; text: string; more?: string[]; fix?: Fix }
 
@@ -37,13 +40,13 @@ const EFFECTS: Record<string, Work> = {
     const then = evaluate(stack, rps)
     const room = result.capacity / stack.scenario.rps
     const start = `${short(rps)} requests per second arrive then.`
-    if (!then.overloaded && busiest(then) <= TARGET + 1e-6) return { brief: 'It fits', state: 'good', text: `${start} The stack takes that with room to spare, and a typical answer takes ${time(then.ms)}.` }
+    if (!then.overloaded && busiest(then) <= TARGET + 1e-6) return { brief: 'It fits', state: 'good', text: `${start} The stack takes that with room to spare, and half of the answers take less than ${time(then.p50)}.` }
     const sized = sizedFor(stack, rps)
     const [a, b] = [priceAtLoad(stack, stack.scenario.rps), priceAtLoad(sized.stack, rps)]
     const price = a.known && b.high > a.high ? ` That costs ${costText(b)} instead of ${costText(a)}, for a month at that size.` : ''
     return {
       brief: then.overloaded ? `Full at ${times(room)}×` : 'Almost full', state: then.overloaded ? 'poor' : 'fair',
-      text: `${start} ${then.overloaded ? `The stack is full at ${short(result.capacity)}, which is ${times(room)} times the busiest hour.` : `The stack still answers, in ${time(then.ms)} instead of ${time(result.ms)}, but nothing else may go wrong.`}${sized.stuck ? ` More machines do not help ${sized.stuck}, so give it less to do: a cache, a queue or a waiting room.` : price}`,
+      text: `${start} ${then.overloaded ? `The stack is full at ${short(result.capacity)}, which is ${times(room)} times the busiest hour.` : `The stack still answers, but 5 of 100 answers take over ${time(then.p95)} instead of ${time(result.p95)}, and nothing else may go wrong.`}${sized.stuck ? ` More machines do not help ${sized.stuck}, so give it less to do: a cache, a queue or a waiting room.` : price}`,
       more: ['Test with that much traffic a week before.', 'Put pages that are the same for everyone in a cache.', 'Let people wait in a line when it is full, instead of letting everything fail.'],
       fix: sized.stuck ? undefined : { label: 'Size for it', stack: sized.stack }
     }
@@ -102,20 +105,22 @@ const EFFECTS: Record<string, Work> = {
     const rps = stack.scenario.rps * value
     const then = evaluate(stack, rps)
     const byId = new Map(stack.nodes.map(node => [node.id, node]))
-    const doors = stack.edges.filter(edge => ['users', 'net', 'client'].includes(roleOf(byId.get(edge.from)!)) && runsSomewhere(byId.get(edge.to)!)).map(edge => byId.get(edge.to)!)
-    const shielded = doors.length > 0 && doors.every(node => { const host = hostOf(stack, node); return host?.cdn || host?.at === 'edge' })
+    const doors = stack.edges.filter(edge => ['users', 'net', 'client'].includes(roleOf(byId.get(edge.from)!)) && !['users', 'net', 'client', 'api', 'tool'].includes(roleOf(byId.get(edge.to)!))).map(edge => byId.get(edge.to)!)
+    const wall = stack.nodes.find(node => node.ref === 'aws-waf')
+    const shielded = !!wall || (doors.length > 0 && doors.every(node => { const host = hostOf(stack, node); return serviceById.get(node.kind === 'svc' ? node.ref : '')?.shields || host?.cdn || host?.at === 'edge' }))
     const proxy = stack.nodes.find(node => node.kind === 'proxy')
     const limit: Record<string, string> = { nginx: 'limit_req', traefik: 'the RateLimit middleware', caddy: 'the rate_limit plugin', apache: 'mod_evasive' }
     const bill = servers(stack, result).filter(node => isServerless(stack, node))
     const start = `${short(rps)} requests per second arrive.`
     const more = [proxy ? `Limit how many requests one address may send, with ${limit[proxy.ref] ?? 'a rate limit'} in ${nodeName(proxy)}.` : 'Limit how many requests one address may send, in a proxy in front of your app.', 'Limit login attempts for each account, and offer two-step login.', 'Put a CDN with protection against floods in front, such as Cloudflare.', ...(bill.length ? [`Set a spending limit: ${hostOf(stack, bill[0])!.name} starts copies for the attacker too, and you pay for them.`] : [])]
-    if (shielded) return { brief: 'Filtered in front', state: then.overloaded ? 'fair' : 'good', text: `${start} ${names(doors)} sits behind its provider’s own network, which stops the plain floods. Clever ones still look like users.`, more }
-    return { brief: then.overloaded ? `Full at ${times(result.capacity / stack.scenario.rps)}×` : 'It holds', state: then.overloaded ? (proxy ? 'fair' : 'poor') : 'good', text: `${start} ${then.overloaded ? `The stack is full at ${short(result.capacity)}, so your real users get no answer either. More servers are not the way out; turning the bad requests away early is.` : 'The stack can answer all of them, but you would rather not.'}`, more, fix: then.overloaded && !proxy ? { label: 'Add Nginx', part: { kind: 'proxy', ref: 'nginx' } } : undefined }
+    if (shielded) return { brief: 'Filtered in front', state: then.overloaded ? 'fair' : 'good', text: `${start} ${wall ? nodeName(wall) : doors.some(node => node.kind === 'svc') ? names(doors.filter(node => node.kind === 'svc')) : `The network in front of ${names(doors)}`} stops the plain floods. Clever ones still look like users.`, more }
+    return { brief: then.overloaded ? `Full at ${times(result.capacity / stack.scenario.rps)}×` : 'It holds', state: then.overloaded ? (proxy ? 'fair' : 'poor') : 'good', text: `${start} ${then.overloaded ? `The stack is full at ${short(result.capacity)}, so your real users get no answer either. More servers are not the way out; turning the bad requests away early is.` : 'The stack can answer all of them, but you would rather not.'}`, more, fix: then.overloaded ? { label: 'Add Cloudflare', part: { kind: 'svc', ref: 'cloudflare-cdn' } } : undefined }
   },
   data(stack, result, _, value) {
-    const { payloadKb = 12, traffic } = stack.scenario
-    const { actions, requests } = { ...DEFAULT_TRAFFIC, ...(traffic?.by === 'users' ? traffic : {}) }
-    const month = (payloadKb * actions * requests * 30) / 1024
+    const { payloadKb = 12 } = stack.scenario
+    const people = crowds(stack).filter(crowd => deviceOf(crowd.node) !== 'machine')
+    const count = people.reduce((sum, crowd) => sum + crowd.daily, 0) || 1
+    const month = people.reduce((sum, crowd) => sum + (monthly(stack, crowd) * crowd.daily) / count, 0)
     const first = devices(stack, result).map(item => (item.kind === 'app' ? { name: item.name, mb: item.appMb, what: 'To install' } : { name: item.name, mb: (item.kb + 120 + payloadKb) / 1024, what: 'A first visit to' }))
     const money = (mb: number) => { const price = (mb / 1024) * value; return price < 0.01 ? 'less than a cent' : `$${price.toFixed(2)}` }
     const size = (mb: number) => (mb >= 1 ? `${+mb.toPrecision(2)} MB` : `${Math.round(mb * 1024)} KB`)
@@ -150,7 +155,7 @@ const EFFECTS: Record<string, Work> = {
       brief: '+6 days', state: safe.length && twice ? 'good' : safe.length ? 'fair' : 'poor',
       text: `${!safe.length ? 'Keep orders and payments in an SQL database with transactions, such as PostgreSQL. None is here yet.' : twice ? `${names(safe)} keeps an order and its payment together or not at all, and has a second copy.` : `${names(safe)} keeps an order and its payment together or not at all, but there is only one copy of it.`} Count about 6 more days.`,
       more: ['Use a payment provider’s own page, so that card numbers never reach your server.', 'Send a key with each payment, so that a second try does not charge twice.', 'Believe the provider’s signed message, not the page the customer comes back to.', 'Compare your list with the provider’s every day.'],
-      fix: safe.length ? undefined : { label: 'Add PostgreSQL', part: { kind: 'db', ref: 'postgres' } }
+      fix: !safe.length ? { label: 'Add PostgreSQL', part: { kind: 'db', ref: 'postgres' } } : stack.nodes.some(node => serviceById.get(node.ref)?.group === 'money') ? undefined : audienceOf(stack).some(([place]) => countryOf(place) === 'Philippines') ? { label: 'Add PayMongo', part: { kind: 'svc', ref: 'paymongo' } } : { label: 'Add Stripe', part: { kind: 'svc', ref: 'stripe' } }
     }
   },
   learning(stack, result, node, value) {
@@ -166,7 +171,7 @@ function outage(stack: Stack, result: Result, node: StackNode, value: number, ho
   const minutes = Math.round(hours * 12 * 60)
   return { brief: hours ? `${downtime(minutes)} a year` : 'Covered', state: hours <= 0.05 ? 'good' : hours <= 0.75 ? 'fair' : 'poor', text: `${names(mine)} ${mine.length > 1 ? 'stand' : 'stands'} at home or in the office. ${plural(value, 'hour')} ${how} each month${node.cover ? `, ${node.cover}% of them covered,` : ''} ${hours ? `stop it for ${downtime(minutes)} a year.` : 'no longer stop it.'}` }
 }
-const withPeak = (stack: Stack, peak: number): Stack => { const traffic = { ...DEFAULT_TRAFFIC, ...stack.scenario.traffic, peak }; return { ...stack, scenario: { ...stack.scenario, traffic, rps: Math.max(1, Math.round((traffic.daily * traffic.actions * traffic.requests * peak) / 86400)) } } }
+const withPeak = (stack: Stack, peak: number): Stack => { const next: Stack = { ...stack, scenario: { ...stack.scenario, traffic: { ...trafficOf(stack), peak } } }; return { ...next, scenario: { ...next.scenario, rps: busiestRps(next) } } }
 
 /** What each condition on the canvas means for this stack. */
 export function effects(stack: Stack, result: Result): Effect[] {
@@ -221,9 +226,9 @@ export function readiness(stack: Stack, result: Result): Check[] {
     if (!users.length || !place) add('near', 'Close to the users', 'fair', !place ? 'Choose the city it runs in.' : 'Say where your users are.', !place ? { label: 'Choose it', host: true } : start && { label: 'Set it', open: start.id })
     else { const ms = away(users, place); add('near', 'Close to the users', ms <= 80 ? 'good' : ms <= 160 ? 'fair' : 'poor', ms < 1 ? 'It runs in the same city as your users.' : `${cityOf(place)} is ${Math.round(ms)} ms away, there and back.`, ms > 80 ? { label: 'Choose a city', host: true } : undefined) }
   }
-  const watched = stack.nodes.some(node => node.ref === 'otel-lgtm')
-  add('watch', 'You notice first', watched ? 'good' : 'fair', watched ? 'Grafana shows when something is slow or down.' : 'Nothing watches it yet, so your users will tell you.', watched ? undefined : { label: 'Add Grafana', part: { kind: 'db', ref: 'otel-lgtm' } })
-  const door = stack.nodes.some(node => node.kind === 'proxy') || servers(stack, result).every(node => hostOf(stack, node)?.balances)
+  const watch = stack.nodes.find(isWatching)
+  add('watch', 'You notice first', watch ? 'good' : 'fair', watch ? `${nodeName(watch)} tells you when something is slow or down.` : 'Nothing watches it yet, so your users will tell you.', watch ? undefined : { label: 'Add Grafana', part: { kind: 'db', ref: 'otel-lgtm' } })
+  const door = stack.nodes.some(node => roleOf(node) === 'proxy' || roleOf(node) === 'cdn') || servers(stack, result).every(node => hostOf(stack, node)?.balances)
   add('door', 'A safe front door', door ? 'good' : 'fair', door ? 'Something in front handles HTTPS and shares the traffic between copies.' : 'Your app faces the internet directly. A proxy adds HTTPS and shares the traffic between copies.', door ? undefined : { label: 'Add Caddy', part: { kind: 'proxy', ref: 'caddy' } })
   const sale = conditionOf(stack, 'sale')
   if (sale) { const effect = effects(stack, result).find(item => item.id === sale.id)!; add('sale', nodeName(sale), effect.state, effect.text, effect.fix) }
@@ -265,4 +270,64 @@ const elsewhere = (stack: Stack) => { const map = new Map<string, StackNode[]>()
 /** Every setup with its price, uptime and speed for this stack, cheapest first. */
 export function offers(stack: Stack): Offer[] {
   return SETUPS.map(setup => { const next = setUp(stack, setup); const result = solve(next); const price = cost(next, result); return { setup, stack: next, cost: costText(price), low: price.low + price.high, down: downtime(uptime(next, result).minutesPerYear), ms: result.ms, city: cityOf(next.scenario.place), upkeep: effort(next, result).upkeep, rest: elsewhere(next) } }).sort((a, b) => a.low - b.low)
+}
+
+// ---------------------------------------------------------------- what a way to talk needs
+/** The apps that a group's requests reach first, behind its devices, a CDN and proxies. */
+function firstApps(stack: Stack, user: string): StackNode[] {
+  const found = new Map<string, StackNode>()
+  const seen = new Set<string>()
+  const walk = (id: string) => { if (seen.has(id)) return; seen.add(id); for (const edge of stack.edges) if (edge.from === id) { const target = stack.nodes.find(node => node.id === edge.to)!; const role = roleOf(target); if (role === 'server') found.set(target.id, target); else if (['net', 'client', 'cdn', 'proxy'].includes(role)) walk(target.id) } }
+  walk(user)
+  return [...found.values()]
+}
+const patched = (stack: Stack, id: string, patch: Partial<StackNode>): Stack => ({ ...stack, nodes: stack.nodes.map(node => (node.id === id ? { ...node, ...patch } : node)) })
+/** Everything this group's protocols ask of the rest: tools in the app, a broker, a host that keeps connections open. */
+/** A service that holds this kind of connection for a host that cannot, or another host. */
+function holderFix(live: LiveId, by: string | undefined): Fix {
+  const able = ['aws-apigw', 'azure-signalr', 'ably'].map(id => serviceById.get(id)!).filter(service => service.holds!.includes(live))
+  const service = able.find(item => item.by === by) ?? able.find(item => item.id !== 'aws-apigw')
+  return service ? { label: `Add ${service.short}`, part: { kind: 'svc', ref: service.id } } : { label: 'Choose a host', host: true }
+}
+export function needs(stack: Stack, result: Result, crowd: Crowd): Check[] {
+  const list: Check[] = []
+  const add = (id: string, name: string, state: State, text: string, fix?: Fix) => { if (!list.some(item => item.text === text)) list.push({ id: `${id}${list.length}`, name, state, text, fix }) }
+  const { node, talk: { api, live, format, http } } = crowd
+  const apps = firstApps(stack, node.id)
+  const web = stack.nodes.some(item => roleOf(item) === 'client' && !nativeApp(item.ref))
+  const holder = holderOf(stack, live)
+  const open = Math.round(crowd.load.open)
+  if (!apps.length) { add('app', 'A backend', 'fair', 'Link these users to a backend, and this list says what it needs.'); return list }
+  const tool = (what: Parameters<typeof toolFor>[2], name: string) => { for (const app of new Map(apps.map(item => [item.ref, item])).values()) { const text = toolFor(app.ref, nodeName(app), what); if (text) add('tool', name, /^(Look|A SignalR)/.test(text) ? 'fair' : 'good', text) } }
+  tool(api.id, api.name)
+  if (!holder || live.id === 'subscriptions') tool(live.id, live.name)
+  if (api.id === 'grpc' && web) add('browser', 'Browsers', 'fair', 'A browser cannot speak plain gRPC. gRPC-Web or Connect translates, in your app or in a proxy such as Envoy.')
+  if (api.id === 'graphql') add('limits', 'Limits', 'good', 'Limit how deep a query may go and join lookups in a data loader, or one query can ask for everything.')
+  if (format.id === 'protobuf') add('schema', 'A schema', 'good', 'Both sides need the same .proto files. Generate the code from them, and only ever add fields.')
+  if (http.id === 'h3') {
+    const door = stack.nodes.find(item => roleOf(item) === 'cdn') ?? stack.nodes.find(item => roleOf(item) === 'proxy')
+    const [state, text]: [State, string] = !door ? ['fair', 'Something in front has to speak HTTP/3, such as Caddy or a CDN.'] : roleOf(door) === 'cdn' ? ['good', `${nodeName(door)} speaks HTTP/3 to your users.`] : door.ref === 'caddy' ? ['good', 'Caddy speaks HTTP/3 without any setting.'] : door.ref === 'apache' ? ['poor', 'Apache does not speak HTTP/3. Put Caddy or a CDN in front.'] : ['fair', `${nodeName(door)} speaks HTTP/3 only after you turn it on.`]
+    add('http', http.name, state, text, state === 'good' ? undefined : { label: 'Add Cloudflare', part: { kind: 'svc', ref: 'cloudflare-cdn' } })
+  }
+  if (live.id === 'none') return list
+  if (live.id === 'poll') { const polls = crowd.load.calls - crowd.asks; add('polls', 'Requests for nothing', polls > crowd.asks ? 'fair' : 'good', `Asking every ${habitsOf(stack, node).every} seconds makes ${short(polls)} requests a second${crowd.asks ? `, next to ${short(crowd.asks)} for what people do` : ''}. Most of them find nothing new.`, polls > crowd.asks ? { label: 'Use SSE', stack: patched(stack, node.id, { live: 'sse' }) } : undefined); return list }
+  if ((live.id === 'mqtt' || live.id === 'nats') && !holder) add('broker', 'A broker', 'poor', `${live.name} needs a broker that holds the connections of the users.`, live.id === 'mqtt' ? { label: 'Add Mosquitto', part: { kind: 'db', ref: 'mosquitto' } } : { label: 'Add NATS', part: { kind: 'db', ref: 'nats' } })
+  if (live.id === 'webrtc') add('relay', 'A relay', holder ? 'good' : 'fair', holder ? `${nodeName(holder)} helps those who cannot reach each other directly, and larger groups.` : 'Some pairs cannot reach each other directly, often one in five to ten. They need a relay (TURN), and a call with more than four people needs a server in the middle.', holder ? undefined : { label: 'Add LiveKit', part: { kind: 'svc', ref: 'livekit' } })
+  if (holder && live.id !== 'webrtc') { add('holder', 'Open connections', 'good', `${nodeName(holder)} holds about ${short(open)} connections at the busiest time, so your app does not have to.`); return list }
+  if (holder) return list
+  for (const app of apps) {
+    const host = hostOf(stack, app)
+    if (host?.sockets) add('host', host.name, host.sockets.holds ? 'fair' : 'poor', host.sockets.text, host.sockets.holds ? undefined : holderFix(live.id, host.by))
+    const many = app.copies > 1 || isServerless(stack, app)
+    const bus = stack.nodes.find(item => PUBSUB.has(item.ref))
+    if (many && live.push) add('copies', 'Between the copies', bus ? 'good' : 'poor', bus ? `${nodeName(bus)} passes updates on between the copies of ${nodeName(app)}.` : `Each copy of ${nodeName(app)} knows only its own connections. Something has to pass updates on between them.`, bus ? undefined : { label: 'Add Valkey', part: { kind: 'db', ref: 'valkey' } })
+    if (many && live.id === 'socketio') add('sticky', 'The same copy', 'fair', 'When Socket.IO falls back to long polling, a user has to reach the same copy every time. Turn on sticky sessions in the proxy, or allow only WebSocket.')
+    const info = result.nodes[app.id]
+    if (info?.open && !isServerless(stack, app)) {
+      const each = info.open / app.copies
+      add('open', 'Open connections', each > 28000 ? 'poor' : each > 1000 ? 'fair' : 'good', `${nodeName(app)} holds about ${short(info.open)} at the busiest time${app.copies > 1 ? `, ${short(each)} in each copy` : ''}, in about ${short(Math.max(1, socketsMb(stack, app, result)))} MB of memory.${each > 28000 ? ' One proxy address can open only about 28,000 connections to one copy, so run more copies.' : each > 1000 ? ' Linux allows a process 1,024 open files until you raise that limit.' : ''}`)
+    }
+  }
+  if (live.id === 'sse' && http.id === 'h1') add('six', 'Six connections', 'fair', 'Over HTTP/1.1 a browser opens only six connections to one site, and every tab with SSE keeps one of them.', { label: 'Use HTTP/2', stack: patched(stack, node.id, { http: 'h2' }) })
+  return list
 }
