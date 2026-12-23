@@ -208,4 +208,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Use queue groups to share work between copies.', 'Use JetStream when a message must not be lost.', 'Name subjects like orders.eu.created so you can subscribe with wildcards.'],
     services: 'Can replace service discovery, load balancing and request-reply calls with one tool.', cap: assumed(200000, 200000, 'instance', { ms: 0.5 })
   },
+  mosquitto: {
+    use: 'MQTT messages for devices and sensors.',
+    concurrency: 'One thread handles all clients. That is plenty for thousands of quiet devices.',
+    tips: ['Choose QoS 1 for most data; QoS 2 costs four messages.', 'Set a password and TLS; the default allows only local use.', 'Use last-will messages to notice lost devices.'],
+    services: 'Bridge it into Kafka or NATS for the rest of your system.', cap: assumed(20000, 20000, 'instance', { ms: 1 })
+  },
 }
