@@ -4,12 +4,12 @@ import { shell } from './phone'
 import { Library } from './screens/Library'
 import { DbPage, LayoutPage, TechPage, TestPage } from './screens/Entry'
 import { GuidePage, Guides } from './screens/Guides'
-import { Speed } from './screens/Speed'
+import { Performance } from './screens/Performance'
 import { Build } from './screens/Build'
 
-const TABS: [string, string, LucideIcon][] = [['library', 'Library', BookOpen], ['speed', 'Speed', Gauge], ['guides', 'Guides', GraduationCap], ['build', 'Build', Workflow]]
+const TABS: [string, string, LucideIcon][] = [['library', 'Library', BookOpen], ['performance', 'Performance', Gauge], ['guides', 'Guides', GraduationCap], ['build', 'Build', Workflow]]
 const TAB_OF: Record<string, string> = { tech: 'library', db: 'library', proxy: 'library', layout: 'library', test: 'library', guide: 'guides' }
-const route = () => { const [page = '', id = ''] = location.hash.replace(/^#\//, '').split('?')[0].split('/'); return { page: page || 'library', id: decodeURIComponent(id) } }
+const route = () => { const [page = '', id = ''] = location.hash.replace(/^#\//, '').split('?')[0].split('/'); return { page: page === 'speed' ? 'performance' : page || 'library', id: decodeURIComponent(id) } }
 
 function readTheme(): boolean {
   try { const saved = localStorage.getItem('pocket-theme'); if (saved) return saved === 'light' } catch { /* private mode */ }
@@ -45,7 +45,7 @@ export function App() {
   const toggleTheme = () => setLight(value => { try { localStorage.setItem('pocket-theme', value ? 'dark' : 'light') } catch { /* private mode */ } return !value })
   const tab = TAB_OF[page] || (TABS.some(([name]) => name === page) ? page : 'library')
   const current = page === 'tech' ? <TechPage key={id} id={id} /> : page === 'db' ? <DbPage key={id} id={id} kind="db" /> : page === 'proxy' ? <DbPage key={id} id={id} kind="proxy" /> : page === 'layout' ? <LayoutPage id={id} /> : page === 'test' ? <TestPage id={id} />
-    : page === 'guide' ? <GuidePage id={id} /> : page === 'guides' ? <Guides /> : page === 'speed' ? <Speed /> : page === 'build' ? <Build /> : <Library light={light} onTheme={toggleTheme} />
+    : page === 'guide' ? <GuidePage id={id} /> : page === 'guides' ? <Guides /> : page === 'performance' ? <Performance /> : page === 'build' ? <Build /> : <Library light={light} onTheme={toggleTheme} />
   return (
     <div className="app">
       <main ref={screen} className="screen" tabIndex={-1}>{current}</main>
