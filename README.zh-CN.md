@@ -25,23 +25,23 @@
   <a href=".github/CONTRIBUTING.md">参与贡献</a>
 </p>
 
-![LazyStack 应用栈界面](showcase/assets/screens/stack.webp)
+![LazyStack 应用栈界面](showcase/assets/screens/v5/stack.webp)
 
 LazyStack 是一款用于快速启动多语言全栈项目的桌面应用与命令行工具。你可以将 React 前端、FastAPI 服务、Go 微服务、Expo 移动应用与 PostgreSQL、Redis 自由组合，选择一种架构布局，即可生成遵循各框架原生规范的项目树，并通过 `npm run dev` 一键启动整个技术栈。
 
-**当前版本：4.4.0。** 新增 **Jetzig**（Zig，实验性），并将 Haskell 拆分为独立的 **Scotty** 与 **Servant** 模板（总计 **203 个框架**）。这是采用经典界面的最后一个版本，之后由 5.0 取代。4.3.1 修复了 7 个无法安装或构建的起始模板：Egg.js、MidwayJS、Kitex、Laravel (Go)、Roda、Lynx 与 Zig。4.3.0 新增 C++ 微框架 **Crow**（总计 **201 个框架**）。4.2.0 框架总数达到 200：新增 Groovy（Spring Boot、Micronaut、Grails）、Visual Basic（ASP.NET Core）与 Object Pascal（Free Pascal），并完成中文界面（含全部框架描述）。4.1.0 新增 6 个框架（总计 195 个框架）：Rust 上的 **Rune** 脚本、华为**仓颉**（stdx net.http）及 **CJoy**、**Spire 天擎** Web 框架、**MoonBit**，以及 Python **Taichi** GPU 计算；环境检测新增 MoonBit 与仓颉工具链。4.0.0（中文生态更新）新增 Hertz、Kitex、Kratos、Apache Dubbo、Modern.js、UmiJS、Egg.js、MidwayJS、Hippy、ArkUI、Lynx 与 Laravel (Go/Rust)，并加入简体中文界面。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
+**当前版本：5.0.0。** 全新界面：用一个侧边栏取代标签页，并新增页面，可在写入前查看每个文件、检查本机是否就绪、运行项目并查看实时日志。还新增撤销与重做、自动保存、命令面板（Ctrl+K）、保存方案、分享码以及每个应用的自定义环境变量。4.4.0 是采用经典界面的最后一个版本，[仍可下载](https://github.com/Ian-nwb/LazyStack/releases/tag/v4.4.0)。4.4.0 新增 **Jetzig**（Zig，实验性），并将 Haskell 拆分为独立的 **Scotty** 与 **Servant** 模板（总计 **203 个框架**）。4.3.1 修复了 7 个无法安装或构建的起始模板：Egg.js、MidwayJS、Kitex、Laravel (Go)、Roda、Lynx 与 Zig。4.3.0 新增 C++ 微框架 **Crow**（总计 **201 个框架**）。4.2.0 框架总数达到 200：新增 Groovy（Spring Boot、Micronaut、Grails）、Visual Basic（ASP.NET Core）与 Object Pascal（Free Pascal），并完成中文界面（含全部框架描述）。4.1.0 新增 6 个框架（总计 195 个框架）：Rust 上的 **Rune** 脚本、华为**仓颉**（stdx net.http）及 **CJoy**、**Spire 天擎** Web 框架、**MoonBit**，以及 Python **Taichi** GPU 计算；环境检测新增 MoonBit 与仓颉工具链。4.0.0（中文生态更新）新增 Hertz、Kitex、Kratos、Apache Dubbo、Modern.js、UmiJS、Egg.js、MidwayJS、Hippy、ArkUI、Lynx 与 Laravel (Go/Rust)，并加入简体中文界面。完整更新请见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 下载
 
 | 平台 | 安装包 |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.4.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack-4.4.0.AppImage) |
-| Windows x64 | [`LazyStack.4.4.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack.4.4.0.exe)（便携版） |
+| Linux x64 | [`LazyStack-5.0.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack-5.0.0.AppImage) |
+| Windows x64 | [`LazyStack.5.0.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack.5.0.0.exe)（便携版） |
 | macOS | 暂未提供（需要签名证书） |
 
 CLI 已发布至 npm：`npx lazystack --help`。
 
-运行生成的项目需要安装 Docker 与 Docker Compose，以及所选框架对应的本地工具链。桌面端的 **环境检测 (Host Auditor)** 标签页可自动检查并安装缺失工具。
+运行生成的项目需要安装 Docker 与 Docker Compose，以及所选框架对应的本地工具链。桌面端的 **本机工具** 页面可自动检查并安装缺失工具。
 
 ## 4.0.0 新增框架一览
 
@@ -62,9 +62,9 @@ CLI 已发布至 npm：`npx lazystack --help`。
 ## 快速开始
 
 1. 打开 LazyStack 桌面应用（顶部栏支持 **中文 / EN** 实时切换与深浅色主题切换）。
-2. 在 **应用栈 (App Stack)** 中添加所需框架，在 **数据库 (Databases)** 中启用所需的数据库或本地开发服务（47 种），在 **反向代理 (Proxy)** 中选择 Nginx / Caddy / Traefik / Apache。
-3. 在 **蓝图 (Blueprint)** 中预览架构图与端口分配，点击 **生成项目**。
-4. 进入生成的项目目录运行：
+2. 在 **应用** 中添加所需框架，在 **数据库** 中启用所需的数据库或本地开发服务（47 种），在 **网关** 中选择 Nginx / Caddy / Traefik / Apache。
+3. 在 **文件**、**架构图** 与 **就绪检查** 页面中查看结果，点击 **生成项目**。
+4. 在 **运行** 页面启动项目，或进入生成的项目目录运行：
 
 ```bash
 npm run dev

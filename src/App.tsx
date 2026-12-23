@@ -278,13 +278,13 @@ export const App: React.FC = () => {
 const ResultDialog: React.FC<{ result: ScaffoldResult; updated: boolean; onClose: () => void; onRun: () => void }> = ({ result, updated, onClose, onRun }) => {
   const tr = useTr()
   const [editors, setEditors] = useState<EditorChoice[]>([])
-  const [git, setGit] = useState<'none' | 'done' | string>('none')
+  const [hasGit, setHasGit] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const dir = result.targetDir
   useEffect(() => {
     if (!result.success) return
     void projectAction({ action: 'editors' }).then(answer => setEditors(answer.editors || []))
-    void projectAction({ action: 'status', dir }).then(answer => { if (answer.status?.isGitRepo) setGit('done') })
+    void projectAction({ action: 'status', dir }).then(answer => { if (answer.status) setHasGit(answer.status.isGitRepo) })
   }, [result.success, dir])
 
   if (!result.success) return (
@@ -311,7 +311,7 @@ const ResultDialog: React.FC<{ result: ScaffoldResult; updated: boolean; onClose
         <div className="flex flex-wrap gap-2">
           {editor && <button type="button" className="btn" onClick={open}><ExternalLink className="w-4 h-4" /> {tr('Open in')} {editor.name}</button>}
           <button type="button" className="btn" onClick={() => void openFolder(dir)}>{tr('Open folder')}</button>
-          <button type="button" className="btn" disabled={git === 'done'} onClick={async () => { const answer = await projectAction({ action: 'git-init', dir }); if (answer.success) setGit('done'); setError(answer.success ? null : answer.error || null) }}>{git === 'done' ? tr('Git repository ready') : tr('Start a Git repository')}</button>
+          {!hasGit && <button type="button" className="btn" onClick={async () => { const answer = await projectAction({ action: 'git-init', dir }); setHasGit(answer.success); setError(answer.success ? null : answer.error || null) }}>{tr('Start a Git repository')}</button>}
         </div>
         {error && <Notice tone="error">{tr(error)}</Notice>}
       </div>

@@ -1,5 +1,10 @@
 # LazyStack CLI changelog
 
+## 5.0.0
+
+- `export --code` prints a stack as a short code, and `scaffold --code <code>` generates from one. Codes leave out folder paths, passwords and variable values.
+- Blueprints accept `environment` on an app: your own variables, written to its `.env`.
+
 ## 4.4.0
 
 - Added Jetzig (`zig-jetzig`, experimental) and Haskell Servant (`haskell-servant`), 203 frameworks in total.

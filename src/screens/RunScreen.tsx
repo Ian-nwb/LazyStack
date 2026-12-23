@@ -135,7 +135,7 @@ const Runner: React.FC<{ dir: string }> = ({ dir }) => {
             <div className="flex">
               <button type="button" className={`btn ${editors.length > 1 ? 'rounded-r-none' : ''}`} onClick={() => act('editor', { action: 'open-editor', dir, editor: chosenEditor.id })}><ExternalLink className="w-4 h-4" /> {tr('Open in')} {chosenEditor.name}</button>
               {editors.length > 1 && (
-                <select aria-label={tr('Editor')} value={chosenEditor.id} onChange={event => { setEditor(event.target.value); save('editor', event.target.value) }} className="field rounded-l-none border-l-0 w-9 px-1">
+                <select aria-label={tr('Editor')} value={chosenEditor.id} onChange={event => { setEditor(event.target.value); save('editor', event.target.value) }} className="field rounded-l-none border-l-0 w-7 px-1 text-transparent [&>option]:text-white">
                   {editors.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
               )}

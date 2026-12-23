@@ -121,6 +121,9 @@ export function parseComposePs(output: string): ServiceStatus[] {
   })).sort((a, b) => a.service.localeCompare(b.service))
 }
 
+/** The log pane shows plain text, so terminal colour codes are dropped. */
+const plainText = (text: string) => text.replace(/\u001b\[[0-9;?]*[A-Za-z]/g, '')
+
 const devProcesses = new Map<string, { child: ChildProcess; log: string; running: boolean }>()
 
 async function devScript(dir: string): Promise<string | undefined> {
@@ -224,12 +227,12 @@ export async function runProjectAction(request: ProjectActionRequest, openUrl?: 
       return { success: result.success, error: result.error, output: result.output }
     }
     case 'logs': {
-      if (request.service === 'dev') return { success: true, output: devProcesses.get(dir)?.log || '' }
+      if (request.service === 'dev') return { success: true, output: plainText(devProcesses.get(dir)?.log || '') }
       const compose = await composeArgs(dir)
       if (!compose) return { success: false, error: 'This project has no Compose file.' }
       if (request.service && !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(request.service)) return { success: false, error: 'Unknown service.' }
       const logs = await run('docker', [...compose.args, 'logs', '--no-color', '--tail', '300', ...(request.service ? [request.service] : [])], dir)
-      return logs.code === 0 ? { success: true, output: logs.stdout + logs.stderr } : { success: false, error: logs.stderr.trim().split('\n').slice(-2).join('\n') || 'Docker did not answer.' }
+      return logs.code === 0 ? { success: true, output: plainText(logs.stdout + logs.stderr) } : { success: false, error: logs.stderr.trim().split('\n').slice(-2).join('\n') || 'Docker did not answer.' }
     }
     case 'dev-start': {
       if (devProcesses.get(dir)?.running) return { success: true }

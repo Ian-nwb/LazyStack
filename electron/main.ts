@@ -47,7 +47,8 @@ function createWindow() {
     if (target !== win?.webContents.getURL()) event.preventDefault()
   })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  win.webContents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+  // Copying text is the only browser permission the app uses.
+  win.webContents.session.setPermissionRequestHandler((_contents, permission, callback) => callback(permission === 'clipboard-sanitized-write'))
 
   if (url) {
     win.loadURL(url)

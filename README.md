@@ -26,23 +26,23 @@
   <a href=".github/CONTRIBUTING.md">Contributing</a>
 </p>
 
-![LazyStack app stack view](showcase/assets/screens/stack.webp)
+![LazyStack app stack view](showcase/assets/screens/v5/stack.webp)
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 4.4.0.** Adds Jetzig (Zig, experimental) and splits Haskell into separate Scotty and Servant starters (203 frameworks total). It is the last version with the classic interface; 5.0 replaces it. 4.3.1 repaired seven starters that could not be installed or built: Egg.js, MidwayJS, Kitex, Laravel (Go), Roda, Lynx and Zig. 4.3.0 added the Crow C++ microframework (201 frameworks total). 4.2.0 reached 200 frameworks with Groovy (Spring Boot, Micronaut, Grails), Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal), and completed the Chinese UI, including framework descriptions. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
+**Current version: 5.0.0.** A new interface: one sidebar instead of tabs, and new pages to read every file before it is written, check that your machine is ready, and run the project with live logs. Also new: undo and redo, autosave, a command palette (Ctrl+K), saved stacks, share codes and your own environment variables per app. See the [changelog](CHANGELOG.md). 4.4.0, the last version with the classic interface, [stays available](https://github.com/Ian-nwb/LazyStack/releases/tag/v4.4.0). It added Jetzig (Zig, experimental) and split Haskell into separate Scotty and Servant starters (203 frameworks total). 4.3.1 repaired seven starters that could not be installed or built: Egg.js, MidwayJS, Kitex, Laravel (Go), Roda, Lynx and Zig. 4.3.0 added the Crow C++ microframework (201 frameworks total). 4.2.0 reached 200 frameworks with Groovy (Spring Boot, Micronaut, Grails), Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal), and completed the Chinese UI, including framework descriptions. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
 
 ## Download
 
 | Platform | Package |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.4.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack-4.4.0.AppImage) |
-| Windows x64 | [`LazyStack.4.4.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack.4.4.0.exe) (portable) |
+| Linux x64 | [`LazyStack-5.0.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack-5.0.0.AppImage) |
+| Windows x64 | [`LazyStack.5.0.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack.5.0.0.exe) (portable) |
 | macOS |package not yet available (sponsor me a Macbook for app signature) |
 
 The CLI is on npm: `npx lazystack --help`.
 
-To run the projects LazyStack generates you need Docker with Compose, plus the toolchains of the frameworks you pick. The **Host Auditor** tab checks them and can install missing ones.
+To run the projects LazyStack generates you need Docker with Compose, plus the toolchains of the frameworks you pick. The **Host tools** page checks them and can install missing ones.
 
 ## What it does
 
@@ -51,7 +51,7 @@ To run the projects LazyStack generates you need Docker with Compose, plus the t
 - **47 databases and services.** PostgreSQL (plus TimescaleDB and pgvector), MySQL, MongoDB, Redis, Dragonfly, Kafka, NATS, CockroachDB, ClickHouse, Qdrant, Elasticsearch, Typesense and more run in Compose with generated credentials and healthchecks; Supabase, Firebase, Neon, Turso and other cloud providers get SDK clients and environment variables. Optional admin UIs: Adminer, pgAdmin, Prisma Studio, phpMyAdmin, Mongo Express, Redis Commander, Kafka UI, NATS NUI.
 - **Developer services.** Keycloak (a realm with one OIDC client per app and a `dev`/`dev` user), Mailpit (catch-all SMTP with a web inbox), LocalStack and DynamoDB Local (AWS), Grafana LGTM (OpenTelemetry traces, logs and metrics), Ollama (local LLMs), SeaweedFS (S3) and Temporal (durable workflows), each wired into connected apps through well-known variables such as `OIDC_ISSUER_URL`, `SMTP_URL`, `AWS_ENDPOINT_URL` and `OTEL_EXPORTER_OTLP_ENDPOINT`.
 - **Supabase and Firebase on your machine.** Pick them under Self-hosted to develop offline. Local Supabase runs through the Supabase CLI (Postgres, Auth, REST, Realtime, Storage and Studio); LazyStack writes `supabase/config.toml`, starts it with `npm run dev` and gives apps `SUPABASE_URL` and the local keys. The Firebase Emulator Suite (Auth, Firestore, Storage and the Emulator UI) runs in Compose under a `demo-` project, keeps its data in a volume, and sets `FIRESTORE_EMULATOR_HOST` and friends so the Firebase SDKs use it. The hosted Supabase and Firebase options are still under Cloud.
-- **15 architecture layouts.** Standard monorepo, microservices, modular monolith, Polyglot, event-driven, serverless, DDD, hexagonal, clean architecture, CQRS, JAMstack and edge, mobile and cross-platform, data platform, AI/ML, or your own folder structure. The Blueprint shows the exact resulting tree.
+- **15 architecture layouts.** Standard monorepo, microservices, modular monolith, Polyglot, event-driven, serverless, DDD, hexagonal, clean architecture, CQRS, JAMstack and edge, mobile and cross-platform, data platform, AI/ML, or your own folder structure. The **Files** page shows the exact result.
 - **Port-conflict check.** Duplicate ports (including fixed extras such as RabbitMQ's management UI) block scaffolding; a live banner offers Auto-fix, and `lazystack ports` also reports ports already in use on your machine.
 - **Service connections.** Wire apps together with URLs, environment variable names, health checks and startup order.
 - **One command to run everything.** `npm run dev` (or `lazystack dev`) starts the databases in Docker, then every app on the host in dependency order, each one once the apps it calls answer their health check. In a terminal it's a dashboard: one row per service with its health, a log pane you can filter, restart with one key, and which `.env` variable points where.
@@ -64,7 +64,7 @@ To run the projects LazyStack generates you need Docker with Compose, plus the t
 
 ## Hosting planner
 
-The Blueprint's **Hosting** tab (and `lazystack hosting`) suggests what kind of hosting each app needs, from its role, framework and connections, and lists the alternatives with example services and the LazyStack files that apply. Every app is **local only** until you choose a type: the project runs on your machine with the dev orchestrator and Compose. The planner is advice only. It never adds or changes deploy files; it points to the ones LazyStack already generates. Your choice is saved as `hosting` on the app in `lazystack.json` and written to `docs/hosting.md` in the generated project.
+The **Hosting** page (and `lazystack hosting`) suggests what kind of hosting each app needs, from its role, framework and connections, and lists the alternatives with example services and the LazyStack files that apply. Every app is **local only** until you choose a type: the project runs on your machine with the dev orchestrator and Compose. The planner is advice only. It never adds or changes deploy files; it points to the ones LazyStack already generates. Your choice is saved as `hosting` on the app in `lazystack.json` and written to `docs/hosting.md` in the generated project.
 
 | Type | What it is | Good for | Watch out for | Examples | Upkeep | LazyStack files |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -261,10 +261,10 @@ One-click starting points, also available as `lazystack scaffold --preset <id>`.
 
 | | |
 | --- | --- |
-| ![Framework picker](showcase/assets/screens/picker.webp) | ![Service diagram](showcase/assets/screens/diagram.webp) |
-| **Framework picker.** Prerequisites are checked on your machine as you browse. | **Service diagram.** Apps, connections and the databases they use. |
-| ![Manual setup steps](showcase/assets/screens/manual-setup.webp) | ![Install packages](showcase/assets/screens/install.webp) |
-| **Manual setup.** Steps LazyStack can't do for you, listed after scaffolding. | **Install Packages.** Every ecosystem's dependencies, with live progress. |
+| ![Framework picker](showcase/assets/screens/v5/picker.webp) | ![Service diagram](showcase/assets/screens/v5/diagram.webp) |
+| **Framework picker.** Filter by type and language, star favourites, look inside a starter, add several at once. | **Diagram.** Apps, connections and the databases they use. |
+| ![Files](showcase/assets/screens/v5/files.webp) | ![Ready check](showcase/assets/screens/v5/ready.webp) |
+| **Files.** Read every file before it is written. | **Ready check.** Missing tools, busy ports and the steps only you can do. |
 
 ## User guide
 
@@ -274,28 +274,33 @@ This guide walks through the whole workflow: install, design a stack, generate i
 
 - **Desktop app:** download the AppImage (Linux) or the portable `.exe` (Windows) from [Download](#download). Nothing else is needed to design and generate projects.
 - **CLI:** `npx lazystack help` (Node.js 22+). Install it globally with `npm install -g lazystack` if you use it often.
-- **To run generated projects** you need Docker (for databases and services) and the toolchains of the frameworks you pick (Node.js, Python, Go, Rust, the JDK, .NET...). The **Host Auditor** tab and `lazystack doctor` show what's missing and how to install it. Every project also gets a `mise.toml` (`mise install` fetches the exact versions) and a dev container.
+- **To run generated projects** you need Docker (for databases and services) and the toolchains of the frameworks you pick (Node.js, Python, Go, Rust, the JDK, .NET...). The **Ready check** and **Host tools** pages and `lazystack doctor` show what's missing and how to install it. Every project also gets a `mise.toml` (`mise install` fetches the exact versions) and a dev container.
 
 ### 2. Design a stack (desktop app)
 
-1. **Project name and parent directory** at the top. The destination folder is `<parent>/<name>`.
-2. **App Stack:** start from a preset (T3, FastAPI + React, MERN, Go + Vue, Rust + Axum) or add frameworks from the catalog. For each app, set its folder name, port and run mode (Docker or host). Open **Service options** to add:
+1. **Project name and parent folder** in the top bar. The destination is `<parent>/<name>`. Your work is saved as you go, and **Undo** (Ctrl+Z) covers every change.
+2. **Start:** pick a preset, one of your own saved stacks, a recent project, or paste a share code. **Apps** then lists what is in the stack; add more from the catalog, where you can filter, star favourites and read a starter's files first. For each app, set its folder name, port and run mode (Docker or host). Open **Connections, health & testing** to add:
    - **connections** to other apps (an environment variable such as `API_URL` with the target's URL; the target starts first),
    - a **health check** (HTTP path or command), used by Compose and by the dev dashboard,
    - **testing tools** (Jest, pytest, Playwright, k6, Pact...),
    - a **starter profile** where one exists (for example FastAPI's API service with CRUD, auth and migrations).
-3. **Databases:** add self-hosted databases, brokers and developer services (they run in Compose with generated credentials) or cloud providers (SDK clients and env vars). Set each one's scope (global or one app) and an optional admin UI.
-4. **Proxy:** Nginx, Apache, Caddy, Traefik or none, and the route prefix for each app.
-5. **Blueprint:** check the result before anything is written: the architecture layout and folders, the exact file tree, Compose, Terraform, Kubernetes, CI/CD, ports, diagrams, `.env`, and **Hosting** (see step 5). **Export** saves the whole design as a `lazystack.json` blueprint; **Import** loads one.
-6. The bar at the bottom lists problems (such as duplicate ports, with **Auto-fix ports**). **Check ports** also finds ports already in use on your machine. **Scaffold Monorepo** writes the project.
 
-After scaffolding, the app shows each app's manual first-run steps (if any) and buttons to open the folder, VS Code or a terminal, **Install Packages** for every ecosystem, and **Start Stack (Docker)**.
+   **Your variables** adds your own environment variables. Values are written to the app's `.env` only; the blueprint and `.env.example` get the names.
+3. **Databases:** add self-hosted databases, brokers and developer services (they run in Compose with generated credentials) or cloud providers (SDK clients and env vars). Set each one's scope (shared or one app) and an optional admin UI.
+4. **Gateway:** Nginx, Apache, Caddy, Traefik or none, and the route prefix for each app. **Structure** sets the architecture layout and the unified workspace.
+5. **Review** before anything is written: **Files** shows every file with its content, **Diagram** and **Ports** show how it fits together, **Hosting** suggests where each app can run (see step 5), and **Ready check** lists missing tools, busy ports and steps only you can do.
+6. The bar at the bottom shows the first problem, with a button to fix port conflicts. **Scaffold Monorepo** (Ctrl+Enter) writes the project.
+
+The **⋯** menu exports or imports a `lazystack.json` blueprint and copies the stack as a share code. **Ctrl+K** finds any page, framework, database or action; Alt+1 to Alt+0 switch pages.
+
+The **Run** page works for any generated or opened project: start and stop it in Docker or dev mode, watch logs, open its pages, install packages, open it in your editor or a terminal, and update it to the current LazyStack version.
 
 ### 3. Design a stack (CLI)
 
 ```bash
 npx lazystack init --preset fastapi-react --name shop          # writes ./lazystack.json
 # edit lazystack.json: apps, databases, connections, healthCheck, hosting...
+npx lazystack export --code -c lazystack.json                  # a code to share; scaffold --code <code> uses it
 npx lazystack validate -c lazystack.json                       # catches mistakes without writing files
 npx lazystack plan -c lazystack.json                           # services and the folder tree
 npx lazystack doctor -c lazystack.json                         # toolchains this stack needs
@@ -318,7 +323,7 @@ Each app also has its own README with its native commands (`uvicorn`, `go run`, 
 
 ### 5. Choose hosting
 
-Every app is **local only** until you choose where it runs. The Blueprint **Hosting** tab and `lazystack hosting -c lazystack.json` show a suggestion per app (static/CDN, serverless, PaaS, managed containers...) with the reason, alternatives, example services and the generated files to use. Pick a type in the tab or set `"hosting": "paas"` on the app in `lazystack.json`. The choice is written to `docs/hosting.md`. See [Hosting planner](#hosting-planner).
+Every app is **local only** until you choose where it runs. The **Hosting** page and `lazystack hosting -c lazystack.json` show a suggestion per app (static/CDN, serverless, PaaS, managed containers...) with the reason, alternatives, example services and the generated files to use. Pick a type in the tab or set `"hosting": "paas"` on the app in `lazystack.json`. The choice is written to `docs/hosting.md`. See [Hosting planner](#hosting-planner).
 
 ### 6. Change a project you already have
 
@@ -356,7 +361,7 @@ Generated projects include Compose files, Kubernetes manifests, a Helm chart, Te
 | Problem | What to do |
 | --- | --- |
 | A port is already in use | `lazystack ports -c lazystack.json`, or **Check ports** / **Auto-fix ports** in the app |
-| A toolchain is missing | **Host Auditor** tab (install from there) or `lazystack doctor` |
+| A toolchain is missing | **Host tools** page (install from there) or `lazystack doctor` |
 | An app shows ✕ failed in the dashboard | Select it to read its logs; install its dependencies (see its README), then press `r` |
 | Docker isn't running | The dashboard says so and starts the apps anyway; start Docker and restart them |
 | Upgrade reported conflicts | Edit the files with `<<<<<<< yours` markers, keep what you want, and commit |

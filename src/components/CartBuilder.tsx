@@ -226,9 +226,9 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                 key={app.id} 
                 className="bg-surface-900 border border-surface-700 rounded-xl p-4 transition hover:border-zinc-500 relative flex flex-col gap-3"
               >
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                   {/* Reorder and Identity */}
-                  <div className="md:col-span-4 flex items-center gap-3">
+                  <div className="lg:col-span-4 flex items-center gap-3">
                     <div className="flex flex-col gap-1 text-zinc-500">
                       <button 
                         onClick={() => handleMove(index, 'up')}
@@ -317,7 +317,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                             </div>
                             {hasFolderError && (
                               <p className="text-xs text-rose-400 mt-0.5 flex items-center gap-1 truncate max-w-[200px]" title={folderErrorText}>
-                                <AlertTriangle className="w-2.5 h-2.5 shrink-0" /> {folderErrorText}
+                                <AlertTriangle className="w-3 h-3 shrink-0" /> {folderErrorText}
                               </p>
                             )}
                           </>
@@ -327,7 +327,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                   </div>
 
                   {/* Role and Run Mode */}
-                  <div className="md:col-span-3 flex items-center gap-3">
+                  <div className="lg:col-span-4 flex items-center gap-3">
                     {/* Role Picker */}
                     <div className="flex-1">
                       <label className="block text-xs font-semibold text-zinc-400 uppercase mb-1">{t.roleLabel}</label>
@@ -352,26 +352,26 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                       <div className="flex bg-surface-950 p-0.5 rounded border border-surface-650">
                         {!isHostOnlyTech(app.techId) && <button
                           onClick={() => handleUpdate(app.id, { runMode: 'docker' })}
-                          className={`flex-1 py-0.5 text-xs font-medium rounded transition flex items-center justify-center gap-1 ${
+                          className={`flex-1 px-2 py-1 text-xs font-medium rounded transition flex items-center justify-center gap-1 ${
                             app.runMode === 'docker' ? 'bg-zinc-200 text-zinc-950 font-bold' : 'text-zinc-500 hover:text-zinc-300'
                           }`}
                         >
-                          <Server className="w-2.5 h-2.5" /> Docker
+                          <Server className="w-3 h-3" /> Docker
                         </button>}
                         <button
                           onClick={() => handleUpdate(app.id, { runMode: 'host' })}
-                          className={`flex-1 py-0.5 text-xs font-medium rounded transition flex items-center justify-center gap-1 ${
+                          className={`flex-1 px-2 py-1 text-xs font-medium rounded transition flex items-center justify-center gap-1 ${
                             app.runMode === 'host' ? 'bg-zinc-200 text-zinc-950 font-bold' : 'text-zinc-500 hover:text-zinc-300'
                           }`}
                         >
-                          <Monitor className="w-2.5 h-2.5" /> Host
+                          <Monitor className="w-3 h-3" /> Host
                         </button>
                       </div>
                     </div>
                   </div>
 
                   {/* Port Selector */}
-                  <div className="md:col-span-3">
+                  <div className="lg:col-span-3">
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-xs font-semibold text-zinc-400 uppercase">
                         {tr('Port')} {app.port === 0 && <span className="lowercase font-normal">{tr("(no port)")}</span>}
@@ -408,7 +408,7 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                   </div>
 
                   {/* Actions */}
-                  <div className="md:col-span-2 flex items-center justify-end gap-1.5">
+                  <div className="lg:col-span-1 flex items-center justify-end">
                     <button
                       onClick={() => handleDuplicate(app)}
                       className="p-1.5 hover:bg-zinc-800 rounded text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
@@ -459,12 +459,12 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                               >
                                 {isCurrentInstalling ? (
                                   <>
-                                    <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                                    <RefreshCw className="w-3 h-3 animate-spin" />
                                     {tr("Installing...")}
                                   </>
                                 ) : (
                                   <>
-                                    <Download className="w-2.5 h-2.5" />
+                                    <Download className="w-3 h-3" />
                                     {tr("Quick Install & PATH")}
                                   </>
                                 )}

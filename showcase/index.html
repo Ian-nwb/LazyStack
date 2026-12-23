@@ -7,7 +7,7 @@
 <meta name="description" content="LazyStack generates a complete polyglot project from the stack you pick: 203 frameworks, framework-native app folders, Docker Compose, .env, a reverse proxy and one command that runs it all. Desktop app for Linux and Windows, CLI on npm.">
 <meta property="og:title" content="LazyStack: pick the stack, get the whole project">
 <meta property="og:description" content="203 frameworks, 47 databases and services, 15 layouts. One command runs the whole stack.">
-<meta property="og:image" content="https://lazystack-showcase.vercel.app/assets/screens/stack.webp">
+<meta property="og:image" content="https://lazystack-showcase.vercel.app/assets/screens/v5/stack.webp">
 <meta name="theme-color" content="#050505">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 60 56'%3E%3Cstyle%3Epath%7Bstroke:%23050505%7D.c%7Bfill:%23050505%7D@media(prefers-color-scheme:dark)%7Bpath%7Bstroke:%23fff%7D.c%7Bfill:%23fff%7D%7D%3C/style%3E%3Cpath d='M6 46 30 58 54 46' fill='none' stroke-width='5' stroke-opacity='.4'/%3E%3Cpath d='M14 32 38 44 62 32' fill='none' stroke-width='5' stroke-opacity='.7'/%3E%3Cpath class='c' stroke='none' d='M30 6 40.2 11.1 30 16.2 19.8 11.1Z M43.8 12.9 54 18 43.8 23.1 33.6 18Z M16.2 12.9 26.4 18 16.2 23.1 6 18Z M30 19.8 40.2 24.9 30 30 19.8 24.9Z'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -479,7 +479,7 @@ pre.out { position: relative; }
     <nav class="nav" aria-label="Sections">
       <a href="#pick" data-zh="选择">Pick</a><a href="#generate" data-zh="生成">Generate</a><a href="#run" data-zh="运行">Run</a><a href="#host" data-zh="托管">Host</a><a href="#upgrade" data-zh="升级">Upgrade</a><a href="#catalog" data-zh="目录">Catalog</a><a href="#cli" data-zh="命令行">CLI</a>
     </nav>
-    <div class="meta"><span>4.4.0</span><button id="theme-btn" type="button" aria-label="Toggle light/dark mode" style="border:1px solid currentColor;background:transparent;color:inherit;padding:2px 7px;border-radius:6px;font:inherit;font-size:11px;cursor:pointer;opacity:.85">☀</button><button id="lang-btn" type="button" style="border:1px solid currentColor;background:transparent;color:inherit;padding:2px 8px;border-radius:6px;font:inherit;font-size:11px;cursor:pointer;opacity:.85">中文</button><a class="gh" href="https://github.com/Ian-nwb/LazyStack">GitHub</a></div>
+    <div class="meta"><span>5.0.0</span><button id="theme-btn" type="button" aria-label="Toggle light/dark mode" style="border:1px solid currentColor;background:transparent;color:inherit;padding:2px 7px;border-radius:6px;font:inherit;font-size:11px;cursor:pointer;opacity:.85">☀</button><button id="lang-btn" type="button" style="border:1px solid currentColor;background:transparent;color:inherit;padding:2px 8px;border-radius:6px;font:inherit;font-size:11px;cursor:pointer;opacity:.85">中文</button><a class="gh" href="https://github.com/Ian-nwb/LazyStack">GitHub</a></div>
   </div>
 </header>
 
@@ -489,15 +489,15 @@ pre.out { position: relative; }
       <h1 id="hero-title"><span class="n" data-count="203">203</span><span class="hl" data-split="words" data-zh="个框架。自由组合，一键生成完整项目。">frameworks. Pick yours. Get the whole project.</span></h1>
       <p class="lede" data-zh="选择 React 前端、FastAPI 服务与 PostgreSQL。LazyStack 自动按<strong>各框架原生目录规范</strong>生成项目、Docker Compose、<code>.env</code>、反向代理、部署配置以及<strong>一条启动全栈的命令</strong>。">Pick a React client, a FastAPI service and PostgreSQL. LazyStack writes <strong>every app in its framework’s own layout</strong>, Docker Compose, <code>.env</code>, a reverse proxy, deployment files and <strong>one command that runs it all</strong>.</p>
       <figure class="fig-hero">
-        <span class="frame"><img src="assets/screens/stack.webp" width="1600" height="1000" alt="The LazyStack desktop app with acme-platform: a React + Vite client and a FastAPI service, prerequisites checked and the blueprint validated."></span>
-        <figcaption class="cap" data-zh="<b>图 1</b> 桌面应用的「应用栈」视图。"><b>Fig. 1</b> The App Stack view of the desktop app.</figcaption>
+        <span class="frame"><img src="assets/screens/v5/stack.webp" width="1600" height="1000" alt="The LazyStack desktop app with acme-platform: a React + Vite client and a FastAPI service, prerequisites checked and the blueprint validated."></span>
+        <figcaption class="cap" data-zh="<b>图 1</b> 桌面应用的「应用」页面。"><b>Fig. 1</b> The Apps page of the desktop app.</figcaption>
       </figure>
       <div class="actions" id="get">
-        <a class="dl" data-os="linux" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack-4.4.0.AppImage">
-          <div><strong data-zh="下载 Linux 版">Download for Linux</strong><span data-zh="AppImage · 4.4.0 · 免费，MIT 许可">AppImage · 4.4.0 · free, MIT</span></div>
+        <a class="dl" data-os="linux" href="https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack-5.0.0.AppImage">
+          <div><strong data-zh="下载 Linux 版">Download for Linux</strong><span data-zh="AppImage · 5.0.0 · 免费，MIT 许可">AppImage · 5.0.0 · free, MIT</span></div>
           <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v17M6 13l8 8 8-8M4 25h20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
         </a>
-        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack.4.4.0.exe" data-zh="<strong>Windows</strong><span>便携版 .exe</span>"><strong>Windows</strong><span>portable .exe</span></a>
+        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack.5.0.0.exe" data-zh="<strong>Windows</strong><span>便携版 .exe</span>"><strong>Windows</strong><span>portable .exe</span></a>
         <div class="mac"><span class="mac-os" data-zh="macOS">macOS</span><span class="mac-why" data-zh="暂无构建。为 Mac 应用签名需要一台 Mac 和每年 99 美元，而我两样都没有。赞助我一台 MacBook，它就会上线。">No build yet. Signing a Mac app takes a Mac and $99 a year, and I have neither. Sponsor me a MacBook and it ships.</span><span class="mac-sign" title="Any MacBook. Even the one with the butterfly keyboard." data-zh="写代码换 MacBook">Will code for MacBook</span></div>
         <div class="npx"><code>npx lazystack</code><button class="copy" type="button" data-copy="npx lazystack" data-zh="复制">Copy</button></div>
       </div>
@@ -518,8 +518,8 @@ pre.out { position: relative; }
     </div>
     <div class="row body">
       <figure class="fig-pick">
-        <span class="frame"><img src="assets/screens/picker-modal.webp" width="898" height="449" loading="lazy" alt="The framework picker searching for FastAPI: Python (FastAPI) and Python (Starlette), with TypeScript or JavaScript and role filters."></span>
-        <figcaption class="cap" data-zh="<b>图 2</b> 框架选择器。可搜索、按角色筛选、选择 TypeScript 或 JavaScript。"><b>Fig. 2</b> The framework picker. Search, filter by role, choose TypeScript or JavaScript.</figcaption>
+        <span class="frame"><img src="assets/screens/v5/picker.webp" width="1600" height="1000" loading="lazy" alt="The framework picker with search, type and language filters, favourites and a button to look inside each starter."></span>
+        <figcaption class="cap" data-zh="<b>图 2</b> 框架选择器。可搜索、按类型和语言筛选、收藏，并查看模板内容。"><b>Fig. 2</b> The framework picker. Search, filter by type and language, star favourites, look inside a starter.</figcaption>
       </figure>
     </div>
   </section>
@@ -605,7 +605,7 @@ pre.out { position: relative; }
         <p class="cap" data-zh="<b>图 3</b> acme-platform 的 <code>lazystack plan</code> 输出，未经修改。"><b>Fig. 3</b> <code>lazystack plan</code> for acme-platform, unedited.</p>
       </div>
       <figure class="fig-diagram bleed">
-        <span class="frame"><img src="assets/screens/diagram.webp" width="1600" height="1000" loading="lazy" alt="The service diagram for acme-platform: browser to the Nginx gateway, routes / to the client and /api to the API, both connected to PostgreSQL and Redis."></span>
+        <span class="frame"><img src="assets/screens/v5/diagram.webp" width="1600" height="1000" loading="lazy" alt="The service diagram for acme-platform: browser to the Nginx gateway, routes / to the client and /api to the API, both connected to PostgreSQL and Redis."></span>
         <figcaption class="cap" data-zh="<b>图 4</b> 服务关系图，与 Compose 文件出自同一个模型。"><b>Fig. 4</b> The service diagram, drawn from the same model as the Compose file.</figcaption>
       </figure>
     </div>
@@ -801,20 +801,20 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
 
   <section class="sheet" aria-labelledby="close-title">
     <div class="row close">
-      <h2 id="close-title" data-zh="下载 4.4.0">Get 4.4.0.</h2>
+      <h2 id="close-title" data-zh="下载 5.0.0">Get 5.0.0.</h2>
       <div class="actions">
-        <a class="dl" data-os="linux" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack-4.4.0.AppImage">
+        <a class="dl" data-os="linux" href="https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack-5.0.0.AppImage">
           <div><strong data-zh="下载 Linux 版">Download for Linux</strong><span data-zh="AppImage · <code>chmod +x</code> 后运行">AppImage · <code>chmod +x</code> and run</span></div>
           <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v17M6 13l8 8 8-8M4 25h20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
         </a>
-        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v4.4.0/LazyStack.4.4.0.exe" data-zh="<strong>Windows</strong><span>便携版 .exe，未签名</span>"><strong>Windows</strong><span>portable .exe, unsigned</span></a>
+        <a class="alt" data-os="windows" href="https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack.5.0.0.exe" data-zh="<strong>Windows</strong><span>便携版 .exe，未签名</span>"><strong>Windows</strong><span>portable .exe, unsigned</span></a>
         <div class="npx"><code>npx lazystack</code><button class="copy" type="button" data-copy="npx lazystack" data-zh="复制">Copy</button></div>
         <div class="mac"><span class="mac-os" data-zh="macOS">macOS</span><span class="mac-why" data-zh="暂无构建。为 Mac 应用签名需要一台 Mac 和每年 99 美元，而我两样都没有。赞助我一台 MacBook，它就会上线。">No build yet. Signing a Mac app takes a Mac and $99 a year, and I have neither. Sponsor me a MacBook and it ships.</span><span class="mac-sign" title="Any MacBook. Even the one with the butterfly keyboard." data-zh="写代码换 MacBook">Will code for MacBook</span></div>
       </div>
-      <p class="req" data-zh="运行生成的项目需要 Docker 以及你所选框架的工具链；「主机检测」和 <code>lazystack doctor</code> 会列出缺少的部分。由于构建未签名，Windows 首次启动时可能会弹出警告。">To run generated projects you need Docker and the toolchains of the frameworks you pick; the Host Auditor and <code>lazystack doctor</code> show what’s missing. Windows may warn on first launch because the build isn’t signed.</p>
+      <p class="req" data-zh="运行生成的项目需要 Docker 以及你所选框架的工具链；「就绪检查」和 <code>lazystack doctor</code> 会列出缺少的部分。由于构建未签名，Windows 首次启动时可能会弹出警告。">To run generated projects you need Docker and the toolchains of the frameworks you pick; the Ready check and <code>lazystack doctor</code> show what’s missing. Windows may warn on first launch because the build isn’t signed.</p>
     </div>
     <div class="row foot">
-      <p class="l" data-zh="LazyStack 4.4.0 · MIT 许可 · 作者 Ian-nwb">LazyStack 4.4.0 · MIT License · by Ian-nwb</p>
+      <p class="l" data-zh="LazyStack 5.0.0 · MIT 许可 · 作者 Ian-nwb">LazyStack 5.0.0 · MIT License · by Ian-nwb</p>
       <nav aria-label="Project links">
         <a href="https://github.com/Ian-nwb/LazyStack">GitHub</a>
         <a href="https://github.com/Ian-nwb/LazyStack#user-guide" data-zh="用户指南">User guide</a>
@@ -848,7 +848,7 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
       other.href = appImage
       const mainTitle = main.querySelector('strong'), mainNote = main.querySelector('span')
       mainTitle.textContent = 'Download for Windows'; mainTitle.dataset.zh = '下载 Windows 版'
-      mainNote.textContent = 'portable .exe · 4.4.0'; mainNote.dataset.zh = '便携版 .exe · 4.4.0'
+      mainNote.textContent = 'portable .exe · 5.0.0'; mainNote.dataset.zh = '便携版 .exe · 5.0.0'
       other.innerHTML = '<strong>Linux</strong><span>AppImage</span>'; other.dataset.zh = other.innerHTML
     }
   }

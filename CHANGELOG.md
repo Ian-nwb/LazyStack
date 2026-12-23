@@ -5,6 +5,31 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-12-23
+
+A new interface with the same colours and fonts. Projects and blueprints from 4.x open and upgrade as before.
+
+### Added
+- **Files**: every file the generator will write, with its content and a search, before anything is written.
+- **Run**: start and stop a project in Docker or dev mode, follow its logs, open its pages, install packages, open it in your editor or a terminal, and update it to the current LazyStack version. Works for any project you generate or open.
+- **Ready check**: missing tools, busy ports (with a button to use free ones) and the steps only you can do.
+- **Framework picker**: filters for type and language, favourites, adding several at once, and a look inside each starter.
+- **Undo and redo** for every change, and **autosave**: the stack is still there after a restart.
+- **Command palette** (Ctrl+K) for every page, framework, database and action, plus keyboard shortcuts for pages, undo and generating.
+- **My stacks** and **recent projects** on the Start page.
+- **Share codes**: copy a stack as a code or a command. `lazystack export --code` prints one and `lazystack scaffold --code` uses it. Codes leave out folder paths, passwords and variable values.
+- **Your variables**: your own environment variables per app. Values go to `.env` only.
+
+### Changed
+- One sidebar replaces the 5 tabs and 11 Blueprint tabs, and the project name and folder sit in one top bar.
+- Larger text, visible keyboard focus everywhere, line icons instead of emoji, and logos that stay visible on dark.
+- The light theme is one palette instead of 500 lines of overrides, and the remaining English dialogs are translated into Chinese.
+- The desktop app runs on Electron 45 (was 35).
+
+### Fixed
+- Links to running services did nothing in the desktop app.
+- Updating a project from the app no longer freezes the window.
+
 ## [4.4.0] - 2026-12-23
 
 The last release with the classic interface. 5.0 replaces it; blueprints and projects made with 4.4 open in 5.0.

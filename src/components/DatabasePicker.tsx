@@ -293,16 +293,20 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
 
                   {/* High Contrast Switch */}
                   <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isEnabled}
+                    aria-label={db.name}
                     onClick={() => toggleDatabase(db.id)}
-                    className={`w-11 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer border ${
+                    className={`w-11 h-6 shrink-0 rounded-full transition-colors relative p-0.5 cursor-pointer border ${
                       isEnabled
-                        ? 'bg-zinc-900 border-zinc-900'
+                        ? 'bg-white border-white'
                         : 'bg-surface-800 border-surface-700'
                     }`}
                   >
                     <div className={`w-5 h-5 rounded-full transition-transform ${
                       isEnabled
-                        ? 'translate-x-5 bg-white'
+                        ? 'translate-x-5 bg-zinc-950'
                         : 'translate-x-0 bg-zinc-400'
                     }`} />
                   </button>
@@ -346,11 +350,11 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                           {/* Microservice Assignment */}
                           <div className="flex items-center gap-1.5 text-xs">
                             <Box className="w-3 h-3 text-zinc-400 shrink-0" />
-                            <span className="text-xs text-zinc-400 font-mono">{tr("Scope:")}</span>
+                            <span className="text-xs text-zinc-400 font-mono shrink-0">{tr("Scope:")}</span>
                             <select
                               value={inst.assignedAppId || 'global'}
                               onChange={(e) => updateInstance(instKey, { assignedAppId: e.target.value })}
-                              className="bg-surface-900 border border-surface-700 rounded px-1.5 py-0.5 text-xs text-zinc-300 font-mono focus:border-zinc-400 flex-1 truncate"
+                              className="bg-surface-900 border border-surface-700 rounded px-1.5 py-0.5 text-xs text-zinc-300 font-mono focus:border-zinc-400 flex-1 min-w-0 truncate"
                             >
                               <option value="global">{tr("Shared Infrastructure")}</option>
                               {apps.map(app => (
