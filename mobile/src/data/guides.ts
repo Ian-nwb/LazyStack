@@ -1,0 +1,46 @@
+/** Short lessons. `do` is a list of steps or rules, `table` rows are label and text. */
+export interface Section { h: string; p?: string[]; do?: string[]; table?: [string, string][]; code?: string }
+export interface Guide { id: string; title: string; lead: string; group: 'Speed' | 'Architecture' | 'Running it' | 'LazyStack'; sections: Section[]; related?: string[] }
+
+export const GUIDES: Guide[] = [
+  {
+    id: 'rps', title: 'Requests per second, explained', group: 'Speed', lead: 'What the speed numbers mean, and why your app will be slower than them.',
+    sections: [
+      { h: 'What RPS measures', p: ['RPS is how many requests a server finishes each second. The numbers in this app come from TechEmpower Round 23, run on 56 cores with a 40 Gbps network. The handler does almost nothing, so they show the most a framework can do and not what your app will do.'] },
+      { h: 'Your own code decides', p: ['A handler that uses 5 ms of processor time can run 200 times a second on one core, in any framework. If the framework adds 0.1 ms or 0.02 ms to that, no user will notice.', 'Framework speed matters when your handlers are tiny and traffic is very high. Before that, look at queries and calls to other services.'] },
+      { h: 'How much do you need?', table: [['10,000 visits a day', 'about 2 requests per second at a busy time'], ['100,000 a day', 'about 20 per second'], ['1 million a day', 'about 200 per second'], ['10 million a day', 'about 2,000 per second']], p: ['This counts 5 requests per visit, with the busy hour at 3 to 4 times the average.'] },
+      { h: 'Measure your own', do: ['Test a release build on a machine like production.', 'Run the load tool on another machine.', 'Warm up for 30 seconds first.', 'Raise the load step by step until the slowest 5% become too slow. That is your real limit.'], code: 'k6 run --vus 50 --duration 60s test.js' }
+    ], related: ['latency', 'concurrency', 'load-testing']
+  },
+
+]
+export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
+
+/** When each LazyStack layout fits. Names and folders come from the catalog. */
+export const LAYOUT_NOTES: Record<string, [when: string, watch: string]> = {
+  monorepo: ['One team, a few apps, shared code. The right start for most projects.', 'Keep packages/ small, or everything depends on everything.'],
+  microservices: ['Several teams, or parts that scale and fail on their own.', 'Each service brings its own database, pipeline and alarms.'],
+  'domain-driven': ['Complex business rules that experts explain in their own words.', 'Too much structure for simple forms over data.'],
+  polyglot: ['Apps in several languages, each with its native tools.', 'Shared types need OpenAPI or Protobuf instead of a common library.'],
+  'modular-monolith': ['You want clear borders now and maybe services later.', 'Enforce the borders in CI, or they fade.'],
+  hexagonal: ['The core logic must not know about databases or HTTP.', 'More files for each feature.'],
+  serverless: ['Traffic that comes and goes, and no servers to look after.', 'Cold starts, time limits, and database connections need a pooler.'],
+  'event-driven': ['Many parts react to the same events.', 'Harder to follow; add tracing from the start.'],
+  'data-platform': ['Pipelines that collect, clean and serve data.', 'Watch data quality as closely as uptime.'],
+  'ai-ml-platform': ['Models, prompts and vector search next to normal apps.', 'Model calls are slow and costly: queue them and cache them.'],
+  'clean-architecture': ['Long-lived products where rules outlive frameworks.', 'Mapping between layers takes work.'],
+  cqrs: ['Reading and writing need very different models or scale.', 'Reads lag a little behind writes; design the screens for that.'],
+  'jamstack-edge': ['Content sites that must be quick all over the world.', 'Anything personal needs an API or edge code.'],
+  'mobile-crossplatform': ['One product for phone, web and desktop.', 'Keep the API stable; old app versions stay in use.'],
+  custom: ['You have a structure already and want LazyStack to follow it.', 'Name the folders by what they hold.']
+}
+
+export const TESTING_NOTES: Record<string, string> = {
+  unit: 'Many small, quick tests of single functions. Run them on each save.',
+  api: 'Call your endpoints and check status, body and permissions. The best value for backends.',
+  e2e: 'Use a real browser for the few paths that earn money: sign up, pay, search.',
+  visual: 'Compare screenshots or components to catch changes nobody meant to make.',
+  performance: 'Find the load your app can carry before your users do.',
+  contract: 'Check that two services still agree, without starting both.',
+  security: 'Look for known holes in dependencies, code and images. Test only what is yours.'
+}
