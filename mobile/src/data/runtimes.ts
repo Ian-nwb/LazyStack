@@ -139,6 +139,13 @@ export const RUNTIMES = {
     tips: ['Turn on the threaded runtime and set the core count (+RTS -N for GHC).', 'Compile with optimisation on.', 'Use a connection pool such as hasql-pool or resource-pool.'],
     services: 'Strong types help keep contracts between services honest. Builds are slow, so cache them in CI.', slots: null
   },
+  lwt: {
+    name: 'OCaml promises (Lwt)', model: 'One thread; promises let other requests run while one waits.',
+    how: 'Lwt gives cooperative concurrency on one core: a request that waits hands over to the next one.',
+    limit: 'One process uses one core, and a long calculation blocks everyone.',
+    tips: ['Run one process per core behind a proxy.', 'Build with the release profile.', 'Use Caqti\'s pool for the database.'],
+    services: 'Small, quick binaries. Good for focused services with tricky logic.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
