@@ -27,6 +27,13 @@ export const RUNTIMES = {
     tips: ['Start several processes on the same port with reusePort: true (Linux).', 'Check that your npm packages work on Bun before you commit to it, above all native ones.', 'Use the built-in SQL and SQLite clients before adding packages.', 'Keep slow CPU work in Workers.'],
     services: 'Quick to start and small in memory, which helps when services scale up and down often.', slots: null
   },
+  deno: {
+    name: 'Deno event loop', model: 'One thread takes every request; the HTTP server underneath is Rust.',
+    how: 'Deno runs JavaScript on one thread, with the network handled by Rust code. Waiting is free and running code is not, the same as Node.',
+    limit: 'CPU work in JavaScript. One process uses one core unless you run it in parallel.',
+    tips: ['Use deno serve --parallel to use every core.', 'Grant only the permissions the service needs, such as --allow-net.', 'Lock dependencies with deno.lock.', 'Use Web Workers for heavy work.'],
+    services: 'Permissions limit what a broken or hijacked service can reach, a good fit for small services.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
