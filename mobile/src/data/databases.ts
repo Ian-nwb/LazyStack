@@ -295,4 +295,10 @@ export const PROXIES: ProxyNote[] = [
     tips: ['Point the domain at the server and certificates arrive by themselves.', 'Keep the /data folder; it holds the certificates.', 'Use encode zstd gzip.', 'Add health checks in reverse_proxy.'],
     services: 'reverse_proxy takes several addresses and balances between them.', cap: assumed(15000, 15000, 'core', { ms: 0.1 })
   },
+  {
+    id: 'traefik', name: 'Traefik', use: 'Containers that come and go: it finds them by their labels.',
+    concurrency: 'Written in Go: one goroutine per request over all cores.',
+    tips: ['Set exposedByDefault=false so nothing is public by accident.', 'Protect the dashboard.', 'Mount the Docker socket read-only or through a socket proxy.', 'Use middlewares for limits, retries and headers.'],
+    services: 'New services appear without editing the proxy, a good fit for microservices in Docker or Kubernetes.', cap: assumed(12000, 12000, 'core', { ms: 0.1 })
+  },
 ]
