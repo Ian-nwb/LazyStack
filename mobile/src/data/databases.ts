@@ -118,4 +118,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Use an HNSW index and raise ef_search for better matches.', 'Load data first and build the index after, with more maintenance_work_mem.', 'Use halfvec to halve the size.', 'Filters run after the index; use iterative scans if you get too few rows.'],
     services: 'Good up to some millions of vectors. Move to a vector database if search slows down the rest.', cap: assumed(120, 200, 'core', { primary: true, ms: 5 })
   },
+  qdrant: {
+    use: 'Vector search with rich filters: semantic search, recommendations and retrieval for AI.',
+    concurrency: 'Written in Rust. Searches run in parallel over segments and cores.',
+    tips: ['Create payload indexes for the fields you filter on.', 'Turn on quantization to save memory.', 'Upload in batches, and build the index afterwards for large loads.'],
+    services: 'Let one search service own it, so the embedding model and the collection change together.',
+    figures: [{ value: '1,261/s', label: 'searches at 0.95 precision or better, 1M OpenAI vectors, 100 clients', ...QDRANT }, { value: '1.64 ms', label: 'mean time with one client on the same data', ...QDRANT }],
+    cap: { r: 1260, w: 1000, per: 'instance', basis: 'published', ms: 1.6, why: '1,261 searches per second on 1 million vectors (Qdrant\'s own benchmark). Writes are assumed.' }
+  },
 }
