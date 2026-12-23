@@ -280,6 +280,13 @@ pre.out .b { color: var(--paper); font-weight: 700; }
 .cli-table { grid-column: 1 / 13; overflow-x: auto; }
 .cli-table td:first-child { width: 22em; font-weight: 400; }
 .sf-open { margin-top: 32px; max-width: 640px; }
+.phones { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--g) * 3); }
+.phones img { width: 100%; border: 1px solid var(--rule); border-radius: clamp(18px, 2.2vw, 32px); }
+.phones figcaption { margin-top: 16px; color: var(--mute); max-width: 36ch; }
+.phones figcaption strong { display: block; color: var(--paper); font-size: 1.125rem; }
+.pocket-get { grid-column: 1 / 13; }
+.pocket-get .dl { max-width: 640px; }
+.pocket-get p { margin-top: 18px; color: var(--mute); max-width: 72ch; }
 .cli-table td:first-child code { font-weight: 700; font-size: .9375rem; }
 .ruled td code { white-space: nowrap; }
 
@@ -335,6 +342,9 @@ pre.out .b { color: var(--paper); font-weight: 700; }
   .types span:nth-child(odd) { border-right: 1px solid var(--rule); }
   .types span:nth-child(even) { padding-left: 12px; }
   .layouts ul { columns: 1; }
+  /* One phone at a time, with the next one peeking in. */
+  .phones { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; margin-right: calc(-1 * var(--m)); padding-right: var(--m); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .phones figure { scroll-snap-align: start; }
   .host-table thead, .cli-rows thead { display: none; }
   .host-table tr, .cli-rows tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .host-table td, .cli-rows td { display: block; border: 0; padding: 2px 0; width: auto !important; }
@@ -799,6 +809,27 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
     </div>
   </section>
 
+  <section class="sheet plain" id="pocket" aria-labelledby="pocket-title">
+    <div class="row">
+      <h2 id="pocket-title" data-zh="装进口袋。">On your phone.</h2>
+      <div class="say"><p data-zh="LazyStack Pocket 是配套的 Android 应用：查阅每个框架和数据库，对比速度，再用手指搭出技术栈。">LazyStack Pocket is the companion app for Android. Read up on every framework and database, compare their speed, and put a stack together with your thumb.</p></div>
+    </div>
+    <div class="row body">
+      <div class="phones" tabindex="0" role="group" aria-label="Screens of LazyStack Pocket">
+        <figure><img src="assets/screens/pocket/build.webp" width="780" height="1560" loading="lazy" alt="The Build screen: users, React, NGINX, Express, PostgreSQL and Redis linked on a canvas. The stack can carry 800 requests per second and Express fills up first."><figcaption><strong data-zh="搭建">Build</strong><span data-zh="拖动组件并连线，估算能承受多少流量，以及哪个部分最先满载。">Drag parts and link them. It estimates how much traffic the stack can carry and what fills up first.</span></figcaption></figure>
+        <figure><img src="assets/screens/pocket/speed.webp" width="780" height="1560" loading="lazy" alt="The Speed screen: frameworks ranked by JSON requests per second, from Rust Axum at 2.71 million down."><figcaption><strong data-zh="速度">Speed</strong><span data-zh="65 个框架的每秒请求数，数据来自 TechEmpower 第 23 轮测试。">Requests per second for 65 frameworks, measured by TechEmpower in Round 23.</span></figcaption></figure>
+        <figure><img src="assets/screens/pocket/wiki.webp" width="780" height="1560" loading="lazy" alt="The Express page: what it is for and its measured speed for JSON, database queries and pages."><figcaption><strong data-zh="百科">Library</strong><span data-zh="全部 203 个框架和 47 个数据库与服务：用途、并发、技巧，以及在微服务中的位置。">All 203 frameworks and 47 databases and services: what they are for, concurrency, tips and their place in microservices.</span></figcaption></figure>
+      </div>
+      <div class="pocket-get">
+        <a class="dl" href="https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack-Pocket-5.0.0.apk">
+          <div><strong data-zh="下载 Android 版">Download for Android</strong><span data-zh="APK · 0.5 MB · Android 7 或更高版本 · 可离线使用">APK · 0.5 MB · Android 7 or newer · works offline</span></div>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3v17M6 13l8 8 8-8M4 25h20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+        </a>
+        <p data-zh="无需任何权限，也无需注册。应用不在 Play 商店，因此 Android 会请你允许从浏览器安装。搭好的技术栈可以分享为一条命令，在电脑上用 <code>npx lazystack</code> 生成项目。">No permissions and no account. It isn’t on the Play Store, so Android asks you to allow installs from your browser. Share a stack as a command and <code>npx lazystack</code> generates it on your computer.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="sheet" aria-labelledby="close-title">
     <div class="row close">
       <h2 id="close-title" data-zh="下载 5.0.0">Get 5.0.0.</h2>
@@ -820,6 +851,7 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
         <a href="https://github.com/Ian-nwb/LazyStack#user-guide" data-zh="用户指南">User guide</a>
         <a href="https://github.com/Ian-nwb/LazyStack/blob/main/CHANGELOG.md" data-zh="更新日志">Changelog</a>
         <a href="https://www.npmjs.com/package/lazystack">npm</a>
+        <a href="#pocket" data-zh="手机应用">Mobile app</a>
         <a href="https://system-design-software.vercel.app">StackForge</a>
         <a href="https://github.com/Ian-nwb/LazyStack/releases/latest" data-zh="全部版本">All releases</a>
         <a href="index.legacy.html" data-zh="旧版页面">Previous page</a>
@@ -850,6 +882,18 @@ Backups: .lazystack/backup/upgrade-2026-11-25T01-02-14Z</pre>
       mainTitle.textContent = 'Download for Windows'; mainTitle.dataset.zh = '下载 Windows 版'
       mainNote.textContent = 'portable .exe · 5.0.0'; mainNote.dataset.zh = '便携版 .exe · 5.0.0'
       other.innerHTML = '<strong>Linux</strong><span>AppImage</span>'; other.dataset.zh = other.innerHTML
+    }
+  }
+
+  // On an Android phone the desktop builds are no use, so the white block downloads the companion app.
+  if (/Android/i.test(navigator.userAgent)) {
+    for (const main of document.querySelectorAll('.actions [data-os="linux"]')) {
+      main.href = 'https://github.com/Ian-nwb/LazyStack/releases/download/v5.0.0/LazyStack-Pocket-5.0.0.apk'
+      const title = main.querySelector('strong'), note = main.querySelector('span')
+      title.textContent = 'LazyStack Pocket'; title.dataset.zh = 'LazyStack Pocket'
+      note.textContent = 'the companion app for Android · 0.5 MB'; note.dataset.zh = 'Android 配套应用 · 0.5 MB'
+      const other = main.parentElement.querySelector('[data-os="windows"]')
+      if (other) { other.href = 'https://github.com/Ian-nwb/LazyStack/releases/latest'; other.innerHTML = '<strong>Desktop</strong><span>Linux and Windows</span>'; other.dataset.zh = '<strong>桌面版</strong><span>Linux 和 Windows</span>' }
     }
   }
 
