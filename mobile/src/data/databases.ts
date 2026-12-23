@@ -165,4 +165,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Create an index for the node where each query starts.', 'Always pass parameters, so plans are reused.', 'Limit path length in patterns.', 'Check queries with PROFILE.'],
     services: 'Keep it as a special view, filled from events, and not as the main store.', cap: assumed(1000, 250, 'core', { primary: true, ms: 2 })
   },
+  scylladb: {
+    use: 'Huge numbers of writes and reads by key, with steady low delay.',
+    concurrency: 'Each core owns part of the data and shares nothing with the others, so speed grows with cores and nodes.',
+    tips: ['Make one table per question; there are no joins.', 'Keep partitions under about 100 MB.', 'Use a shard-aware driver and prepared statements.', 'Never use ALLOW FILTERING in production.'],
+    services: 'Fits the one service with extreme volume. For the rest it is more work than it gives back.',
+figures: [{ value: '12.5K/s', label: 'simple operations per physical core that its makers tell you to expect, at least', ...SCYLLA }],
+    cap: { r: 12500, w: 12500, per: 'core', basis: 'published', why: '12,500 simple operations per second and physical core (ScyllaDB documentation). A cloud vCPU is usually half a core.' }
+  },
 }
