@@ -90,6 +90,13 @@ export const RUNTIMES = {
     tips: ['Turn on OPcache; it is the biggest single gain.', 'Set pm.max_children to free memory ÷ memory per worker.', 'Keep an app booted between requests with FrankenPHP, Swoole or RoadRunner.', 'Send slow work to a queue worker.', 'Run composer install --no-dev -o for production.'],
     services: 'Each instance needs a web server and FPM, or FrankenPHP, which is both. Outgoing calls block a worker, so keep timeouts short.', slots: 5, slotsWhy: 'an assumed 5 PHP-FPM workers per core; yours is pm.max_children'
   },
+  ruby: {
+    name: 'Ruby threads (Puma)', model: 'Several processes with a few threads each.',
+    how: 'Puma runs worker processes, each with a few threads. Ruby runs one thread at a time per process, but a waiting thread lets the others go on.',
+    limit: 'Workers × threads is the most requests in progress at once.',
+    tips: ['Run about one Puma worker per core and 3 to 5 threads.', 'Turn on YJIT.', 'Make the database pool at least as large as the thread count.', 'Move slow work to Sidekiq or Solid Queue.', 'Use jemalloc to keep memory in check.'],
+    services: 'Ruby processes are large, so a few well-sized services work better than many tiny ones.', slots: 3, slotsWhy: 'one worker per core with 3 threads, the Rails default'
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
