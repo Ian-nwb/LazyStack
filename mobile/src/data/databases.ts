@@ -220,4 +220,12 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Upload and download from the browser with presigned URLs, so files skip your API.', 'Use multipart upload for large files.', 'Set lifecycle rules for temporary files.', 'Check the current state of the community edition before you rely on it.'],
     services: 'Share files by object key or presigned link and not over a shared disk.', cap: assumed(2000, 1000, 'instance', { ms: 5 })
   },
+  seaweedfs: {
+    use: 'Billions of small files with little overhead, with an S3 API.',
+    concurrency: 'A master hands out ids and volume servers do the reading and writing, so clients go straight to the data.',
+    tips: ['Set replication when you start; the default keeps one copy.', 'Back up the filer\'s own database as well.', 'Give many small files their own collection.'],
+    services: 'Useful when MinIO\'s per-file cost gets too high.',
+    figures: [{ value: '47,019/s', label: 'random reads of small files', ...SEAWEED }, { value: '15,708/s', label: 'writes of small files', ...SEAWEED }],
+    cap: { r: 47000, w: 15700, per: 'instance', basis: 'published', ms: 0.3, why: '47,019 reads and 15,708 writes per second (SeaweedFS README).' }
+  },
 }
