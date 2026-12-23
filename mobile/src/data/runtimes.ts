@@ -104,6 +104,13 @@ export const RUNTIMES = {
     tips: ['Let processes crash and be restarted by a supervisor.', 'Do not send all traffic through one GenServer; it handles one message at a time.', 'Use ETS for data that many processes read.', 'Millions of open WebSockets are realistic; plan memory per connection.'],
     services: 'Nodes can talk to each other directly, so you may need fewer services and no message broker.', slots: null
   },
+  swift: {
+    name: 'Swift concurrency on NIO', model: 'async/await on a small pool of event-loop threads.',
+    how: 'SwiftNIO runs event loops, about one per core. async functions release their thread while they wait. Memory is freed by reference counting, without garbage collection pauses.',
+    limit: 'Blocking calls on an event loop, and heavy reference counting in hot code.',
+    tips: ['Build with -c release before you measure.', 'Use the async database drivers.', 'Protect shared state with actors.', 'Deploy on the slim Swift runtime image.'],
+    services: 'Low memory and quick start. A good fit when your apps are already in Swift.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
