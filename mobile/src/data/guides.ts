@@ -12,6 +12,15 @@ export const GUIDES: Guide[] = [
       { h: 'Measure your own', do: ['Test a release build on a machine like production.', 'Run the load tool on another machine.', 'Warm up for 30 seconds first.', 'Raise the load step by step until the slowest 5% become too slow. That is your real limit.'], code: 'k6 run --vus 50 --duration 60s test.js' }
     ], related: ['latency', 'concurrency', 'load-testing']
   },
+  {
+    id: 'concurrency', title: 'Concurrency', group: 'Speed', lead: 'How one server serves many people at once, and what happens when it cannot.',
+    sections: [
+      { h: 'In progress at once', p: ['Requests in progress = requests per second × seconds each one takes. At 200 per second and 0.1 seconds each, 20 are in progress.', 'If something behind you slows down to 1 second, those same 200 per second become 200 in progress. This is how a slow database takes down a healthy API.'] },
+      { h: 'Four ways servers do it', table: [['Event loop', 'Node, Bun, Deno, Python async. One thread switches while requests wait. Bad at long calculations.'], ['Light threads', 'Go, Elixir, Java virtual threads. Plain code, many at once, all cores.'], ['Thread pool', 'Spring Boot, .NET. A set number of threads; await gives one back early.'], ['Worker processes', 'PHP-FPM, Gunicorn, Puma. One request holds one worker. Simple, and quickly full when requests wait.']] },
+      { h: 'Waiting or working?', p: ['Waiting work (database, network) gains from more requests at once. Calculating work gains only from more cores. Find out which one you have before you change a setting.'] },
+      { h: 'Rules that hold everywhere', do: ['Put a limit on everything: pool size, queue length, body size, time.', 'Refuse work early with 429 or 503 instead of letting it pile up.', 'Never do slow calculations on an event loop.', 'Do not hold a database transaction while you call another service.'] }
+    ], related: ['pools', 'rps', 'queues']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
