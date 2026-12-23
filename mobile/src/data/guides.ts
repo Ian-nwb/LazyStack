@@ -67,6 +67,14 @@ export const GUIDES: Guide[] = [
       { h: 'Try it in LazyStack', p: ['Choose the Microservices layout: each service gets its folder, its own database and shared contracts. Link apps with connections and LazyStack writes the addresses into each .env.'] }
     ], related: ['talking', 'queues', 'gateway']
   },
+  {
+    id: 'talking', title: 'How services talk', group: 'Architecture', lead: 'REST, gRPC, GraphQL and events side by side.',
+    sections: [
+      { h: 'Choose', table: [['REST', 'Public APIs and browsers. Easy to test and cache.'], ['gRPC', 'Calls between your own services. Typed, compact, quick. Browsers need a proxy.'], ['GraphQL', 'Many screens that need different data. Limit query depth and join lookups.'], ['Events', 'Others should know something happened, and you do not wait.'], ['WebSocket', 'The server must send to the client at any time.']] },
+      { h: 'Contracts', do: ['Write OpenAPI or Protobuf files and generate the clients.', 'Only add fields. Never change what one means.', 'Run old and new side by side before you remove something.', 'Check contracts in CI, for example with Pact.'] },
+      { h: 'Safe to repeat', p: ['Networks drop answers, so the caller will ask again. Send an Idempotency-Key with payments and orders, store it with the result and return the same answer the second time.'] }
+    ], related: ['microservices', 'queues']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
