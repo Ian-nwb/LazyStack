@@ -54,10 +54,11 @@ else
 fi
 # A build can pass and the app still crash when it starts, so run it the way Compose does (with its
 # generated .env) and wait for an answer below 500.
+id=''
+trap '[ -z "$id" ] || docker rm -f "$id" >/dev/null 2>&1 || true' EXIT
 start_and_request() {
-  local id address status=000 deadline=$((SECONDS + ${LAZYSTACK_START_TIMEOUT:-120}))
+  local address status=000 deadline=$((SECONDS + ${LAZYSTACK_START_TIMEOUT:-120}))
   id="$(docker run -d --env-file "$app/.env" -p "127.0.0.1::$port" "lazystack-starter-$tech")"
-  trap 'docker rm -f "$id" >/dev/null 2>&1' RETURN EXIT
   while [ "$SECONDS" -lt "$deadline" ]; do
     address="$(docker port "$id" "$port" 2>/dev/null | head -n 1)" || true
     [ -n "$address" ] || break
