@@ -1,6 +1,6 @@
 # LazyStack roadmap
 
-Up to date with **5.1.0**. It lists what has shipped, what is partly done and what is still only an
+Up to date with **5.2.0**. It lists what has shipped, what is partly done and what is still only an
 idea. Sections without a status have not been started. The [changelog](../CHANGELOG.md) has the details of every release.
 
 ---
@@ -60,11 +60,12 @@ the URL on the PR. The environment is torn down when the PR closes.
 
 28 frameworks (Strapi, Payload, Directus, Laravel + Inertia/Livewire, CodeIgniter, CakePHP, Jakarta EE, Vaadin, Vert.x, Spring Boot in Kotlin, Android/Jetpack Compose, Compose Multiplatform, Nitro, hapi, Feathers, Ember, Quart, Falcon, aiohttp, Bottle, Beego, Iris, Loco, Warp, Salvo, Hanami, Roda), 170 in total, real JavaScript variants, a startup screen and a black-and-white app theme. See the [changelog](../CHANGELOG.md).
 
-# Shipped from 3.0.1 to 5.1.0
+# Shipped from 3.0.1 to 5.2.0
 
 - **3.0.x:** moving busy ports to free ones, local Supabase, the Firebase Emulator Suite, and a Content-Security-Policy for the desktop app.
 - **4.x:** 203 frameworks in 41 languages and a Simplified Chinese interface. Every starter is built and started each week.
 - **5.0:** a new interface with Files, Run and Ready check pages, undo and autosave, a command palette, saved stacks, share codes and your own variables per app.
+- **5.2:** custom servers, cities, protocols, services and p50 to p99 in LazyStack Pocket, and a history of every framework, database and proxy.
 - **5.0.1 and 5.1:** LazyStack Pocket for Android, with a wiki, measured speeds, guides, and a stack builder that plans hosting, traffic and cost.
 
 ---

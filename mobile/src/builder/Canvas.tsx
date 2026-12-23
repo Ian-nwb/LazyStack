@@ -1,13 +1,20 @@
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
-import { hostOf, isServerless, nodeName, roleOf, shortName, type Result, type Stack, type StackNode } from '../engine'
+import { crowds, hostOf, isNear, isServerless, netTime, nodeName, placeOf, roleOf, shortName, storedOf, type Result, type Stack, type StackNode } from '../engine'
+import { netById } from '../data/environment'
+import { cityOf } from '../data/places'
 import { serviceOf } from '../data/planning'
-import { HostLogo, Logo, short } from '../ui'
+import { talkName } from '../data/protocols'
+import type { Effect } from '../outlook'
+import { HostLogo, Logo, brief, percent, short, time } from '../ui'
 import { NODE_H, NODE_W, canLink, link, patchNode } from './store'
 
 export interface CanvasHandle { fit: () => void }
-interface Props { stack: Stack; result: Result; linking: string | null; onLinking: (id: string | null) => void; onOpen: (id: string) => void; onEdge: (id: string) => void }
+interface Props { stack: Stack; result: Result; /** What each condition does, by its id. */ around: Map<string, Effect>; /** A button stands in the top right corner. */ corner: boolean; linking: string | null; onLinking: (id: string | null) => void; onOpen: (id: string) => void; onEdge: (id: string) => void }
 interface View { x: number; y: number; k: number }
 const heat = (load: number) => (load >= 1 ? 'full' : load >= 0.7 ? 'warm' : undefined)
+/** What the button in the corner takes, with a little air. */
+const CORNER = [124, 60] as const
+const MOOD = { good: undefined, fair: 'warm', poor: 'full' } as const
 
 function wire(a: StackNode, b: StackNode): { d: string; mx: number; my: number } {
   const [x1, y1, x2, y2] = [a.x, a.y + NODE_H / 2, b.x, b.y - NODE_H / 2]
@@ -16,7 +23,7 @@ function wire(a: StackNode, b: StackNode): { d: string; mx: number; my: number }
 }
 
 /** World coordinates have the centre of each node at (x, y). One finger moves, two fingers zoom. */
-export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ stack, result, linking, onLinking, onOpen, onEdge }, ref) {
+export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ stack, result, around, corner, linking, onLinking, onOpen, onEdge }, ref) {
   const box = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 })
   const viewRef = useRef(view)
@@ -38,14 +45,19 @@ export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ st
     const rect = box.current!.getBoundingClientRect()
     const xs = stack.nodes.map(node => node.x), ys = stack.nodes.map(node => node.y)
     const [w, h] = [Math.max(...xs) - Math.min(...xs) + NODE_W + 32, Math.max(...ys) - Math.min(...ys) + NODE_H + 56]
-    const k = Math.min(1.15, Math.max(0.4, Math.min(rect.width / w, rect.height / h)))
-    // The empty canvas has a hint in its lower half, so a lone part goes near the top.
-    const middle = stack.nodes.length === 1 ? Math.min(rect.height * 0.35, Math.max(NODE_H * k / 2 + 12, rect.height - 200)) : rect.height / 2
-    setView({ k, x: rect.width / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * k, y: middle - ((Math.max(...ys) + Math.min(...ys)) / 2) * k })
+    const inside = (top: number): View => {
+      const k = Math.min(1.15, Math.max(0.4, Math.min(rect.width / w, (rect.height - top) / h)))
+      // The empty canvas has a hint in its lower half, so a lone part goes near the top.
+      const middle = stack.nodes.length === 1 ? Math.min(rect.height * 0.35, Math.max(NODE_H * k / 2 + 12, rect.height - 200)) : top + (rect.height - top) / 2
+      return { k, x: rect.width / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * k, y: middle - ((Math.max(...ys) + Math.min(...ys)) / 2) * k }
+    }
+    const view = inside(0)
+    const hidden = corner && stack.nodes.some(node => view.x + (node.x + NODE_W / 2) * view.k > rect.width - CORNER[0] && view.y + (node.y - NODE_H / 2) * view.k < CORNER[1])
+    setView(hidden ? inside(CORNER[1] - 20) : view)
   }
   useImperativeHandle(ref, () => ({ fit }))
   // Fit again when parts come or go, not while one is being moved.
-  const shape = stack.nodes.map(node => node.id).join()
+  const shape = stack.nodes.map(node => node.id).join() + corner
   useLayoutEffect(fit, [shape])
   useEffect(() => {
     const element = box.current!
@@ -101,9 +113,24 @@ export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ st
     }
     setLift(null); setDraft(null); setOver(undefined)
   }
+  const talks = new Map(crowds(stack).map(({ node, talk }) => [node.id, talkName(talk.api, talk.live)]))
   const nodes = lift ? stack.nodes.map(node => (node.id === lift.id ? { ...node, x: lift.x, y: lift.y } : node)) : stack.nodes
   const byId = new Map(nodes.map(node => [node.id, node]))
   const from = draft?.from ?? linking
+  const under = (node: StackNode): string => {
+    const info = result.nodes[node.id]
+    if (node.kind === 'users') { const city = node.place === 'world' ? 'Worldwide' : cityOf(node.place); return `${city ? `${city} · ` : ''}${short(info?.arriving ?? 0)}${city ? '/s' : ' req/s'}` }
+    if (node.kind === 'net') return node.ref === 'mix' ? `${time(netTime(node).mean)} on average` : `${time(netTime(node).mean)}, ${netById.get(node.ref)!.mbps} Mbps`
+    if (node.kind === 'env') return around.get(node.id)?.brief ?? ''
+    if (node.kind === 'svc') {
+      const city = cityOf(placeOf(stack, node))
+      const more = roleOf(node) === 'cdn' ? `${city ? '' : 'keeps '}${percent(storedOf(node))}` : info?.open >= 1 ? `${brief(info.open)} open` : ''
+      return [city, more].filter(Boolean).join(' · ') || (isNear(stack, node) ? 'close to everyone' : roleOf(node) === 'tool' ? 'beside your app' : 'no city yet')
+    }
+    if (info?.open >= 1) return `${percent(info.load)} · ${brief(info.open)} open`
+    if (info?.arriving && Number.isFinite(info.capacity)) return node.kind === 'db' && node.place && !node.host ? `${cityOf(node.place)} · ${percent(info.load)}` : `${percent(info.load)} busy${node.copies > 1 ? ` · ×${node.copies}` : ''}`
+    return node.copies > 1 ? `×${node.copies}` : roleOf(node) === 'client' ? 'on the device' : info?.arriving && isServerless(stack, node) ? 'grows by itself' : 'no traffic'
+  }
   return (
     <div ref={box} className="canvas" style={{ backgroundSize: `${22 * view.k}px ${22 * view.k}px`, backgroundPosition: `${view.x}px ${view.y}px` }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="group" aria-label="Your stack. Tab through the parts; Enter opens one, L starts a link, arrow keys move it.">
       <div style={{ position: 'absolute', transformOrigin: '0 0', transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
@@ -126,10 +153,12 @@ export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ st
           const info = result.nodes[node.id]
           const target = from && node.id !== from ? (canLink(from, node.id) ? (over === node.id || linking ? 'yes' : undefined) : 'no') : over === node.id ? 'yes' : undefined
           const name = nodeName(node)
-          const host = node.kind === 'users' || (roleOf(node) === 'client' && !node.host) ? undefined : hostOf(stack, node)
+          const outside = node.kind === 'users' || node.kind === 'net' || node.kind === 'env' || node.kind === 'svc'
+          const host = outside || (roleOf(node) === 'client' && !node.host) ? undefined : hostOf(stack, node)
+          const hot = node.kind === 'env' ? MOOD[around.get(node.id)?.state ?? 'good'] : heat(info?.load ?? 0)
           const provided = node.kind === 'db' && serviceOf(node.ref).managed
           return (
-            <div key={node.id} data-node={node.id} data-lift={lift?.id === node.id} data-hot={heat(info?.load ?? 0)} data-target={target} className="node" role="button" tabIndex={0} aria-label={`${name}${info?.load ? `, ${Math.round(info.load * 100)}% busy` : ''}${host ? `, on ${host.name}` : ''}`} style={{ left: node.x - NODE_W / 2, top: node.y - NODE_H / 2 }}
+            <div key={node.id} data-node={node.id} data-kind={node.kind} data-lift={lift?.id === node.id} data-hot={hot} data-target={target} className="node" role="button" tabIndex={0} aria-label={`${name}${talks.has(node.id) ? `, ${talks.get(node.id)}` : ''}${outside ? `, ${under(node)}` : info?.load ? `, ${percent(info.load)} busy` : ''}${host ? `, on ${host.name}` : ''}`} style={{ left: node.x - NODE_W / 2, top: node.y - NODE_H / 2 }}
               onKeyDown={event => {
                 const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key]
                 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (linking && linking !== node.id) { if (link(linking, node.id)) onLinking(null) } else onOpen(node.id) }
@@ -138,10 +167,11 @@ export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ st
                 else if (step) { event.preventDefault(); patchNode(node.id, { x: node.x + step[0], y: node.y + step[1] }, `move-${node.id}`) }
               }}>
               <Logo id={node.ref} kind={node.kind} size={24} />
-              <span className="min-w-0 flex-1 pb-1"><span className="block truncate text-sm font-semibold leading-tight">{shortName(node)}</span><span className="block truncate text-xs text-zinc-400 tabular-nums">{node.kind === 'users' ? `${short(stack.scenario.rps)} req/s` : info?.arriving && Number.isFinite(info.capacity) ? `${Math.round(info.load * 100)}% busy${node.copies > 1 ? ` · ×${node.copies}` : ''}` : node.copies > 1 ? `×${node.copies}` : roleOf(node) === 'client' ? 'on the device' : info?.arriving && isServerless(stack, node) ? 'scales by itself' : 'no traffic'}</span></span>
+              <span className="min-w-0 flex-1 pb-1"><span className="block truncate text-sm font-semibold leading-tight">{shortName(node)}</span><span className="block truncate text-xs text-zinc-400 tabular-nums">{under(node)}</span></span>
+              {talks.has(node.id) && <span className="talk-badge" aria-hidden>{talks.get(node.id)}</span>}
               {host && !provided && <span className="host-badge" title={host.name}><HostLogo host={host} size={13} /></span>}
-              {node.kind !== 'users' && Number.isFinite(info?.capacity) && <span className="node-load"><i style={{ width: `${Math.min(100, (info?.load ?? 0) * 100)}%` }} /></span>}
-              {!['store', 'cache', 'tool'].includes(roleOf(node)) && <span className="port" data-on={linking === node.id} aria-hidden />}
+              {!outside && Number.isFinite(info?.capacity) && <span className="node-load"><i style={{ width: `${Math.min(100, (info?.load ?? 0) * 100)}%` }} /></span>}
+              {!['store', 'cache', 'tool', 'env', 'api'].includes(roleOf(node)) && <span className="port" data-on={linking === node.id} aria-hidden />}
             </div>
           )
         })}

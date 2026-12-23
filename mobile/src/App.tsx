@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { BookOpen, Gauge, GraduationCap, Workflow, type LucideIcon } from 'lucide-react'
+import { clearAll, undo } from './builder/store'
 import { shell } from './phone'
 import { Library } from './screens/Library'
 import { DbPage, LayoutPage, TechPage, TestPage } from './screens/Entry'
@@ -14,6 +15,17 @@ const route = () => { const [page = '', id = ''] = location.hash.replace(/^#\//,
 function readTheme(): boolean {
   try { const saved = localStorage.getItem('pocket-theme'); if (saved) return saved === 'light' } catch { /* private mode */ }
   return matchMedia('(prefers-color-scheme: light)').matches
+}
+
+/** A mistake in one screen does not blank the whole app, and one step back is often enough to go on. */
+class Catch extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  render() {
+    if (!this.state.failed) return this.props.children
+    const after = (action: () => void) => () => { action(); this.setState({ failed: false }) }
+    return <div className="column py-20 text-center" role="alert"><h1 className="text-xl font-bold">This screen stopped</h1><p className="mt-1 text-zinc-400">Something in it went wrong. The stacks you saved are still there.</p><div className="mt-4 flex flex-wrap justify-center gap-2"><button type="button" className="btn btn-primary" onClick={after(undo)}>Undo the last step</button><button type="button" className="btn" onClick={after(clearAll)}>Clear all</button></div></div>
+  }
 }
 
 export function App() {
@@ -48,7 +60,7 @@ export function App() {
     : page === 'guide' ? <GuidePage id={id} /> : page === 'guides' ? <Guides /> : page === 'performance' ? <Performance /> : page === 'build' ? <Build /> : <Library light={light} onTheme={toggleTheme} />
   return (
     <div className="app">
-      <main ref={screen} className="screen" tabIndex={-1}>{current}</main>
+      <main ref={screen} className="screen" tabIndex={-1}><Catch key={key}>{current}</Catch></main>
       <nav className="tabs" aria-label="Main">
         {TABS.map(([name, label, Icon]) => <a key={name} href={`#/${name}`} aria-current={tab === name ? 'page' : undefined}><Icon size={22} strokeWidth={1.75} aria-hidden />{label}</a>)}
       </nav>

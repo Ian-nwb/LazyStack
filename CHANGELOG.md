@@ -5,6 +5,25 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.2.0] - 2026-12-24
+
+This release is about the mobile app. The desktop app gets the same version number, and the CLI on npm stays at 5.0.1 because the files it writes have not changed.
+
+### Added
+- LazyStack Pocket: **the history of every framework, database and proxy**: who made it, when and why, and what it is good and bad at. Library pages are numbered, with stats, a rank and relatives, and can be sorted by number, year or speed.
+- LazyStack Pocket: **custom servers** with your own cores, memory and price, more than 80 hosts, managed databases, a check whether a stack is ready for production, and complete setups at five providers.
+- LazyStack Pocket: **cities** for users and servers, with the delay between them.
+- LazyStack Pocket: **groups of users** you can describe, with their city, network and device, and conditions such as power cuts or a sale day.
+- LazyStack Pocket: **protocols** such as REST, GraphQL, gRPC, WebSocket, Socket.IO, Server-Sent Events and MQTT, with what your stack needs for each.
+- LazyStack Pocket: **61 services**, such as CDNs, load balancers, storage, sign-in, e-mail, payments, search and monitoring, with a price and a city.
+- LazyStack Pocket: **p50, p95 and p99** for each group of users, every step of a request with its time, and a k6 load test for your own stack.
+- LazyStack Pocket: **Clear all** in the builder. Undo brings everything back.
+- LazyStack Pocket: a guide to live updates, and longer guides on response time and load testing.
+
+### Fixed
+- LazyStack Pocket: an overloaded stack no longer shows Infinity%, and advice no longer repeats itself.
+- LazyStack Pocket: long words wrap, and a custom server keeps its price when it takes the advised size.
+
 ## [5.1.0] - 2026-12-23
 
 This release is about the mobile app. The desktop app gets the same version number, and the CLI on npm stays at 5.0.1 because the files it writes have not changed.
