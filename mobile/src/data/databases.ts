@@ -49,4 +49,11 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     services: 'Galera clustering gives several writable nodes, but conflicting writes fail and must be retried.',
     cap: { r: 15400, w: 3800, per: 'core', basis: 'assumed', primary: true, why: 'Assumed equal to MySQL, whose code it began from.' }
   },
+  sqlite: {
+    use: 'Apps on one server, devices, tests and mobile apps. A real database in one file, with no server.',
+    concurrency: 'Any number of readers, but one writer at a time. In WAL mode readers go on while a write runs.',
+    tips: ['Set PRAGMA journal_mode=WAL and busy_timeout=5000.', 'Group many inserts into one transaction; it is often a hundred times faster.', 'Turn on foreign_keys; it is off by default.', 'Do not put the file on a network drive.', 'Back up with Litestream or VACUUM INTO, not by copying the open file.'],
+    services: 'The file belongs to one service on one machine. When you need a second copy of the app, move to Postgres or libSQL.',
+    figures: [{ value: '100K/day', label: 'hits per day that SQLite calls safe for "any site", and calls conservative', ...SQLITE }], cap: assumed(50000, 1000, 'instance')
+  },
 }
