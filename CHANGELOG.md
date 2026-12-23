@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [5.2.0] - 2026-12-24
 
-This release is about the mobile app. The desktop app gets the same version number, and the CLI on npm stays at 5.0.1 because the files it writes have not changed.
+This release is only for the mobile app. The desktop app stays at 5.1.0 and the CLI on npm at 5.0.1, because nothing in them has changed.
 
 ### Added
 - LazyStack Pocket: **the history of every framework, database and proxy**: who made it, when and why, and what it is good and bad at. Library pages are numbered, with stats, a rank and relatives, and can be sorted by number, year or speed.
