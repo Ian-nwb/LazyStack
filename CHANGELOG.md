@@ -5,6 +5,22 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- LazyStack Pocket: **type an exact number of users a day** or requests per second beside the slider. Users are turned into requests from actions, requests per action and the busiest time.
+- LazyStack Pocket: **hosting** with 29 choices, for the whole stack or for each part: VPS, app platform, serverless, cluster, bare metal and self-hosted. It estimates monthly cost, servers, the right server size, memory, cold starts and uptime.
+- LazyStack Pocket: likely ranges, the slowest 1%, a grade, where the time goes, how busy each part is, **Auto-size**, first-view time on Wi-Fi to 3G, goals, build time, advice, comparing saved stacks and the working behind each number.
+- LazyStack Pocket: save a report, a diagram, a Docker Compose file or a project file.
+- LazyStack Pocket: your own names for parts, and logos for Goose, Gleam, V, Groovy and 16 databases and services.
+
+### Changed
+- LazyStack Pocket: the Speed page is now **Performance**. It ranks by capacity, response time, concurrency, scaling, work per core or parallel requests, and covers databases and proxies.
+- LazyStack Pocket: an **Add part** button with a filter by kind replaces the row of parts that scrolled sideways.
+
+### Fixed
+- LazyStack Pocket: a tap that opened a part could also press a button inside it.
+
 ## [5.0.1] - 2026-12-23
 
 ### Added
