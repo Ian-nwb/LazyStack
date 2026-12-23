@@ -30,6 +30,15 @@ export const GUIDES: Guide[] = [
       { h: 'Make it shorter', do: ['Do independent calls together, not one after another.', 'Send the first part of the page early.', 'Bring files closer with a CDN.', 'Move work the user need not wait for into a queue.'] }
     ], related: ['rps', 'caching', 'queues']
   },
+  {
+    id: 'caching', title: 'Caching', group: 'Speed', lead: 'The cheapest speed there is, as long as you know when to throw things away.',
+    sections: [
+      { h: 'Where to cache', table: [['Browser', 'Cache-Control on files; one year for names with a hash'], ['CDN', 'Pages and files that are equal for everybody'], ['Redis', 'Query results and sessions that all copies share'], ['In the process', 'Small settings; each copy has its own version']] },
+      { h: 'Cache-aside', p: ['Look in the cache. If it is not there, read the database and store the answer with an expiry time. Delete the entry when the data changes.'], code: 'let user = await cache.get(key)\nif (!user) {\n  user = await db.user(id)\n  await cache.set(key, user, { ttl: 300 })\n}' },
+      { h: 'Hit rate', p: ['The database sees only the misses. Going from 80% to 90% halves its reads. Going from 90% to 95% halves them again.'] },
+      { h: 'What goes wrong', do: ['Many entries expire at once: add some random seconds.', 'A popular entry expires and a thousand requests rebuild it: let one do it while others wait.', 'Private data under a shared key: put the user id in the key.', 'The app cannot run without its cache: test a cold start.'] }
+    ], related: ['pools', 'latency']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
