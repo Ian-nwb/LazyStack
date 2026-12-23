@@ -84,6 +84,15 @@ export const GUIDES: Guide[] = [
       { h: 'How many workers', p: ['Workers = jobs per second × seconds per job, plus a third. 20 jobs a second at 0.5 seconds each need 10 busy workers, so run 13.'] }
     ], related: ['microservices', 'concurrency']
   },
+  {
+    id: 'gateway', title: 'Proxies and load balancing', group: 'Architecture', lead: 'One front door for all your apps.',
+    sections: [
+      { h: 'What it does', p: ['It ends TLS, sends each path to the right app, spreads traffic over copies, serves files and protects apps from slow clients.'] },
+      { h: 'Which one', table: [['Caddy', 'HTTPS with no setup'], ['NGINX', 'Highest speed, known everywhere'], ['Traefik', 'Containers that change often'], ['Apache', 'Classic hosting and .htaccess']] },
+      { h: 'Spread the traffic', do: ['Take turns (round robin) when requests are alike.', 'Use least connections when they differ much.', 'Keep sessions in Redis or a signed cookie so any copy can answer.', 'Remove a copy that fails its health check.'] },
+      { h: 'Backend for frontend', p: ['Mobile and web need different data. A small service for each client joins the calls to your services, so a phone makes one request and not seven.'] }
+    ], related: ['microservices', 'scaling']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
