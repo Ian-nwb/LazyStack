@@ -59,20 +59,22 @@ export interface Host {
   pair?: boolean
   /** Stands at home or in the office, so power cuts and a broken internet line reach it. */
   home?: boolean
+  /** What to know before users keep connections open here, and whether it can hold them at all. */
+  sockets?: { holds: boolean; text: string }
 }
 
 /** 'oregon tokyo*1.3' is two cities, the second 30% dearer. */
-const cities = (text: string): Cities => Object.fromEntries(text.split(/\s+/).filter(Boolean).map(item => { const [id, times = '1'] = item.split('*'); return [id, +times] }))
-const AWS = cities('ashburn columbus oregon san-jose*1.17 montreal*1.11 calgary*1.11 queretaro*1.1 sao-paulo*1.6 dublin*1.11 london*1.16 paris*1.17 frankfurt*1.2 zurich*1.32 stockholm*1.06 milan*1.17 madrid*1.11 tel-aviv*1.25 dubai*1.23 manama*1.23 cape-town*1.32 mumbai*1.04 hyderabad*1.04 singapore*1.25 jakarta*1.25 kuala-lumpur*1.13 bangkok*1.13 hong-kong*1.38 taipei*1.25 tokyo*1.29 osaka*1.29 seoul*1.23 sydney*1.25 melbourne*1.25 auckland*1.25')
-const GOOGLE = cities('iowa charleston oregon columbus ashburn*1.13 dallas*1.18 los-angeles*1.2 salt-lake-city*1.2 las-vegas*1.13 montreal*1.1 toronto*1.1 queretaro*1.09 sao-paulo*1.59 santiago*1.43 london*1.29 brussels*1.1 amsterdam*1.1 frankfurt*1.29 berlin*1.29 zurich*1.31 paris*1.16 milan*1.16 madrid*1.18 warsaw*1.21 helsinki*1.1 stockholm*1.05 tel-aviv*1.1 doha*1.21 dammam*1.6 johannesburg*1.1 mumbai*1.2 delhi*1.2 singapore*1.23 jakarta*1.34 bangkok*1.05 hong-kong*1.4 taipei*1.16 tokyo*1.28 osaka*1.28 seoul*1.28 sydney*1.42 melbourne*1.21')
-const AZURE = cities('ashburn iowa*1.08 chicago san-antonio*1.15 phoenix quincy san-francisco*1.17 toronto*1.11 queretaro*1.18 sao-paulo*1.67 santiago*1.2 dublin*1.11 amsterdam*1.2 london*1.16 paris*1.15 frankfurt*1.16 zurich*1.38 oslo*1.45 stockholm*1.05 warsaw*1.24 milan*1.2 madrid*1.19 vienna brussels tel-aviv*1.02 dubai*1.25 doha*1.03 johannesburg*1.38 pune*0.79 mumbai*1.06 chennai*1.24 singapore*1.25 kuala-lumpur jakarta hong-kong*1.35 tokyo*1.29 osaka*1.37 seoul*1.28 sydney*1.25 melbourne*1.38 auckland*1.04')
+export const cities = (text: string): Cities => Object.fromEntries(text.split(/\s+/).filter(Boolean).map(item => { const [id, times = '1'] = item.split('*'); return [id, +times] }))
+export const AWS = cities('ashburn columbus oregon san-jose*1.17 montreal*1.11 calgary*1.11 queretaro*1.1 sao-paulo*1.6 dublin*1.11 london*1.16 paris*1.17 frankfurt*1.2 zurich*1.32 stockholm*1.06 milan*1.17 madrid*1.11 tel-aviv*1.25 dubai*1.23 manama*1.23 cape-town*1.32 mumbai*1.04 hyderabad*1.04 singapore*1.25 jakarta*1.25 kuala-lumpur*1.13 bangkok*1.13 hong-kong*1.38 taipei*1.25 tokyo*1.29 osaka*1.29 seoul*1.23 sydney*1.25 melbourne*1.25 auckland*1.25')
+export const GOOGLE = cities('iowa charleston oregon columbus ashburn*1.13 dallas*1.18 los-angeles*1.2 salt-lake-city*1.2 las-vegas*1.13 montreal*1.1 toronto*1.1 queretaro*1.09 sao-paulo*1.59 santiago*1.43 london*1.29 brussels*1.1 amsterdam*1.1 frankfurt*1.29 berlin*1.29 zurich*1.31 paris*1.16 milan*1.16 madrid*1.18 warsaw*1.21 helsinki*1.1 stockholm*1.05 tel-aviv*1.1 doha*1.21 dammam*1.6 johannesburg*1.1 mumbai*1.2 delhi*1.2 singapore*1.23 jakarta*1.34 bangkok*1.05 hong-kong*1.4 taipei*1.16 tokyo*1.28 osaka*1.28 seoul*1.28 sydney*1.42 melbourne*1.21')
+export const AZURE = cities('ashburn iowa*1.08 chicago san-antonio*1.15 phoenix quincy san-francisco*1.17 toronto*1.11 queretaro*1.18 sao-paulo*1.67 santiago*1.2 dublin*1.11 amsterdam*1.2 london*1.16 paris*1.15 frankfurt*1.16 zurich*1.38 oslo*1.45 stockholm*1.05 warsaw*1.24 milan*1.2 madrid*1.19 vienna brussels tel-aviv*1.02 dubai*1.25 doha*1.03 johannesburg*1.38 pune*0.79 mumbai*1.06 chennai*1.24 singapore*1.25 kuala-lumpur jakarta hong-kong*1.35 tokyo*1.29 osaka*1.37 seoul*1.28 sydney*1.25 melbourne*1.38 auckland*1.04')
 const ORACLE = cities('ashburn chicago phoenix san-jose toronto montreal queretaro bogota santiago sao-paulo london paris madrid milan zurich frankfurt amsterdam stockholm tel-aviv dubai riyadh johannesburg mumbai hyderabad singapore tokyo osaka seoul sydney melbourne')
-const DIGITALOCEAN = cities('new-york san-francisco atlanta toronto london frankfurt amsterdam singapore bangalore sydney')
+export const DIGITALOCEAN = cities('new-york san-francisco atlanta toronto london frankfurt amsterdam singapore bangalore sydney')
 const LINODE = cities('new-york atlanta dallas san-jose ashburn chicago seattle los-angeles miami toronto sao-paulo*1.4 london frankfurt paris amsterdam stockholm oslo madrid milan mumbai chennai singapore jakarta*1.2 tokyo osaka sydney melbourne')
 const VULTR = cities('new-york atlanta chicago dallas honolulu los-angeles miami seattle san-jose toronto mexico-city sao-paulo santiago amsterdam frankfurt london madrid paris stockholm warsaw tel-aviv johannesburg bangalore delhi mumbai singapore osaka seoul tokyo melbourne sydney')
 const FLY = cities('ashburn new-york amsterdam*1.04 stockholm*1.04 toronto*1.12 london*1.13 paris*1.13 frankfurt*1.15 san-jose*1.19 los-angeles*1.2 chicago*1.25 dallas*1.25 singapore*1.27 sydney*1.27 johannesburg*1.3 tokyo*1.31 sao-paulo*1.62')
 /** Services that run inside the big clouds and are priced much the same everywhere. */
-const CLOUDS = Object.fromEntries(Object.keys(AWS).map(id => [id, 1]))
+export const CLOUDS = Object.fromEntries(Object.keys(AWS).map(id => [id, 1]))
 const EVERY_CORE = 'in two or more zones'
 
 type More = Partial<Host>
@@ -102,20 +104,20 @@ export const HOSTS: Host[] = [
   h('railway', 'Railway', 'paas', 'railway-simple.svg', [2, 8], [5, 60], 0.4, cities('san-jose ashburn amsterdam singapore'), { by: 'railway' }),
   h('render', 'Render', 'paas', 'render-simple.svg', [1, 2], [7, 55], 0.4, cities('oregon columbus ashburn frankfurt singapore'), { by: 'render', cdn: true }),
   h('fly', 'Fly.io', 'paas', 'flydotio-simple.svg', [1, 1], [7, 45], 0.8, FLY, { by: 'fly' }),
-  h('heroku', 'Heroku', 'paas', 'heroku-simple.svg', [1, 0.5], [7, 50], 0.4, cities('ashburn dublin'), { by: 'heroku' }),
+  h('heroku', 'Heroku', 'paas', 'heroku-simple.svg', [1, 0.5], [7, 50], 0.4, cities('ashburn dublin'), { by: 'heroku', sockets: { holds: true, text: 'Heroku closes a connection that is silent for 55 seconds, so send a heartbeat more often than that.' } }),
   h('do-apps', 'DigitalOcean App Platform', 'paas', 'digitalocean-simple.svg', [1, 1], [12, 60], 0.4, DIGITALOCEAN, { by: 'digitalocean', sla: 99.95, grows: true, cdn: true }),
   h('azure-app-service', 'Azure App Service', 'paas', 'azure-original.svg', [1, 1.75], [13, 62], 0.8, AZURE, { by: 'azure', sla: 99.95, grows: true }),
   h('aws-beanstalk', 'AWS Elastic Beanstalk', 'paas', 'amazonwebservices-plain.svg', [2, 4], [25, 62], 1.2, AWS, { by: 'aws', sla: 99.99, slaFor: `for its servers, ${EVERY_CORE}`, grows: true, fee: 18, feeFor: 'load balancer' }),
   h('aws-express', 'AWS ECS Express Mode', 'paas', 'amazonwebservices-plain.svg', [1, 2], [29, 36], 1, AWS, { by: 'aws', sla: 99.99, slaFor: EVERY_CORE, grows: true, fee: 18, feeFor: 'load balancer' }),
 
   // Serverless
-  h('vercel', 'Vercel', 'serverless', 'vercel-simple.svg', [1, 1], [0, 60], 0.2, cities('ashburn columbus oregon san-francisco dublin london paris frankfurt stockholm cape-town dubai mumbai singapore hong-kong seoul osaka tokyo sydney sao-paulo'), { by: 'vercel', cdn: true }),
-  h('cloudflare', 'Cloudflare Workers', 'serverless', 'cloudflareworkers-simple.svg', [1, 0.125], [0, 25], 0.3, 'edge', { by: 'cloudflare', cdn: true }),
-  h('netlify', 'Netlify', 'serverless', 'netlify-simple.svg', [1, 1], [0, 40], 0.2, cities('columbus ashburn san-francisco dublin london frankfurt sao-paulo singapore tokyo sydney'), { by: 'netlify', cdn: true }),
-  h('aws-lambda', 'AWS Lambda', 'serverless', 'amazonwebservices-plain.svg', [1, 1.73], [0, 120], 1.5, AWS, { by: 'aws', sla: 99.95 }),
-  h('aws-amplify', 'AWS Amplify Hosting', 'serverless', 'amazonwebservices-plain.svg', [1, 1], [0, 60], 0.4, AWS, { by: 'aws', cdn: true }),
-  h('gcp-run', 'Google Cloud Run', 'serverless', 'googlecloud-original.svg', [1, 2], [0, 90], 0.8, GOOGLE, { by: 'google', sla: 99.95 }),
-  h('azure-functions', 'Azure Functions', 'serverless', 'azure-original.svg', [1, 1.5], [0, 110], 1.2, AZURE, { by: 'azure', sla: 99.95 }),
+  h('vercel', 'Vercel', 'serverless', 'vercel-simple.svg', [1, 1], [0, 60], 0.2, cities('ashburn columbus oregon san-francisco dublin london paris frankfurt stockholm cape-town dubai mumbai singapore hong-kong seoul osaka tokyo sydney sao-paulo'), { by: 'vercel', cdn: true, sockets: { holds: true, text: 'Vercel keeps a connection open only as long as one function may run, 5 minutes unless you set more. Let the app reconnect, and pass updates on through Redis.' } }),
+  h('cloudflare', 'Cloudflare Workers', 'serverless', 'cloudflareworkers-simple.svg', [1, 0.125], [0, 25], 0.3, 'edge', { by: 'cloudflare', cdn: true, sockets: { holds: true, text: 'Workers accept open connections, but two users only meet through a Durable Object.' } }),
+  h('netlify', 'Netlify', 'serverless', 'netlify-simple.svg', [1, 1], [0, 40], 0.2, cities('columbus ashburn san-francisco dublin london frankfurt sao-paulo singapore tokyo sydney'), { by: 'netlify', cdn: true, sockets: { holds: false, text: 'Netlify’s functions end after their answer. Its own guide uses Ably for open connections.' } }),
+  h('aws-lambda', 'AWS Lambda', 'serverless', 'amazonwebservices-plain.svg', [1, 1.73], [0, 120], 1.5, AWS, { by: 'aws', sla: 99.95, sockets: { holds: false, text: 'A Lambda function ends after its answer. Amazon API Gateway can hold WebSockets, for two hours each, and call the function for every message.' } }),
+  h('aws-amplify', 'AWS Amplify Hosting', 'serverless', 'amazonwebservices-plain.svg', [1, 1], [0, 60], 0.4, AWS, { by: 'aws', cdn: true, sockets: { holds: false, text: 'Amplify’s functions end after their answer. Amazon API Gateway can hold WebSockets.' } }),
+  h('gcp-run', 'Google Cloud Run', 'serverless', 'googlecloud-original.svg', [1, 2], [0, 90], 0.8, GOOGLE, { by: 'google', sla: 99.95, sockets: { holds: true, text: 'Cloud Run keeps a connection open for up to 60 minutes. Let the app reconnect after that.' } }),
+  h('azure-functions', 'Azure Functions', 'serverless', 'azure-original.svg', [1, 1.5], [0, 110], 1.2, AZURE, { by: 'azure', sla: 99.95, sockets: { holds: false, text: 'Azure Functions end after their answer, so a service such as Azure SignalR has to hold the connections.' } }),
   h('azure-container-apps', 'Azure Container Apps', 'serverless', 'azure-original.svg', [1, 2], [0, 90], 0.8, AZURE, { by: 'azure', sla: 99.95 }),
 
   // Clusters
