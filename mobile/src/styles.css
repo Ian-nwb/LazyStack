@@ -64,6 +64,9 @@
 
   /* Builder */
   .builder { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .stage { position: relative; min-height: 0; overflow: hidden; container-type: size; }
+  /* No room beside the keyboard. */
+  @container (max-height: 14rem) { .stage-hint { display: none; } }
   .canvas { position: relative; overflow: hidden; touch-action: none; background-color: var(--surface-950); background-image: radial-gradient(var(--surface-750) 1px, transparent 1px); user-select: none; -webkit-user-select: none; }
   .node { position: absolute; display: flex; align-items: center; gap: 0.5rem; width: 9.25rem; height: 3.5rem; padding: 0 0.625rem; border: 1px solid var(--surface-650); border-radius: 0.75rem; background: var(--surface-850); color: var(--text-primary); text-align: left; touch-action: none; cursor: grab; }
   .node[data-hot="warm"] { border-color: var(--color-amber-400); }

@@ -68,7 +68,13 @@ public final class MainActivity extends Activity {
   }
 
   @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-  @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+  /** Back closes an open sheet first (see phone.ts), then goes back a page, then leaves. */
+  @Override public void onBackPressed() {
+    web.evaluateJavascript("!!(window.closeSheet && window.closeSheet())", closed -> {
+      if ("true".equals(closed)) return;
+      if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+    });
+  }
   @Override protected void onDestroy() { root.removeView(web); web.destroy(); super.onDestroy(); }
 
   @Override protected void onActivityResult(int request, int result, Intent data) {

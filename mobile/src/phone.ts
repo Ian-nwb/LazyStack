@@ -15,3 +15,11 @@ export function saveFile(name: string, type: string, text: string): void {
   Object.assign(document.createElement('a'), { href: url, download: name }).click()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
+
+/** Android's Back button asks this first. True when a sheet was open. */
+function closeSheet(): boolean {
+  const sheet = [...document.querySelectorAll('dialog[open]')].at(-1)
+  sheet?.dispatchEvent(new Event('cancel', { cancelable: true }))
+  return !!sheet
+}
+Object.assign(window, { closeSheet })

@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useMemo, useRef, useState } from 'react'
-import { Check, ChevronRight, Download, FolderOpen, LayoutGrid, Link2, Plus, Share2, Trash2, TriangleAlert, Undo2 } from 'lucide-react'
+import { Check, ChevronRight, CircleHelp, Download, FolderOpen, LayoutGrid, Link2, Plus, Share2, Trash2, TriangleAlert, Undo2 } from 'lucide-react'
 import { ENTRIES, find } from '../catalog'
 import { Canvas, type CanvasHandle } from '../builder/Canvas'
 import { blueprint, compose, diagram, markdown } from '../builder/export'
@@ -36,11 +36,12 @@ export function Build() {
         <button type="button" className="btn btn-quiet btn-icon size-11" aria-label="Undo" disabled={!past.length} onClick={() => { undo(); setLinking(null) }}><Undo2 size={20} /></button>
         <button type="button" className="btn btn-quiet btn-icon size-11" aria-label="Arrange the parts" onClick={() => { commit(arrange(stack)); requestAnimationFrame(() => canvas.current?.fit()) }}><LayoutGrid size={20} /></button>
         <button type="button" className="btn btn-quiet btn-icon size-11" aria-label="Templates and saved stacks" onClick={() => setPanel({ is: 'stacks' })}><FolderOpen size={20} /></button>
-        <button type="button" className="btn btn-quiet px-3" onClick={() => setPanel({ is: 'share' })}><Share2 size={18} />Share</button>
+        <a className="btn btn-quiet btn-icon size-11" href="#/guide/pocket" aria-label="How it works"><CircleHelp size={20} /></a>
+        <button type="button" className="btn btn-quiet min-h-11 px-3" aria-label="Share" onClick={() => setPanel({ is: 'share' })}><Share2 size={18} /><span className="max-[379px]:hidden">Share</span></button>
       </header>
-      <div className="relative min-h-0">
+      <div className="stage">
         <div className="absolute inset-0 grid"><Canvas ref={canvas} stack={stack} result={result} linking={linking} onLinking={setLinking} onOpen={id => setPanel({ is: 'node', id })} onEdge={id => setPanel({ is: 'edge', id })} /></div>
-        {stack.nodes.length === 1 && <div className="absolute inset-x-0 bottom-6 px-8 text-center"><p className="font-semibold">Add your first part to begin</p><p className="mt-1 text-sm text-zinc-400">Each one finds its place and its links. Drag it anywhere after that.</p><button type="button" className="btn mt-3" onClick={() => setPanel({ is: 'stacks' })}>Start from a template</button></div>}
+        {stack.nodes.length === 1 && <div className="stage-hint absolute inset-x-0 bottom-6 px-8 text-center"><p className="font-semibold">Add your first part to begin</p><p className="mt-1 text-sm text-zinc-400">Each one finds its place and its links. Drag it anywhere after that.</p><button type="button" className="btn mt-3" onClick={() => setPanel({ is: 'stacks' })}>Start from a template</button></div>}
         {(notice || linkFrom) && <div role="status" className="absolute inset-x-3 top-3 flex items-center gap-2 rounded-lg border border-surface-650 bg-surface-800 py-1 pr-1 pl-3 text-sm"><Link2 size={16} className="shrink-0" aria-hidden /><span className="flex-1 py-2">{notice || `Tap the part that ${nodeName(linkFrom!)} should call.`}</span><button type="button" className="btn btn-quiet px-3" onClick={() => { say(''); setLinking(null) }}>{notice ? 'OK' : 'Cancel'}</button></div>}
       </div>
       <div className="border-t border-surface-700 bg-surface-900">
