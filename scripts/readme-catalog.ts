@@ -1,5 +1,5 @@
 /**
- * Renders the full catalog (frameworks, databases and services, admin UIs, testing tools,
+ * Keeps the totals in the feature list correct, and renders the full catalog (frameworks, databases and services, admin UIs, testing tools,
  * architecture layouts, stack presets, proxies) into README.md between the catalog markers.
  *
  *   npm run docs:catalog            rewrite README.md
@@ -171,7 +171,17 @@ if (startIdx < 0 || endIdx < startIdx) {
   console.error(`README.md is missing the catalog markers:\n${START}\n${END}`)
   process.exit(1)
 }
-const next = `${readme.slice(0, startIdx + START.length)}\n\n${render()}\n\n${readme.slice(endIdx)}`
+/** The feature list above the catalog states the same totals in prose. */
+const withCounts = (text: string) => ([
+  ['frameworks across every role', TECH_CATALOG.length],
+  ['databases and services', DATABASE_CATALOG.length],
+  ['architecture layouts', ARCHITECTURE_PRESETS.length]
+] as const).reduce((result, [label, count]) => {
+  const pattern = new RegExp(`- \\*\\*\\d+ ${label}\\.`)
+  if (!pattern.test(result)) throw new Error(`README.md no longer has the "- **N ${label}." line that this script keeps up to date.`)
+  return result.replace(pattern, `- **${count} ${label}.`)
+}, text)
+const next = `${withCounts(readme.slice(0, startIdx))}${START}\n\n${render()}\n\n${readme.slice(endIdx)}`
 
 if (process.argv.includes('--check')) {
   if (next !== readme) {

@@ -668,3 +668,13 @@ test('Jetzig gets a session secret, and only the example file is safe to commit'
   assert.match(fileText(plan, 'api/.env'), /^JETZIG_SECRET=.+$/m)
   assert.match(fileText(plan, 'api/.env.example'), /^JETZIG_SECRET=$/m)
 })
+
+test('installing packages covers Node apps outside the root workspaces', async () => {
+  const { planInstallSteps } = await import('../electron/environment/dependencies')
+  const dir = await fsExtra.mkdtemp(path.join(os.tmpdir(), 'lazystack-install-'))
+  try {
+    await fsExtra.outputJson(path.join(dir, 'package.json'), { workspaces: ['apps/*'] })
+    for (const folder of ['apps/web', 'services/site']) await fsExtra.outputJson(path.join(dir, folder, 'package.json'), {})
+    assert.deepEqual((await planInstallSteps(dir)).map(step => step.dir).sort(), ['.', 'services/site'])
+  } finally { await fsExtra.remove(dir) }
+})
