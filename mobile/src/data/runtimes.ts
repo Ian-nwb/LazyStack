@@ -48,6 +48,13 @@ export const RUNTIMES = {
     tips: ['Start with 2 × cores + 1 workers, the figure Gunicorn suggests, then measure.', 'Add threads (gthread) when requests mostly wait: --threads 4.', 'Move email, exports and reports to Celery or RQ.', 'Never run the development server in production.', 'Look for repeated queries first. They cost more than Python does.'],
     services: 'A slow service behind this one uses up your workers quickly. Set short timeouts on every outgoing call.', slots: 3, slotsWhy: '2 × cores + 1 workers, as Gunicorn suggests'
   },
+  go: {
+    name: 'Go goroutines', model: 'Every request gets its own goroutine, spread over all cores.',
+    how: 'Go starts a goroutine for each request. A goroutine begins with a few kilobytes of memory, so tens of thousands are fine. The scheduler moves them across every core and parks them while they wait.',
+    limit: 'Memory and what is behind you. Nothing stops 50,000 goroutines from all asking the database at once.',
+    tips: ['Pass context.Context everywhere, so work stops when the client leaves.', 'Set SetMaxOpenConns on sql.DB; the default has no limit.', 'Set ReadTimeout and WriteTimeout on http.Server; the defaults have none.', 'Run tests with -race.', 'Profile with pprof before you optimise.'],
+    services: 'One small static binary that starts in milliseconds and uses every core: the common choice for microservices, with first-class gRPC.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
