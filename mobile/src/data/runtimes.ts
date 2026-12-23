@@ -174,6 +174,13 @@ export const RUNTIMES = {
     tips: ['Use a database that works over HTTP or a connection pooler.', 'Cache with the Cache API close to the user.', 'Check the CPU-time limit of your plan.', 'Keep the bundle small.'],
     services: 'Each Worker is a service already. Call another directly with a service binding instead of over the internet.', slots: null
   },
+  browser: {
+    name: 'Runs in the browser', model: 'Each visitor\'s device does the work; the server only sends files.',
+    how: 'The build gives you static files. A CDN or proxy sends them, and the visitor\'s phone or laptop runs the code. More visitors hardly change your server load; the requests to your API do.',
+    limit: 'The download and the visitor\'s device. Large bundles hurt slow phones most.',
+    tips: ['Split code by route and load heavy parts late.', 'Serve hashed files with a one-year cache.', 'Compress images and set their width and height.', 'Measure LCP, INP and CLS on a real mid-range phone.', 'Never put a secret in frontend code; everyone can read it.'],
+    services: 'Call one API gateway or backend-for-frontend instead of ten services from the browser.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
