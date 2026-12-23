@@ -167,6 +167,13 @@ export const RUNTIMES = {
     tips: ['Use Hypnotoad for production, not the development server.', 'Use the non-blocking Mojo::Pg helpers.', 'Set workers to about the number of cores.'],
     services: 'Fine for small internal services. Reload without downtime by starting Hypnotoad again.', slots: null
   },
+  edge: {
+    name: 'Edge isolates', model: 'The provider starts a copy near each user and scales it for you.',
+    how: 'Your code runs in light V8 isolates in many cities. There is no server to size: each request goes to an isolate that is free or a new one.',
+    limit: 'CPU time and memory per request are capped, and there is no lasting local state.',
+    tips: ['Use a database that works over HTTP or a connection pooler.', 'Cache with the Cache API close to the user.', 'Check the CPU-time limit of your plan.', 'Keep the bundle small.'],
+    services: 'Each Worker is a service already. Call another directly with a service binding instead of over the internet.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
