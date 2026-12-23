@@ -214,4 +214,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Choose QoS 1 for most data; QoS 2 costs four messages.', 'Set a password and TLS; the default allows only local use.', 'Use last-will messages to notice lost devices.'],
     services: 'Bridge it into Kafka or NATS for the rest of your system.', cap: assumed(20000, 20000, 'instance', { ms: 1 })
   },
+  minio: {
+    use: 'Files, images and backups behind the S3 API on your own servers.',
+    concurrency: 'Many requests at once; the disk and the network are the limit.',
+    tips: ['Upload and download from the browser with presigned URLs, so files skip your API.', 'Use multipart upload for large files.', 'Set lifecycle rules for temporary files.', 'Check the current state of the community edition before you rely on it.'],
+    services: 'Share files by object key or presigned link and not over a shared disk.', cap: assumed(2000, 1000, 'instance', { ms: 5 })
+  },
 }
