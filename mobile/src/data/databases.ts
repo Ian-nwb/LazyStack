@@ -202,4 +202,10 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     figures: [{ value: '25K/s', label: 'messages in one classic queue in a published test', ...RABBIT }],
     cap: { r: 25000, w: 25000, per: 'instance', basis: 'published', ms: 1, why: 'About 25,000 messages per second through one queue (RabbitMQ blog, 3.12). Several queues reach more.' }
   },
+  nats: {
+    use: 'Very light messaging between services, with storage when you need it (JetStream).',
+    concurrency: 'One small server holds very many connections. Plain NATS delivers at most once; JetStream stores and repeats.',
+    tips: ['Use queue groups to share work between copies.', 'Use JetStream when a message must not be lost.', 'Name subjects like orders.eu.created so you can subscribe with wildcards.'],
+    services: 'Can replace service discovery, load balancing and request-reply calls with one tool.', cap: assumed(200000, 200000, 'instance', { ms: 0.5 })
+  },
 }
