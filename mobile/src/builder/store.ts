@@ -3,7 +3,8 @@ import { STACK_PRESETS } from '../../../src/data/presets'
 import type { CartApp, ProjectSettings, SelectedDatabase, TechItem } from '../../../src/types'
 import { createApps, createDatabase } from '../../../src/utils/addToStack'
 import { decodeStack, encodeStack } from '../../../src/utils/shareCode'
-import { dbById, linkProblem, nodeName, proxyById, roleOf, techById, type NodeKind, type Scenario, type Stack, type StackEdge, type StackNode } from '../engine'
+import { DISTANCES, NETWORKS, TEAMS, hostById } from '../data/planning'
+import { DEFAULT_TRAFFIC, MAX_RPS, dbById, linkProblem, nodeName, peakRps, proxyById, roleOf, techById, type NodeKind, type Scenario, type Stack, type Traffic, type StackEdge, type StackNode } from '../engine'
 
 export const NODE_W = 148
 export const NODE_H = 56
@@ -11,19 +12,39 @@ const KEY = 'pocket-stack'
 const SAVED = 'pocket-saved'
 const MAX_PARTS = 40
 const newId = () => Math.random().toString(36).slice(2, 9)
-export const emptyStack = (): Stack => ({ nodes: [{ id: 'users', kind: 'users', ref: '', x: 0, y: 0, copies: 1, cores: 1 }], edges: [], scenario: { rps: 100, reads: 0.8, weight: 5 } })
+export const emptyStack = (): Stack => ({ nodes: [{ id: 'users', kind: 'users', ref: '', x: 0, y: 0, copies: 1, cores: 1 }], edges: [], scenario: { rps: peakRps(DEFAULT_TRAFFIC), reads: 0.8, weight: 5, traffic: DEFAULT_TRAFFIC } })
 
+const num = (input: unknown, low: number, high: number, fallback: number) => (typeof input === 'number' && Number.isFinite(input) ? Math.min(high, Math.max(low, input)) : fallback)
+/** Each field falls back by itself, so a stack saved by an older version keeps working. */
+function checkScenario(raw: any): Scenario {
+  const s: Scenario = { rps: num(raw?.rps, 1, MAX_RPS, 100), reads: num(raw?.reads, 0, 1, 0.8), weight: num(raw?.weight, 1, 50, 5) }
+  const t = raw?.traffic
+  if (t && typeof t === 'object') {
+    s.traffic = { by: t.by === 'rps' ? 'rps' : 'users', daily: num(t.daily, 1, 1e9, DEFAULT_TRAFFIC.daily), actions: num(t.actions, 0.1, 10000, DEFAULT_TRAFFIC.actions), requests: num(t.requests, 0.1, 1000, DEFAULT_TRAFFIC.requests), peak: num(t.peak, 1, 100, DEFAULT_TRAFFIC.peak) }
+    if (s.traffic.by === 'users') s.rps = peakRps(s.traffic)
+  }
+  if (raw?.distance in DISTANCES) s.distance = raw.distance
+  if (raw?.network in NETWORKS) s.network = raw.network
+  if (raw?.team in TEAMS) s.team = raw.team
+  if (raw?.payloadKb !== undefined) s.payloadKb = num(raw.payloadKb, 0.1, 100000, 12)
+  if (hostById.has(raw?.host)) s.host = raw.host
+  if (raw?.servers !== undefined) s.servers = Math.round(num(raw.servers, 1, 1000, 1))
+  const w = raw?.hardware
+  if (s.host && w && typeof w === 'object') s.hardware = { cores: Math.round(num(w.cores, 1, 512, 2)), ghz: num(w.ghz, 0.5, 8, 3), ipc: num(w.ipc, 0.2, 4, 1), smt: w.smt === true, ramGb: num(w.ramGb, 0.25, 8192, 4), cost: num(w.cost, 0, 1e6, 12) }
+  const g = raw?.goals
+  if (g && typeof g === 'object') s.goals = { ...(g.cost > 0 ? { cost: num(g.cost, 1, 1e7, 50) } : {}), ...(g.p95 > 0 ? { p95: num(g.p95, 1, 60000, 300) } : {}), ...(g.weeks > 0 ? { weeks: num(g.weeks, 1, 520, 8) } : {}) }
+  return s
+}
 /** Rejects anything that is not a stack this version understands, such as data from a newer one. */
-function check(value: any): Stack | null {
+export function check(value: any): Stack | null {
   if (!value || !Array.isArray(value.nodes) || !Array.isArray(value.edges)) return null
-  const num = (input: unknown, low: number, high: number, fallback: number) => (typeof input === 'number' && Number.isFinite(input) ? Math.min(high, Math.max(low, input)) : fallback)
   const known = (node: any) => node?.kind === 'users' || (node?.kind === 'tech' && techById.has(node.ref)) || (node?.kind === 'db' && dbById.has(node.ref)) || (node?.kind === 'proxy' && proxyById.has(node.ref))
   const nodes: StackNode[] = value.nodes.filter(known).slice(0, MAX_PARTS + 1).map((node: any) => ({
     id: String(node.id), kind: node.kind, ref: String(node.ref || ''), x: num(node.x, -5000, 5000, 0), y: num(node.y, -5000, 5000, 0), copies: Math.round(num(node.copies, 1, 1024, 1)), cores: Math.round(num(node.cores, 1, 256, 1)),
-    ...(node.work !== undefined ? { work: num(node.work, 0, 60000, 1) } : {}), ...(node.hit !== undefined ? { hit: num(node.hit, 0, 0.99, 0.8) } : {}), ...(node.perCore ? { perCore: num(node.perCore, 0.1, 1e7, 5000) } : {}), ...(node.slots ? { slots: num(node.slots, 1, 1e6, 10) } : {})
+    ...(node.work !== undefined ? { work: num(node.work, 0, 60000, 1) } : {}), ...(node.hit !== undefined ? { hit: num(node.hit, 0, 0.99, 0.8) } : {}), ...(node.perCore ? { perCore: num(node.perCore, 0.1, 1e7, 5000) } : {}), ...(node.slots ? { slots: num(node.slots, 1, 1e6, 10) } : {}), ...(typeof node.name === 'string' && node.name.trim() ? { name: node.name.trim().slice(0, 40) } : {}), ...(hostById.has(node.host) ? { host: node.host } : {})
   }))
   if (nodes.filter(node => node.kind === 'users').length !== 1) return null
-  const stack: Stack = { nodes, edges: [], scenario: { rps: num(value.scenario?.rps, 1, 1e6, 100), reads: num(value.scenario?.reads, 0, 1, 0.8), weight: num(value.scenario?.weight, 1, 50, 5) } }
+  const stack: Stack = { nodes, edges: [], scenario: checkScenario(value.scenario) }
   for (const edge of value.edges) if (edge && !linkProblem(stack, edge.from, edge.to)) stack.edges.push({ id: newId(), from: edge.from, to: edge.to, calls: num(edge.calls, 0, 100, 1) })
   return stack
 }
@@ -51,6 +72,13 @@ export const say = (notice: string) => emit({ notice })
 export const patchNode = (id: string, patch: Partial<StackNode>, merge = '') => commit({ ...state.stack, nodes: state.stack.nodes.map(node => (node.id === id ? { ...node, ...patch } : node)) }, merge)
 export const patchEdge = (id: string, calls: number) => commit({ ...state.stack, edges: state.stack.edges.map(edge => (edge.id === id ? { ...edge, calls } : edge)) }, `calls-${id}`)
 export const patchScenario = (patch: Partial<Scenario>, merge = '') => commit({ ...state.stack, scenario: { ...state.stack.scenario, ...patch } }, merge)
+/** Traffic from people or as a plain rate; the rate always follows. */
+export const patchTraffic = (patch: Partial<Traffic>, rps?: number, merge = '') => {
+  const traffic = { ...DEFAULT_TRAFFIC, ...(state.stack.scenario.traffic ?? { by: 'rps' as const }), ...patch }
+  patchScenario({ traffic, rps: traffic.by === 'users' ? peakRps(traffic) : Math.min(MAX_RPS, Math.max(1, Math.round(rps ?? state.stack.scenario.rps))) }, merge)
+}
+/** A new host starts with its own size again. */
+export const setHost = (host: string | undefined) => patchScenario({ host, hardware: undefined, servers: undefined })
 export const removeEdge = (id: string) => commit({ ...state.stack, edges: state.stack.edges.filter(edge => edge.id !== id) })
 export const removeNode = (id: string) => commit({ ...state.stack, nodes: state.stack.nodes.filter(node => node.id !== id), edges: state.stack.edges.filter(edge => edge.from !== id && edge.to !== id) })
 
@@ -161,8 +189,10 @@ export function toSettings(stack: Stack, projectName = 'my-stack'): ProjectSetti
   const proxy = stack.nodes.find(node => node.kind === 'proxy')
   return { projectName, parentDir: '', targetDir: '', apps, databases, proxy: { type: (proxy?.ref as ProjectSettings['proxy']['type']) || 'none', httpPort: 80 }, useUnifiedWorkspace: true }
 }
+/** A template or a code says nothing about traffic or hosting, so those stay as they are. */
+export const keepPlan = (next: Stack): Stack => ({ ...next, scenario: state.stack.scenario })
 export const shareCode = (stack: Stack) => encodeStack(toSettings(stack))
-export async function openCode(text: string): Promise<void> { const settings = await decodeStack(text); commit(fromSettings(settings)) }
+export async function openCode(text: string): Promise<void> { const settings = await decodeStack(text); commit(keepPlan(fromSettings(settings))) }
 
 export interface Saved { id: string; name: string; stack: Stack }
 export const savedStacks = (): Saved[] => load<Saved[]>(SAVED, value => (Array.isArray(value) ? value.flatMap((item: any) => { const stack = check(item?.stack); return stack ? [{ id: String(item.id), name: String(item.name).slice(0, 60), stack }] : [] }) : []), [])
