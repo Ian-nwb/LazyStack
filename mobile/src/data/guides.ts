@@ -134,7 +134,14 @@ export const GUIDES: Guide[] = [
       { h: 'Links between apps', p: ['When one app needs another, add a connection. LazyStack writes the address into the .env of the first, with the service name in Docker and localhost in development.'] }
     ], related: ['lazystack-start', 'containers']
   },
-
+  {
+    id: 'lazystack-existing', title: 'Use LazyStack with a project you have', group: 'LazyStack', lead: 'Read it, add to it, and keep it up to date without losing your changes.',
+    sections: [
+      { h: 'Import', p: ['LazyStack reads your manifests and Compose files and works out the apps, databases and ports.'], code: 'npx lazystack import --dir .' },
+      { h: 'Add an app', p: ['See what would change first, then do it. Existing app folders are never written to.'], code: 'npx lazystack add --dir . --tech go-gin --dry-run\nnpx lazystack add --dir . --tech go-gin' },
+      { h: 'Upgrade', p: ['Merges the newer templates with your edits, three ways as Git does. Conflicts are marked for you to solve. Commit first, so you can go back.'], code: 'npx lazystack upgrade --dir .' }
+    ], related: ['lazystack-start']
+  }
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
 
