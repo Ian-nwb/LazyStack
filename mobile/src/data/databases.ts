@@ -72,4 +72,12 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     figures: [{ value: '180K/s', label: 'SET without pipelining, p50 0.143 ms', ...REDIS }, { value: '1.54M/s', label: 'SET with 16 commands per pipeline on a MacBook Air 11"', ...REDIS }],
     cap: { r: 180000, w: 180000, per: 'instance', basis: 'published', primary: true, ms: 0.14, why: '180,180 SET per second without pipelining (Redis documentation). More cores hardly help, because commands use one thread.' }
   },
+  valkey: {
+    use: 'The open-source continuation of Redis under the Linux Foundation. Same commands and clients.',
+    concurrency: 'Commands run on one main thread, and version 8 spreads reading and writing the network over I/O threads.',
+    tips: ['Set io-threads on larger machines; that is where version 8 gains.', 'Everything said about expiry, SCAN and large keys in Redis holds here.', 'Redis clients work unchanged.'],
+    services: 'A direct replacement for Redis in most stacks, with an open licence.',
+    figures: [{ value: '1.2M/s', label: 'queries per second it is designed to reach on an AWS r7g, against 380K before', ...VALKEY }],
+    cap: { r: 380000, w: 380000, per: 'instance', basis: 'published', primary: true, ms: 0.14, why: 'The 380,000 per second Valkey gives for the version before 8.0. Version 8 goes up to 1.2 million on a large machine with I/O threads.' }
+  },
 }
