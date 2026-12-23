@@ -181,6 +181,13 @@ export const RUNTIMES = {
     tips: ['Split code by route and load heavy parts late.', 'Serve hashed files with a one-year cache.', 'Compress images and set their width and height.', 'Measure LCP, INP and CLS on a real mid-range phone.', 'Never put a secret in frontend code; everyone can read it.'],
     services: 'Call one API gateway or backend-for-frontend instead of ten services from the browser.', slots: null
   },
+  static: {
+    name: 'Static files', model: 'Pages are built once and served as files.',
+    how: 'All pages are made at build time. A CDN can serve them from memory near the reader, so there is no application code to slow down or crash.',
+    limit: 'Build time grows with the number of pages, and content is as old as the last build.',
+    tips: ['Put it on a CDN, and purge the cache when you deploy.', 'Rebuild from a webhook when content changes.', 'Send comments, search and forms to a separate service.'],
+    services: 'Keep docs and marketing here, apart from the app, so they stay up when the app does not.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
