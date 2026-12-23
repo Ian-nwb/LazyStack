@@ -94,4 +94,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Values are limited to 1 MB by default.', 'Set -m to the memory it may use; it starts at 64 MB.', 'Everything is lost on restart; plan for a cold cache.'],
     services: 'Clients spread keys over servers themselves with consistent hashing.', cap: assumed(100000, 100000, 'core', { ms: 0.14 })
   },
+  clickhouse: {
+    use: 'Analytics over billions of rows: logs, events and reports.',
+    concurrency: 'One query uses many cores, so it is made for few heavy queries at a time and not thousands of tiny ones.',
+    tips: ['Insert in batches of at least 1,000 rows, or turn on async_insert.', 'ORDER BY in the table is the main index; put your common filters first.', 'Avoid UPDATE and DELETE; use ReplacingMergeTree.', 'Make materialized views for dashboards.'],
+    services: 'Feed it from Kafka or by change capture, and leave the live data in your main database.', cap: assumed(25, 100)
+  },
 }
