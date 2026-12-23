@@ -14,7 +14,7 @@ export function getNativeEnvironmentDefaults(techId: string): string {
   if (techId === 'dart-shelf' || techId === 'dart-serverpod' || techId === 'dart-jaspr') return 'APP_ENV=development\n'
   if (techId.startsWith('python-') || techId === 'vanilla-python') return 'PYTHONUNBUFFERED=1\n'
   if (techId === 'php-symfony') return 'APP_ENV=dev\n'
-  if (techId.startsWith('php-') || techId === 'vanilla-php' || techId === 'fullstack-laravel' || techId === 'go-goravel') return 'APP_ENV=local\n'
+  if (techId.startsWith('php-') || techId === 'vanilla-php' || techId === 'fullstack-laravel' || techId === 'go-goravel' || techId === 'laravel-go') return 'APP_ENV=local\n'
   if (techId === 'ruby-rails') return 'RAILS_ENV=development\n'
   if (techId === 'java-springboot') return 'SPRING_PROFILES_ACTIVE=development\n'
   if (techId === 'java-javafx' || techId === 'java-swing') return 'JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8\n'

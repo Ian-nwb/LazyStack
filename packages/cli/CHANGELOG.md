@@ -1,5 +1,10 @@
 # LazyStack CLI changelog
 
+## 4.3.1
+
+- Fixed seven starters that could not be installed or built: Egg.js, MidwayJS, Kitex, Laravel (Go), Roda, Lynx and Zig.
+- "Zig (HTTP / Zap)" is now called Zig (std.http). Its id is still `zig-http`.
+
 ## 4.3.0
 
 - Added the Crow C++ microframework (`cpp-crow`, 201 frameworks in total) to `list`, `search`, `scaffold` and `import`.

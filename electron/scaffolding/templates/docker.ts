@@ -1039,19 +1039,21 @@ CMD ["./server"]
 
   if (techId === 'zig-http') {
     return {
-      dockerfile: `FROM alpine:3.20 AS builder
+      // Alpine 3.24 ships Zig 0.16.
+      dockerfile: `FROM alpine:3.24 AS builder
 RUN apk add --no-cache zig
 WORKDIR /app
 COPY . .
-RUN zig build -Doptimize=ReleaseSafe
+RUN zig build test && zig build -Doptimize=ReleaseSafe
 
-FROM alpine:3.20
+FROM alpine:3.24
 WORKDIR /app
-COPY --from=builder /app/zig-out/bin/${folderName} ./server
+COPY --from=builder /app/zig-out/bin/server ./server
+ENV PORT=${port}
 EXPOSE ${port}
 CMD ["./server"]
 `,
-      dockerignore: `zig-cache\nzig-out\n.git\n`
+      dockerignore: `.zig-cache\nzig-out\n.git\n`
     }
   }
 

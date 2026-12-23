@@ -5,6 +5,22 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.3.1] - 2026-12-23
+
+### Fixed
+- **Seven starters that could not be installed or built** work again:
+  - **Egg.js** (`node-egg`) and **MidwayJS** (`ts-midway`) pinned versions that were never published. Egg.js now installs its test helper too, and its TypeScript variant is compiled before it starts in production. MidwayJS uses the official `mwtsc` and Jest setup.
+  - **Laravel (Go)** (`laravel-go`) is rewritten for the real `go.laravel.com` 0.5 API (`bootstrap/app.go`, `routes/`, feature tests) and builds on Go 1.27.
+  - **Kitex** (`go-kitex`) moves to 0.16, because 0.12 does not compile on current Go.
+  - **Roda** (`ruby-roda`) installs a compiler in its image for Puma's native extension.
+  - **Lynx** (`lynx-app`) pinned a plugin version that does not exist; it now installs, type-checks and builds.
+  - **Zig** (`zig-http`) is rewritten for the `std.Io` API of Zig 0.16, with keep-alive, `/health`, a `run` step and tests.
+- The startup screen shows the version that is running instead of "4.0".
+
+### Changed
+- "Zig (HTTP / Zap)" is now called **Zig (std.http)**: it never used Zap. Its id is still `zig-http`, so blueprints keep working.
+- The weekly build of every starter opens (and later closes) one GitHub issue listing what failed, and retries when a package registry rate-limits it.
+
 ## [4.3.0] - 2026-12-15
 
 ### Added

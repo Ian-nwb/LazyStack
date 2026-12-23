@@ -2189,43 +2189,6 @@ clean:
   }
 
   // ═══════════════════════════════════════════════════════
-  // Zig
-  // ═══════════════════════════════════════════════════════
-  if (techId === 'zig-http') {
-    files['build.zig'] = `const std = @import("std");
-
-pub fn build(b: *std.Build) void {
-    const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{});
-    const exe = b.addExecutable(.{
-        .name = "${folderName}",
-        .root_source_file = b.path("src/main.zig"),
-        .target = target,
-        .optimize = optimize,
-    });
-    b.installArtifact(exe);
-}
-`
-    files['src/main.zig'] = `const std = @import("std");
-
-pub fn main() !void {
-    const address = std.net.Address.parseIp("0.0.0.0", ${port}) catch unreachable;
-    var server = try address.listen(.{});
-    std.debug.print("[LazyStack] Zig server on :{d}\\n", .{${port}});
-    while (true) {
-        const conn = try server.accept();
-        defer conn.stream.close();
-        var buf: [1024]u8 = undefined;
-        _ = try conn.stream.read(&buf);
-        const resp = "HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\n\\r\\n{\\"service\\":\\"${folderName}\\",\\"lang\\":\\"Zig\\",\\"status\\":\\"online\\"}";
-        _ = try conn.stream.write(resp);
-    }
-}
-`
-    return files
-  }
-
-  // ═══════════════════════════════════════════════════════
   // Deno Fresh (override generic deno- handler)
   // ═══════════════════════════════════════════════════════
   if (techId === 'deno-fresh') {

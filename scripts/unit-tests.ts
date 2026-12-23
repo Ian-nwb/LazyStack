@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { builtinModules } from 'node:module'
 import { __test__ as installer } from '../electron/environment/installer'
 import { MONITORED_BINARIES, parseRegQueryPath } from '../electron/environment/auditor'
 import { generateDockerCompose } from '../electron/scaffolding/templates/docker'
@@ -602,4 +603,47 @@ test('the Firebase emulator is built from infra/firebase and wires the SDK emula
   assert.match(env, /^FIREBASE_PROJECT_ID=demo-unit-test$/m)
   assert.match(fileText(plan, 'firebase/firebase.json'), /"singleProjectMode": true/)
   assert.match(fileText(plan, 'firebase/Dockerfile'), /--export-on-exit=state\/export/)
+})
+
+// ---------------------------------------------------------------- 4.3.1 repairs
+
+test('the Zig starter defines the build steps its commands and Dockerfile use', () => {
+  const plan = planOf(settingsWith([app({ techId: 'zig-http', port: 8123 })]))
+  const build = fileText(plan, 'api/build.zig')
+  assert.match(build, /b\.step\("run"/)
+  assert.match(build, /b\.step\("test"/)
+  const name = build.match(/\.name = "([^"]+)"/)?.[1]
+  assert.ok(fileText(plan, 'api/Dockerfile').includes(`zig-out/bin/${name} `))
+  assert.match(fileText(plan, 'api/src/main.zig'), /else 8123;/)
+})
+
+test('Laravel (Go) gets an encryption key and runs in the local environment', () => {
+  const plan = planOf(settingsWith([app({ techId: 'laravel-go', role: 'fullstack', port: 8000 })]))
+  assert.match(fileText(plan, 'api/.env'), /^APP_ENV=local$/m)
+  assert.match(fileText(plan, 'api/.env'), /^APP_KEY=base64:.+$/m)
+  assert.match(fileText(plan, 'api/.env.example'), /^APP_KEY=$/m)
+  const go = fileText(plan, 'api/go.mod').match(/^go (\d+\.\d+)$/m)?.[1]
+  assert.ok(fileText(plan, 'api/Dockerfile').startsWith(`FROM golang:${go}-alpine`), 'the image must have the Go version go.mod asks for')
+})
+
+test('starters with test files install the test runner those files import', async () => {
+  const { getStarterFilesForTech } = await import('../electron/scaffolding/templates/appTemplates')
+  const missing: string[] = []
+  for (const tech of TECH_CATALOG) {
+    for (const flavor of tech.supportsFlavor ? ['typescript', 'javascript'] as const : ['typescript'] as const) {
+      const files = getStarterFilesForTech(tech.id, 'app', tech.defaultPort || 3000, flavor) as Record<string, string>
+      if (!files['package.json']) continue
+      const pkg = JSON.parse(files['package.json'])
+      const installed = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies }
+      for (const [file, content] of Object.entries(files)) {
+        if (!/\.(test|spec)\.[cm]?[jt]sx?$/.test(file)) continue
+        for (const [, name] of content.matchAll(/(?:from|require\()\s*['"]((?:@[\w.-]+\/)?[\w.-]+)(?:\/[^'"]*)?['"]/g)) {
+          if (name.startsWith('.') || name.startsWith('node:') || builtinModules.includes(name) || name in installed) continue
+          if (name === '@redwoodjs/testing' && '@redwoodjs/core' in installed) continue // a dependency of @redwoodjs/core
+          missing.push(`${tech.id} (${flavor}): ${file} imports ${name}`)
+        }
+      }
+    }
+  }
+  assert.deepEqual(missing, [])
 })
