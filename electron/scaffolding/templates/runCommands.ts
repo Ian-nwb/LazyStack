@@ -12,10 +12,12 @@ export const PY_VENV = "python3 -m venv .venv            # Windows: py -m venv .
 /** Frameworks without a dedicated branch below: install, then the same launch command `lazystack dev` uses. */
 const LOCAL: Record<string, (port: number) => string> = {
   'assembly-nasm': () => 'make run',
-  'haskell-scotty': () => 'cabal update\ncabal run',
+  'haskell-scotty': () => 'cabal update\ncabal run server',
+  'haskell-servant': () => 'cabal update\ncabal run server',
   'c-microhttpd': () => 'make run',
   'cpp-drogon': () => 'cmake -B build\ncmake --build build\n./build/drogon_service',
   'zig-http': () => 'zig build run',
+  'zig-jetzig': port => `zig build run -- --port ${port}`,
   'vanilla-html-css-js': () => 'npm install\nnpm run dev',
   'html-htmx': () => 'npm install\nnpm run dev',
   'vanilla-java': () => 'javac Main.java\njava Main',

@@ -114,11 +114,13 @@ export async function planInstallSteps(targetPath: string): Promise<InstallStep[
   const add = (dir: string, label: string, command: string, binary: string) =>
     steps.push({ id: steps.length + 1, dir, label, command, binary })
 
-  let rootWorkspaces = false
+  /** Folders whose packages the root `npm install` already covers. */
+  let workspaces: string[] = []
   try {
     const rootPkg = await fs.readJson(path.join(targetPath, 'package.json'))
-    rootWorkspaces = Boolean(rootPkg.workspaces)
+    workspaces = Array.isArray(rootPkg.workspaces) ? rootPkg.workspaces : rootPkg.workspaces?.packages || []
   } catch { /* no root package.json */ }
+  const inWorkspace = (dir: string) => workspaces.some(pattern => pattern === dir || (pattern.endsWith('/*') && path.posix.dirname(dir) === pattern.slice(0, -2)))
 
   for (const dir of await collectAppDirs(targetPath)) {
     const abs = path.join(targetPath, dir)
@@ -126,7 +128,7 @@ export async function planInstallSteps(targetPath: string): Promise<InstallStep[
     let files: string[] = []
     try { files = await fs.readdir(abs) } catch { continue }
 
-    if (has('package.json') && (dir === '.' || !rootWorkspaces)) add(dir, 'Node.js packages', 'npm install --no-audit --no-fund', 'npm')
+    if (has('package.json') && !inWorkspace(dir)) add(dir, 'Node.js packages', 'npm install --no-audit --no-fund', 'npm')
     if (has('requirements.txt')) {
       const py = isWin ? 'python' : 'python3'
       const pip = isWin ? '.venv\\Scripts\\pip.exe' : '.venv/bin/pip'

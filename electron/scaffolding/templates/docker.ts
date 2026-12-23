@@ -1,6 +1,7 @@
 import { devServiceCompose, isDevService } from './devServices'
 import { getV2Dockerfile } from './native/v2'
 import { getV3Dockerfile } from './native/v3'
+import { getV5Dockerfile } from './native/v5'
 import { ProjectSettings } from '../../../src/types'
 import { resolveStructurePaths } from '../../../src/data/structurePresets'
 import { getDatabaseAdminUiOption } from '../../../src/data/databaseAdminUis'
@@ -414,6 +415,8 @@ function buildThenServeDockerfile(build: StaticSiteBuild, port: number): string 
 
 export function getDockerfileForTech(techId: string, port: number, folderName = 'app', starterProfile?: string): { dockerfile: string, dockerignore: string } {
   let dockerignore = `node_modules\n.git\n.env\n*.log\ndist\nbuild\ntmp\n`
+  const v5 = getV5Dockerfile(techId, port)
+  if (v5) return v5
   const v3 = getV3Dockerfile(techId, port, folderName)
   if (v3) return v3
   const v2 = getV2Dockerfile(techId, port, folderName)
@@ -851,25 +854,6 @@ ENV PORT=${port}
 CMD ["./server"]
 `,
       dockerignore: `target\n.git\n`
-    }
-  }
-
-  if (techId === 'haskell-scotty') {
-    return {
-      dockerfile: `FROM haskell:9.6 AS builder
-WORKDIR /app
-COPY . .
-RUN cabal update && cabal build --enable-executable-stripping
-RUN cp $(cabal list-bin server) /app/server-bin
-
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends libgmp10 ca-certificates && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-COPY --from=builder /app/server-bin ./server
-EXPOSE ${port}
-CMD ["./server"]
-`,
-      dockerignore: `dist-newstyle\n.git\n`
     }
   }
 

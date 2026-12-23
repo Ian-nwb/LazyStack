@@ -330,7 +330,13 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   if (has('rebar.config')) return /cowboy/.test(await file('rebar.config')) ? { techId: 'erlang-cowboy', confidence: 'high', evidence: 'rebar.config depends on Cowboy' } : null
   if (has('shard.yml')) return /kemal/.test(await file('shard.yml')) ? { techId: 'crystal-kemal', confidence: 'high', evidence: 'shard.yml depends on Kemal' } : null
   if (entries.some(entry => entry.endsWith('.nimble')) || has('main.nim')) return { techId: 'nim-happyx', confidence: 'low', evidence: 'Nim project' }
-  if (entries.some(entry => entry.endsWith('.cabal'))) return { techId: 'haskell-scotty', confidence: 'low', evidence: 'Cabal project' }
+  const cabal = entries.find(entry => entry.endsWith('.cabal'))
+  if (cabal) {
+    const manifest = await file(cabal)
+    if (/\bservant(-server)?\b/.test(manifest)) return { techId: 'haskell-servant', confidence: 'high', evidence: `${cabal} depends on Servant` }
+    return { techId: 'haskell-scotty', confidence: /\bscotty\b/.test(manifest) ? 'high' : 'low', evidence: /\bscotty\b/.test(manifest) ? `${cabal} depends on Scotty` : 'Cabal project' }
+  }
+  if (has('build.zig.zon') && /\.jetzig\b/.test(await file('build.zig.zon'))) return { techId: 'zig-jetzig', confidence: 'high', evidence: 'build.zig.zon depends on Jetzig' }
   if (has('build.zig')) return { techId: 'zig-http', confidence: 'low', evidence: 'build.zig' }
   if (has('CMakeLists.txt')) {
     const cmake = await file('CMakeLists.txt')
