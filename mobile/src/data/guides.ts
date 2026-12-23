@@ -39,6 +39,15 @@ export const GUIDES: Guide[] = [
       { h: 'What goes wrong', do: ['Many entries expire at once: add some random seconds.', 'A popular entry expires and a thousand requests rebuild it: let one do it while others wait.', 'Private data under a shared key: put the user id in the key.', 'The app cannot run without its cache: test a cold start.'] }
     ], related: ['pools', 'latency']
   },
+  {
+    id: 'pools', title: 'Database connections and queries', group: 'Speed', lead: 'Most slow apps are slow here.',
+    sections: [
+      { h: 'Small pools are quicker', p: ['A database with 8 cores can work on about 8 queries at a time. 200 connections only make them fight. Start with 2 × cores for the whole database, shared by all copies of your app.'] },
+      { h: 'Count them', p: ['Connections = copies × processes per copy × pool size. 4 containers with 4 workers and a pool of 10 can open 160, and Postgres allows 100. Use PgBouncer when the sum is too high.'] },
+      { h: 'Repeated queries (N+1)', p: ['One query for 50 orders, then 50 more for their customers. Load them together with a join or an IN list. ORMs call it include, with, preload or select_related.'] },
+      { h: 'Checklist', do: ['Index the columns you filter, join and sort on.', 'Ask for the columns you need, not *.', 'Page by key instead of a big OFFSET.', 'Read the plan of each slow query.', 'Set a query timeout.', 'Keep transactions short.'] }
+    ], related: ['concurrency', 'caching']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
