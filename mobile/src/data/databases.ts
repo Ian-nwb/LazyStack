@@ -179,4 +179,12 @@ figures: [{ value: '12.5K/s', label: 'simple operations per physical core that i
     tips: ['Use UUID keys; a growing number puts all writes on one node.', 'Keep transactions small and retry on 40001.', 'Each write waits for a majority of nodes, so keep them close.'],
     services: 'Speaks the Postgres protocol, so most drivers work. Worth it when you need several regions.', cap: assumed(2500, 800, 'core', { ms: 2 })
   },
+  kafka: {
+    use: 'A lasting stream of events that many services read at their own pace.',
+    concurrency: 'A topic is split into partitions. Within a consumer group each partition goes to one consumer, so partitions are the limit on parallel work.',
+    tips: ['Start with some more partitions than you need; adding later changes the order of keys.', 'Use a key to keep related events in order.', 'Set acks=all and idempotence for data that matters.', 'Raise linger.ms a little for much better batches.', 'Watch consumer lag above all.'],
+    services: 'The backbone of event-driven systems. Agree on event formats with a schema registry, and make consumers safe to run twice.',
+    figures: [{ value: '2.02M/s', label: 'records of 100 bytes written, 3 machines, 3 copies each (async)', ...KAFKA }, { value: '2 ms', label: 'typical end-to-end delay in the same test, 14 ms at p99.9', ...KAFKA }],
+    cap: { r: 670000, w: 670000, per: 'instance', basis: 'published', ms: 2, why: '2,024,032 records per second on three machines (LinkedIn, 2014).' }
+  },
 }
