@@ -132,6 +132,13 @@ export const RUNTIMES = {
     tips: ['Start one process per core on the same port with reuse_port.', 'Build with --release before you measure.', 'Set the database pool size in the connection URL.'],
     services: 'Small binaries with little memory. Check that a client library exists for your broker and tracing.', slots: null
   },
+  lightthread: {
+    name: 'Green threads', model: 'A light thread per request, on as many cores as you allow.',
+    how: 'The runtime gives every request a light thread and parks it while it waits, so plain, blocking-looking code still handles many requests.',
+    limit: 'Garbage collection pauses when much live data is kept in memory.',
+    tips: ['Turn on the threaded runtime and set the core count (+RTS -N for GHC).', 'Compile with optimisation on.', 'Use a connection pool such as hasql-pool or resource-pool.'],
+    services: 'Strong types help keep contracts between services honest. Builds are slow, so cache them in CI.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
