@@ -38,7 +38,9 @@ export const Canvas = React.forwardRef<CanvasHandle, Props>(function Canvas({ st
     const xs = stack.nodes.map(node => node.x), ys = stack.nodes.map(node => node.y)
     const [w, h] = [Math.max(...xs) - Math.min(...xs) + NODE_W + 32, Math.max(...ys) - Math.min(...ys) + NODE_H + 56]
     const k = Math.min(1.15, Math.max(0.4, Math.min(rect.width / w, rect.height / h)))
-    setView({ k, x: rect.width / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * k, y: rect.height / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * k })
+    // The empty canvas has a hint in its lower half, so a lone part goes near the top.
+    const middle = stack.nodes.length === 1 ? Math.min(rect.height * 0.35, Math.max(NODE_H * k / 2 + 12, rect.height - 200)) : rect.height / 2
+    setView({ k, x: rect.width / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * k, y: middle - ((Math.max(...ys) + Math.min(...ys)) / 2) * k })
   }
   useImperativeHandle(ref, () => ({ toWorld, nodeAt, fit, hover: setOver }))
   // Fit again when parts come or go, not while one is being moved.
