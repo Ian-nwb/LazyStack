@@ -4,7 +4,7 @@ export const TECH_DESC_ZH: Record<string, string> = {
   'haskell-scotty': '由 GHC 与 Warp 驱动的纯函数式、静态类型、稳健的 Web 服务。',
   'c-microhttpd': '超低延迟的 C 语言服务器，使用 CMake 与 GCC 工具链。',
   'cpp-drogon': '超高性能、非阻塞异步的 C++ Web 应用框架。',
-  'zig-http': '使用 Zig 构建工具链的高速、内存安全的系统级后端。',
+  'zig-http': '基于 Zig 标准库（std.http）的 HTTP 服务，无第三方依赖。',
   'rust-actix': '极快、稳健、基于 Actor 模型的 Rust Web 框架。',
   'rust-axum': '基于 Tokio 生态构建、符合人体工学的模块化 Web 框架。',
   'rust-gpui': '来自 Zed 团队的 GPU 加速原生桌面 UI 框架，使用 GPUI 社区版 crate 构建独立应用。',

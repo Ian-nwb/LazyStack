@@ -1,10 +1,11 @@
 name: Build starters
 
-# Every push and pull request that touches templates or the catalog: Docker-build only the
-# frameworks whose starter files or Dockerfile changed (new frameworks included), by comparing
+# Every push and pull request that touches templates or the catalog: Docker-build and start only
+# the frameworks whose starter files or Dockerfile changed (new frameworks included), by comparing
 # per-framework fingerprints (scripts/starter-hashes.ts) between the base and head commits.
-# Weekly (and on demand): build every non-host-only framework and check that every image the
-# generator references still exists, which catches template rot the per-change builds miss.
+# Weekly (and on demand): do that for every non-host-only framework and check that every image the
+# generator references still exists, which catches template rot the per-change builds miss. The
+# weekly run keeps one "Weekly starter build" issue open while anything in it fails.
 on:
   push:
     branches: [main]
@@ -119,5 +120,38 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build:cli
-      - name: Scaffold and docker build
+      - name: Scaffold, docker build and start
+        env:
+          LAZYSTACK_START: '1'
         run: scripts/build-starter.sh "${{ matrix.tech }}" "$RUNNER_TEMP/starter"
+
+  report:
+    name: Report weekly failures
+    needs: [catalog, images, build]
+    if: github.event_name == 'schedule' && !cancelled()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, update or close the Weekly starter build issue
+        run: |
+          title="Weekly starter build"
+          failed=$(gh api --paginate "repos/$GH_REPO/actions/runs/${{ github.run_id }}/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | "- [\(.name)](\(.html_url))"')
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "map(select(.title | startswith(\"$title\"))) | .[0].number // empty")
+          if [ -n "$failed" ]; then
+            count=$(wc -l <<<"$failed")
+            printf 'These jobs failed in the [latest weekly run](%s). Each link opens its log.\n\n%s\n' "$RUN_URL" "$failed" > body.md
+            if [ -n "$existing" ]; then
+              gh issue edit "$existing" --title "$title: $count failed" --body-file body.md
+            else
+              gh issue create --title "$title: $count failed" --body-file body.md
+            fi
+          elif [ -n "$existing" ]; then
+            gh issue close "$existing" --comment "Every starter builds again: $RUN_URL"
+          fi

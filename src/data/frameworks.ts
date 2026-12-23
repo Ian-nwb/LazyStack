@@ -63,15 +63,15 @@ export const TECH_CATALOG: TechItem[] = [
   },
   {
     id: 'zig-http',
-    name: 'Zig (HTTP / Zap)',
+    name: 'Zig (std.http)',
     language: 'Zig',
     category: 'systems',
     role: 'backend',
     defaultPort: 3000,
-    description: 'Blazing fast, memory-safe systems backend with Zig build toolchain.',
+    description: 'HTTP service on the Zig standard library (std.http), with no dependencies.',
     badgeColor: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
     requires: [
-      { binary: 'zig', label: 'Zig Toolchain', installHint: 'https://ziglang.org/download/' }
+      { binary: 'zig', label: 'Zig 0.16+', installHint: 'https://ziglang.org/download/' }
     ]
   },
   {
@@ -2666,7 +2666,7 @@ export const TECH_CATALOG: TechItem[] = [
     description: 'Official Laravel for Go (go.laravel.com): full-stack Go framework with standard net/http routing, generics DB builders, Inertia and queues.',
     badgeColor: 'bg-red-500/20 text-red-300 border-red-500/40',
     requires: [
-      { binary: 'go', label: 'Go 1.22+', installHint: 'https://go.dev/dl/' }
+      { binary: 'go', label: 'Go 1.27+', installHint: 'https://go.dev/dl/' }
     ]
   },
   {

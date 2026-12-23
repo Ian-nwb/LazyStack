@@ -4,6 +4,7 @@ import electron from 'vite-plugin-electron'
 import renderer from 'vite-plugin-electron-renderer'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import appPackage from './package.json'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -12,6 +13,8 @@ const __dirname = path.dirname(__filename)
 export default defineConfig({
   plugins: [
     react(),
+    // The startup screen paints before the bundle loads, so its version is filled in at build time.
+    { name: 'lazystack-version', transformIndexHtml: (html: string) => html.replace('%APP_VERSION%', appPackage.version) },
     // Content-Security-Policy for the packaged app only: the dev server needs inline scripts for HMR.
     // Inline styles stay allowed (startup screen, React style props); icons come from the Devicon CDN.
     {

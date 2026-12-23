@@ -22,7 +22,7 @@ const MISE_TOOLS: Record<string, [string, string][]> = {
   erl: [['erlang', '27']], elixir: [['erlang', '27'], ['elixir', '1.18']], mix: [['erlang', '27'], ['elixir', '1.18']],
   gleam: [['erlang', '27'], ['gleam', 'latest']],
   dart: [['dart', 'latest']], flutter: [['flutter', 'latest']],
-  zig: [['zig', 'latest']], swift: [['swift', '6.2']],
+  zig: [['zig', '0.16']], swift: [['swift', '6.2']],
   julia: [['julia', 'latest']], crystal: [['crystal', 'latest']], nim: [['nim', 'latest']],
   perl: [['perl', 'latest']], ghc: [['ghc', 'latest']], cabal: [['cabal', 'latest']], stack: [['stack', 'latest']],
   luajit: [['luajit', 'latest']], v: [['v', 'latest']], hugo: [['hugo', 'extended_latest']], cmake: [['cmake', 'latest']]

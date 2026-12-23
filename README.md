@@ -30,14 +30,14 @@
 
 LazyStack is a desktop app and a command-line tool for starting polyglot projects. Combine a React client, a FastAPI service, a Go worker and an Expo app with PostgreSQL and Redis, choose an architecture layout, and get a project where every app follows its framework's own conventions and the whole stack starts with `npm run dev`.
 
-**Current version: 4.3.0.** Adds the Crow C++ microframework (201 frameworks total). 4.2.0 reached 200 frameworks with Groovy (Spring Boot, Micronaut, Grails), Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal), and completed the Chinese UI, including framework descriptions. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
+**Current version: 4.3.1.** Repairs seven starters that could not be installed or built: Egg.js, MidwayJS, Kitex, Laravel (Go), Roda, Lynx and Zig. 4.3.0 added the Crow C++ microframework (201 frameworks total). 4.2.0 reached 200 frameworks with Groovy (Spring Boot, Micronaut, Grails), Visual Basic (ASP.NET Core) and Object Pascal (Free Pascal), and completed the Chinese UI, including framework descriptions. 4.1.0 added 6 frameworks (195 frameworks total): Rune scripting on Rust, Huawei Cangjie with the CJoy and Spire (天擎) web frameworks, MoonBit, and Taichi GPU compute for Python, and the environment audit started checking the MoonBit and Cangjie toolchains. 4.0.0 (The Chinese Update) added Hertz, Kitex, Kratos, Apache Dubbo, Modern.js, UmiJS, Egg.js, MidwayJS, Hippy, ArkUI, Lynx and Laravel (Go/Rust), plus Simplified Chinese UI localization. See the [changelog](CHANGELOG.md).
 
 ## Download
 
 | Platform | Package |
 | --- | --- |
-| Linux x64 | [`LazyStack-4.3.0.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.3.0/LazyStack-4.3.0.AppImage) |
-| Windows x64 | [`LazyStack.4.3.0.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.3.0/LazyStack.4.3.0.exe) (portable) |
+| Linux x64 | [`LazyStack-4.3.1.AppImage`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.3.1/LazyStack-4.3.1.AppImage) |
+| Windows x64 | [`LazyStack.4.3.1.exe`](https://github.com/Ian-nwb/LazyStack/releases/download/v4.3.1/LazyStack.4.3.1.exe) (portable) |
 | macOS |package not yet available (sponsor me a Macbook for app signature) |
 
 The CLI is on npm: `npx lazystack --help`.
@@ -158,7 +158,7 @@ LazyStack ships **201 frameworks** in 41 languages, **47 databases and services*
 | SQL | SQL Migration & Seeder Service (worker) |
 | V | V (veb) (backend) |
 | Visual Basic | Visual Basic (ASP.NET Core) (backend) |
-| Zig | Zig (HTTP / Zap) (backend) |
+| Zig | Zig (std.http) (backend) |
 
 ### Databases, brokers and cloud services (47)
 

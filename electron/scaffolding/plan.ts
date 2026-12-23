@@ -228,6 +228,11 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
       appEnv += `APP_KEY=base64:${options.randomSecret ? options.randomSecret(32) : 'replace_me'}\nSESSION_DRIVER=file\nCACHE_STORE=file\n`
       appEnvExample += 'APP_KEY=\nSESSION_DRIVER=file\nCACHE_STORE=file\n'
     }
+    if (app.techId === 'laravel-go') {
+      // Its web routes keep the session in an encrypted cookie.
+      appEnv += `APP_KEY=base64:${options.randomSecret ? options.randomSecret(32) : 'replace_me'}\n`
+      appEnvExample += 'APP_KEY=\n'
+    }
     if (app.techId === 'python-fastapi' && app.starterProfile === 'api-service') {
       appEnv += 'API_TOKEN=local-dev-token-change-me\n'
       appEnvExample += 'API_TOKEN=replace_with_random_secret\n'
