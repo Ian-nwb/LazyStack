@@ -100,4 +100,10 @@ export const DATABASE_NOTES: Record<string, ServiceNote> = {
     tips: ['Insert in batches of at least 1,000 rows, or turn on async_insert.', 'ORDER BY in the table is the main index; put your common filters first.', 'Avoid UPDATE and DELETE; use ReplacingMergeTree.', 'Make materialized views for dashboards.'],
     services: 'Feed it from Kafka or by change capture, and leave the live data in your main database.', cap: assumed(25, 100)
   },
+  influxdb: {
+    use: 'Metrics and sensor values over time.',
+    concurrency: 'Handles many writers best when each sends batches.',
+    tips: ['Write batches of about 5,000 lines.', 'Keep ids out of tags; too many series use up memory.', 'Set how long each bucket keeps data.', 'Downsample old data with tasks.'],
+    services: 'Send metrics through one collector such as Telegraf, not from each service.', cap: assumed(200, 1000)
+  },
 }
