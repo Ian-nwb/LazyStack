@@ -118,6 +118,13 @@ export const RUNTIMES = {
     tips: ['Compile with dart compile exe for quick start and low memory.', 'Start one isolate per core.', 'Use Isolate.run for heavy work.', 'Share model classes with your Flutter app through a package.'],
     services: 'Compiled binaries are small and start fast. Few ready-made libraries for tracing and brokers, so check first.', slots: null
   },
+  native: {
+    name: 'Native event loop', model: 'Compiled code with one event loop per core.',
+    how: 'The server compiles to machine code and usually runs one event loop per core. Very little time goes into the framework itself.',
+    limit: 'Your own blocking code, and memory safety, which is up to you in C and C++.',
+    tips: ['Measure a release build with optimisation turned on.', 'Run the sanitizers in CI for C and C++.', 'Set the number of threads to the number of cores.', 'Put a reverse proxy in front for TLS and slow clients.'],
+    services: 'Tiny and fast, but you build tracing, retries and health checks yourself more often.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
