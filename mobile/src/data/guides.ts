@@ -93,6 +93,14 @@ export const GUIDES: Guide[] = [
       { h: 'Backend for frontend', p: ['Mobile and web need different data. A small service for each client joins the calls to your services, so a phone makes one request and not seven.'] }
     ], related: ['microservices', 'scaling']
   },
+  {
+    id: 'scaling', title: 'Scaling step by step', group: 'Architecture', lead: 'What to do first when it gets slow. The order saves money.',
+    sections: [
+      { h: 'The order', do: ['Measure, and find the slowest part.', 'Fix queries and add indexes.', 'Cache what is read often.', 'Move slow work into a queue.', 'Take a larger machine.', 'Run more copies of the app; it must keep no state.', 'Add read replicas for the database.', 'Split off a service, or split the data, only when all this is used up.'] },
+      { h: 'Copies need a stateless app', do: ['Sessions in Redis or a cookie', 'Files in object storage', 'Scheduled jobs in one place, not in each copy', 'Logs to standard output'] },
+      { h: 'Why replicas do not help writes', p: ['Every replica must repeat each write. Two replicas triple the room for reads, and leave the room for writes as it was. The builder shows this: turn the reads down and watch the database.'] }
+    ], related: ['caching', 'pools', 'queues']
+  },
 
 ]
 export const guideById = new Map(GUIDES.map(guide => [guide.id, guide]))
