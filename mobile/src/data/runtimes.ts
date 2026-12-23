@@ -195,6 +195,13 @@ export const RUNTIMES = {
     tips: ['Keep network, files and parsing off the main thread.', 'Make it work offline: store locally and sync later.', 'Retry with growing pauses so a server restart does not bring every client back at once.', 'Old versions live for years, so never break an API they use.'],
     services: 'Give the app one API address. A gateway behind it can split into services without an app update.', slots: null
   },
+  job: {
+    name: 'Worker or script', model: 'Runs jobs, not web requests.',
+    how: 'It takes work from a queue, a schedule or the command line. Speed is counted in jobs per second, and running more copies gives more speed.',
+    limit: 'How fast the queue and the database can keep up.',
+    tips: ['Make each job safe to run twice.', 'Limit retries and keep failed jobs where you can see them.', 'Finish the current job when asked to stop (SIGTERM).', 'Watch the queue length; it is the best sign that you need more workers.'],
+    services: 'Put a queue between the API and the worker. The API stays fast and the worker scales by itself.', slots: null
+  },
 } satisfies Record<string, Runtime>
 
 export type RuntimeId = keyof typeof RUNTIMES
