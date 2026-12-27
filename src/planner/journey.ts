@@ -79,7 +79,10 @@ function request(stack: Stack, result: Result, crowd: Crowd, start: string): Tal
       each(w, call); each(n, { wire: 1, head: 1, jobs: 1, raw: kb })
       put(tally, 'line', both * line[0], name)
       if (cold[0]) put(tally, 'cold', both * cold[0] * cold[1], name)
-    } else put(tally, role === 'cache' ? 'cache' : role === 'store' ? 'db' : role === 'queue' ? 'broker' : 'service', both * (work + line[0]), name)
+    } else {
+      put(tally, role === 'cache' ? 'cache' : role === 'store' ? 'db' : role === 'queue' ? 'broker' : 'service', both * (work + line[0]), name)
+      if (cold[0]) put(tally, 'cold', both * cold[0] * cold[1], name)
+    }
   }
   return tally
 }

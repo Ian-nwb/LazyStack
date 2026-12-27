@@ -5,6 +5,16 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.6.0] - 2026-12-27
+
+### Added
+- **Neon sleep/wake cold-start modeling**: `coldStart()` in `src/planner/engine.ts` now models scale-to-zero wake delays (`500 ms`, higher chance at low traffic and tapering off under steady load) for sleeping serverless databases (`neon`), feeding both `solve()` tail percentiles (`p50`/`p95`/`p99`) and `journey.ts` Step-by-step totals consistently.
+- **Incompatible host warnings in Canvas**: warns directly in the node inspector and **Estimate** panel when a database, cache, or queue lands on an incompatible host (such as inheriting `aws-lambda` from the project default host), with Simplified Chinese translations.
+
+### Fixed
+- **Project default city inheritance**: `placeOf()` in `src/planner/engine.ts` now falls back to `scenario.place` when a node has its own host that offers that city, preventing browser→API distance from silently dropping to `0 ms`.
+- **Project default host picker**: excludes `serverless` hosts from the **Stack hosting** default dropdown (unless already selected) so databases and caches do not accidentally inherit serverless hosting and pricing (e.g., `aws-lambda` `$0–$120` on Valkey).
+
 ## [5.3.4] - 2026-12-27
 
 ### Added

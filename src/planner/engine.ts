@@ -13,7 +13,7 @@ import bench from './data/bench.json'
 import { DATABASE_NOTES, PROXIES } from './data/databases'
 import { FRAMEWORK_NOTES } from './data/frameworks'
 import { conditionById, groupById, netById, netParts, type DeviceId } from './data/environment'
-import { EDGE_MS, REF_GHZ, SMT_GAIN, closest, hostById, ownHost, priceAt, type Audience, type Hardware, type Host, type OwnServer } from './data/hosts'
+import { EDGE_MS, REF_GHZ, SMT_GAIN, closest, hostById, offers, ownHost, priceAt, type Audience, type Hardware, type Host, type OwnServer } from './data/hosts'
 import { delay } from './data/places'
 import { DISTANCES, OTHER_HOST_MS, OTHER_PROVIDER_MS, effortOf, serviceOf, type Distance, type Team } from './data/planning'
 import { APIS, DEFAULT_EVERY, DEFAULT_MINUTES, DEFAULT_UPDATES, FORMATS, HOLDERS, HOLD_S, HTTPS, LIVES, PACK_MS, RECONNECT_S, type Api, type ApiId, type Format, type FormatId, type Http, type HttpId, type Live, type LiveId } from './data/protocols'
@@ -198,7 +198,9 @@ export function placeOf(stack: Stack, node: StackNode): string | undefined {
   }
   if (node.kind === 'db' && serviceOf(node.ref).managed) return node.place ?? stack.scenario.place
   const host = hostOf(stack, node)
-  return !host || host.at === 'edge' ? undefined : findHost(stack, node.host) ? node.place : stack.scenario.place
+  return !host || host.at === 'edge'
+    ? undefined
+    : node.place ?? (stack.scenario.place && offers(host, stack.scenario.place) ? stack.scenario.place : undefined)
 }
 export const shareOf = (node: StackNode) => node.share ?? groupById.get(node.ref)?.share ?? 1
 /** The places of all groups of users, with the share of the requests from each. Empty when none is known. */
@@ -495,9 +497,14 @@ export function slotLimit(node: StackNode): number {
 export const storedOf = (node: StackNode) => node.hit ?? DEFAULT_STORED
 /** Someone else runs it, and it grows by itself. */
 const grows = (stack: Stack, node: StackNode) => node.kind === 'svc' || isServerless(stack, node)
-/** A platform that stops idle copies starts one again now and then: often when hardly anybody comes, and for 2 in 1,000 requests otherwise. */
+const SLEEPING_DBS = new Set(['neon'])
+/** A platform that stops idle copies starts one again now and then: often when hardly anybody comes, and rarely otherwise. */
 function coldStart(stack: Stack, node: StackNode, arriving: number): [number, number] {
-  if (!isServerless(stack, node) || !arriving) return [0, 0]
+  if (!arriving) return [0, 0]
+  if (roleOf(node) === 'store' && SLEEPING_DBS.has(node.ref)) {
+    return [Math.min(0.25, 0.005 + Math.exp((-arriving / trafficOf(stack).peak) * 20)), 500]
+  }
+  if (!isServerless(stack, node)) return [0, 0]
   return [Math.min(0.9, 0.002 + Math.exp((-arriving / trafficOf(stack).peak) * 600)), hostOf(stack, node)?.at === 'edge' ? 5 : effortOf(node.ref).coldMs]
 }
 
@@ -602,8 +609,10 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps, { nets = true, 
       const servers = Math.max(1, Math.round(units * node.copies))
       inside.line = arriving ? wait(servers, load, 1000 / each.r) : [0, 0]
       inside.work = service
-      m = service + inside.line[0]
-      v = service * service * 0.25 + inside.line[1]
+      inside.cold = coldStart(stack, node, arriving)
+      const [coldChance, coldMs] = inside.cold
+      m = service + inside.line[0] + coldChance * coldMs
+      v = service * service * 0.25 + inside.line[1] + coldChance * (1 - coldChance) * coldMs * coldMs
       result.speed = { perCore: node.perCore ?? cap.r, basis: node.perCore ? 'yours' : cap.basis, why: node.perCore ? 'The number you set.' : cap.why }
     } else if (role === 'api') {
       inside.work = m = node.work ?? serviceById.get(node.ref)!.ms
@@ -667,7 +676,17 @@ export function evaluate(stack: Stack, rps = stack.scenario.rps, { nets = true, 
     const node = byId.get(id)!
     const role = roleOf(node)
     if (FRONT.has(role)) return crowd ? way(node, crowd) : sure(0)
-    if (!passesOn(role) && role !== 'server') { const [m, v] = spread.get(id) ?? [0, 0]; return sure(m, v) }
+    if (!passesOn(role) && role !== 'server') {
+      const [m, v] = spread.get(id) ?? [0, 0]
+      const [coldChance, coldMs] = nodes[id].inside.cold
+      if (coldChance && Number.isFinite(m)) {
+        const warmM = m - coldChance * coldMs
+        const warmV = Math.max(0, v - coldChance * (1 - coldChance) * coldMs * coldMs)
+        const warm = sure(warmM, warmV)
+        return either([[1 - coldChance, warm], [coldChance, shift(warm, coldMs, (coldMs * 0.3) ** 2)]])
+      }
+      return sure(m, v)
+    }
     const key = `${id} ${call === inner ? '' : crowd!.node.id}`
     const before = worked.get(key)
     if (before) return before

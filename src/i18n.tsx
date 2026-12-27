@@ -749,6 +749,8 @@ export const UI_ZH: Record<string, string> = {
   'Click a part to inspect or edit it. Press Delete to remove, arrows to move, L to link, +/- to zoom.': '点击组件可查看或编辑。Delete 删除，方向键移动，L 连线，+/- 缩放。',
   'Copies': '副本数', 'Cores': '核心数', 'Cache hit rate': '缓存命中率', 'Runs on': '运行位置',
   'Managed by its provider.': '由服务提供商托管运行。',
+  'Cannot run on': '无法运行在', 'Pick a compatible host or change the project default host.': '请选择兼容的托管方式，或更改项目默认托管。',
+  'Incompatible host for:': '托管方式不兼容：',
   "Runs on the user's device; adds no server load.": '运行在用户设备上，不增加服务器负载。',
   'Filter parts': '筛选组件', 'All': '全部',
   'No matching parts.': '没有匹配的组件。', 'Clear filter': '清除筛选',

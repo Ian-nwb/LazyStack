@@ -317,7 +317,12 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
   }
 
   const allHosts = [...HOSTS, ...(plannerStack.scenario.mine ?? []).map(ownHost)]
-  const stackHostOptions = allHosts.filter(h => h.kind !== 'managed')
+  const stackHostOptions = allHosts.filter(h =>
+    h.kind !== 'managed' && (h.kind !== 'serverless' || h.id === plannerStack.scenario.host)
+  )
+  const hostGroups = useMemo(() => groups(plannerStack, result), [plannerStack, result])
+  const strandedIds = useMemo(() => new Set(hostGroups.flatMap(g => g.stranded.map(n => n.id))), [hostGroups])
+  const strandedNames = useMemo(() => hostGroups.flatMap(g => g.stranded.map(n => nodeName(n))), [hostGroups])
   const stackHost = findHost(plannerStack, plannerStack.scenario.host)
   const stackPlaces = stackHost && !stackHost.home && stackHost.at !== 'edge'
     ? PLACES.filter(p => offers(stackHost, p.id))
@@ -405,6 +410,12 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                     ...hostOptions.map(h => ({ value: h.id, label: h.name }))
                   ]}
                 />
+                {strandedIds.has(node.id) && effectiveHost && (
+                  <p className="mt-1.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-amber-300">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{tr('Cannot run on')} {effectiveHost.name}. {tr('Pick a compatible host or change the project default host.')}</span>
+                  </p>
+                )}
               </label>
             ))}
             {availablePlaces.length > 0 && (
@@ -920,12 +931,18 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                 <button type="button" className="btn w-full text-xs" onClick={addCustomServer}>
                   <Plus className="w-3.5 h-3.5" /> {tr('Add custom server')}
                 </button>
-                {groups(plannerStack, result).filter(g => g.host).map((g, i) => (
+                {hostGroups.filter(g => g.host).map((g, i) => (
                   <div key={i} className="text-[11px] text-zinc-400 flex justify-between gap-2">
                     <span className="truncate">{g.host!.name}{g.place ? ` · ${cityOf(g.place)}` : ''}</span>
                     <span className="tabular-nums shrink-0">{g.hardware ? `${g.servers}×${g.hardware.cores}c` : tr('auto')}</span>
                   </div>
                 ))}
+                {strandedNames.length > 0 && (
+                  <p className="flex items-start gap-1.5 rounded-md border border-amber-400/40 bg-amber-950/40 px-2 py-1.5 text-[11px] leading-relaxed text-amber-200">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{tr('Incompatible host for:')} {strandedNames.join(', ')}</span>
+                  </p>
+                )}
               </div>
 
               <div className="border-t border-surface-750 pt-3 space-y-2">
