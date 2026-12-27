@@ -5,6 +5,23 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.0] - 2026-12-27
+
+### Added
+- **Desktop Canvas planner**: a new **Canvas** page in the Build group brings LazyStack Pocket's interactive stack planner to the desktop app. It reads directly from `ProjectSettings` without mutating it, keeps app/database/proxy IDs stable, shows live load, capacity, bottleneck, `p50`/`p95`/`p99` response time, monthly cost, and uptime, and edits the project with undo/redo.
+- **Shared planner engine, canvas and exports**: moved Pocket's calculation engine, model, canvas component/styles, and report/SVG/k6 export helpers to `src/planner/` so desktop, mobile, and CLI share one implementation.
+- **Offline framework logos**: bundled Pocket's 175 brand logos in `public/logos/` so desktop framework icons load offline before falling back to Devicon CDN.
+- **Plan persistence and share codes**: optional `plan` overlay saved in `lazystack.json` (no secrets or variable values, no changes to other generated files) and carried in share codes by default (toggleable in the `⋯` menu). Untrusted plans are sanitized with `checkPlan()`.
+- **Host-to-hosting sync**: picking a host on the Canvas updates the app's `hosting` type so the Hosting page and `docs/hosting.md` stay in sync.
+- **CLI `lazystack estimate`**: estimates capacity, bottleneck, `p50`/`p95`/`p99`, monthly cost, uptime, and build effort from `--config`, `--preset`, or `--code`, with `--rps` and `--json`.
+- **Large project support**: raised the desktop plan limit to 200 parts and computes likely ranges (`ranges()`) lazily only while the Estimate panel is open.
+- **Chinese README**: updated `docs/README.zh-CN.md` to match the full English `README.md`, and added Simplified Chinese UI labels for the Canvas page.
+- **Tests**: added planner checks to `npm run verify:browser` and five planner round-trip unit tests to `npm run test:unit`.
+
+### Changed
+- `mobile/src/builder/Canvas.tsx` and `mobile/src/builder/export.ts` are now thin wrappers around `src/planner/Canvas.tsx` and `src/planner/export.ts`.
+- Desktop builds and the CLI on npm advance to `5.3.0`; the Android companion APK stays at `5.2.0`.
+
 ## [5.2.0] - 2026-12-24
 
 This release is only for the mobile app. The desktop app stays at 5.1.0 and the CLI on npm at 5.0.1, because nothing in them has changed.
