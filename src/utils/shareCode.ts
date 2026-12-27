@@ -1,6 +1,7 @@
 import type { ProjectSettings } from '../types'
 import { TECH_CATALOG } from '../data/frameworks'
 import { DATABASE_CATALOG } from '../data/databases'
+import { checkPlan, toProjectPlan } from '../planner/projectPlan'
 import { withoutVariableValues } from './appVariables'
 
 /**
@@ -30,8 +31,18 @@ async function pipe(bytes: Uint8Array, stream: CompressionStream | Decompression
   return out
 }
 
-export async function encodeStack(settings: ProjectSettings): Promise<string> {
-  const { parentDir: _parent, targetDir: _target, ...shared } = withoutVariableValues(settings)
+export interface EncodeStackOptions {
+  /** Include the planner overlay (`plan`: users, hosts, cities, positions, goals). Defaults to true. */
+  includePlan?: boolean
+}
+
+export async function encodeStack(settings: ProjectSettings, options: EncodeStackOptions = {}): Promise<string> {
+  const { parentDir: _parent, targetDir: _target, plan, ...rest } = withoutVariableValues(settings)
+  const includePlan = options.includePlan !== false
+  const shared = {
+    ...rest,
+    ...(includePlan && plan ? { plan: toProjectPlan({ nodes: plan.nodes, edges: plan.edges, scenario: plan.scenario }) } : {})
+  }
   const bytes = await pipe(new TextEncoder().encode(JSON.stringify(shared)), new CompressionStream('deflate-raw'), MAX_JSON)
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
@@ -62,10 +73,12 @@ export async function decodeStack(text: string): Promise<SharedStack> {
     if (!db || !DATABASE_CATALOG.some(item => item.id === db.type)) throw new Error(`This stack uses "${String(db?.type).slice(0, 60)}", which this version of LazyStack does not know. Update LazyStack and try again.`)
   }
   if (!raw.proxy || !['nginx', 'apache', 'caddy', 'traefik', 'none'].includes(raw.proxy.type)) raw.proxy = { type: 'none', httpPort: 80 }
+  const plan = raw.plan !== undefined ? checkPlan(raw.plan) : undefined
   return {
     projectName: typeof raw.projectName === 'string' ? raw.projectName : '',
     apps: raw.apps, databases: raw.databases, proxy: raw.proxy,
     ...(raw.structureConfig && typeof raw.structureConfig === 'object' ? { structureConfig: raw.structureConfig } : {}),
-    useUnifiedWorkspace: raw.useUnifiedWorkspace !== false
+    useUnifiedWorkspace: raw.useUnifiedWorkspace !== false,
+    ...(plan ? { plan } : {})
   }
 }

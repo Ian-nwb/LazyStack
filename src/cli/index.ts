@@ -20,6 +20,10 @@ import { ProjectSettings, CartApp } from '../types'
 import { TESTING_TOOLS } from '../data/testingTools'
 import { BEFORE_YOU_PICK, HOSTING_CREDIT, HOSTING_OPTIONS, HOSTING_TYPES, VPS_VS_CLOUD_VM_NOTE, isHostingType } from '../data/hosting'
 import { hostingLabel, planHosting } from '../utils/hostingPlanner'
+import { fromProject } from '../planner/fromProject'
+import { nodeName, solve, trafficOf } from '../planner/engine'
+import { cost, costText, downtime, effort, uptime } from '../planner/analysis'
+import { short, time } from '../planner/format'
 import { splitBlueprint } from '../utils/blueprintMeta'
 import { decodeStack, encodeStack } from '../utils/shareCode'
 import { validateAppVariables } from '../utils/appVariables'
@@ -49,6 +53,7 @@ COMMANDS:
   validate   Check a blueprint without generating files
   plan       Preview the services and layout in a blueprint
   hosting    Suggest what kind of hosting each app needs (advice only)
+  estimate   Estimate capacity, p50/p95/p99 latency, monthly cost and uptime for a blueprint
   import     Inspect an existing project folder and export its blueprint
   add        Add a framework app to an existing project (never overwrites your code)
   apply      Apply an edited blueprint to an existing project
@@ -109,6 +114,13 @@ OPTIONS FOR 'hosting':
   --config, -c <file>   Blueprint to inspect (default: ./lazystack.json)
   --types               Compare every hosting type instead
   --json                Print the plan (or the types) as JSON
+
+OPTIONS FOR 'estimate':
+  --config, -c <file>   Blueprint to estimate (default: ./lazystack.json)
+  --preset, -p <name>   Estimate a built-in preset instead
+  --code <code>         Estimate a share code instead
+  --rps <number>        Override planned requests per second
+  --json                Print the estimate as JSON
 
 OPTIONS FOR 'upgrade':
   --dir, -d <dir>       Generated project (default: current working directory)
@@ -954,6 +966,99 @@ export async function runCli(args: string[] = process.argv.slice(2)) {
       console.error(`Make sure you are in the root directory of a project scaffolded with LazyStack.`)
       process.exit(1)
     }
+    return
+  }
+
+  if (command === 'estimate') {
+    const asJson = args.includes('--json')
+    const flagValue = (names: string[]) => {
+      for (const name of names) {
+        const i = args.indexOf(name)
+        if (i >= 0 && args[i + 1]) return args[i + 1]
+      }
+      return undefined
+    }
+    let settings: ProjectSettings | undefined
+    const code = flagValue(['--code'])
+    const presetName = flagValue(['--preset', '-p'])
+    if (code) {
+      try {
+        const shared = await decodeStack(code)
+        settings = { ...shared, parentDir: '', targetDir: '' }
+      } catch (error) {
+        console.error(`Error reading share code: ${(error as Error).message}`)
+        process.exit(1)
+      }
+    } else if (presetName) {
+      const preset = getPresetByName(presetName)
+      if (!preset) {
+        console.error(`Unknown preset '${presetName}'. Run 'lazystack presets' to list available presets.`)
+        process.exit(1)
+      }
+      settings = {
+        projectName: preset.id,
+        parentDir: '',
+        targetDir: '',
+        proxy: preset.proxy,
+        databases: preset.databases,
+        apps: instantiatePresetApps(preset, () => `app_${Math.random().toString(36).slice(2, 8)}`),
+        useUnifiedWorkspace: true
+      }
+    } else {
+      const configPath = path.resolve(process.cwd(), flagValue(['--config', '-c']) || 'lazystack.json')
+      try {
+        const { settings: blueprint } = splitBlueprint(JSON.parse(await fs.readFile(configPath, 'utf8')))
+        settings = { ...blueprint, parentDir: '', targetDir: '' }
+      } catch (error) {
+        console.error(`Error reading blueprint ${configPath}: ${(error as Error).message}`)
+        process.exit(1)
+      }
+    }
+
+    const rpsOverride = flagValue(['--rps'])
+    let plannerStack = fromProject(settings!)
+    if (rpsOverride) {
+      const rps = Math.max(1, Number(rpsOverride))
+      if (!Number.isFinite(rps)) {
+        console.error(`Invalid --rps value '${rpsOverride}'.`)
+        process.exit(1)
+      }
+      plannerStack = { ...plannerStack, scenario: { ...plannerStack.scenario, rps, traffic: { ...trafficOf(plannerStack), by: 'rps' } } }
+    }
+
+    const result = solve(plannerStack)
+    const price = cost(plannerStack, result)
+    const up = uptime(plannerStack, result)
+    const work = effort(plannerStack, result)
+    const bottleneckNode = result.bottleneck ? plannerStack.nodes.find(n => n.id === result.bottleneck) : undefined
+    const payload = {
+      projectName: settings!.projectName || 'lazystack',
+      connected: result.connected,
+      trafficRps: Math.round(plannerStack.scenario.rps * 10) / 10,
+      capacityRps: result.connected && Number.isFinite(result.capacity) ? Math.round(result.capacity * 10) / 10 : null,
+      bottleneck: bottleneckNode ? { id: bottleneckNode.id, name: nodeName(bottleneckNode) } : null,
+      latencyMs: result.connected ? { p50: Math.round(result.p50), p95: Math.round(result.p95), p99: Math.round(result.p99) } : null,
+      monthlyCostUsd: price.known ? { low: Math.round(price.low), high: Math.round(price.high) } : null,
+      uptime: result.connected ? { share: up.share, minutesPerYear: up.minutesPerYear } : null,
+      effortWeeks: Math.max(1, Math.round(work.weeks)),
+      note: 'Rough estimates only, not a load test.'
+    }
+
+    if (asJson) {
+      console.log(JSON.stringify(payload, null, 2))
+      return
+    }
+    console.log(`\nEstimate for ${payload.projectName}`)
+    console.log(`  Planned traffic: ${short(plannerStack.scenario.rps)} req/s`)
+    console.log(`  Can carry:       ${result.connected ? `${short(result.capacity)} req/s` : 'not connected'}`)
+    if (bottleneckNode) console.log(`  Busiest part:    ${nodeName(bottleneckNode)}`)
+    if (result.connected) {
+      console.log(`  Response time:   p50 ${time(result.p50)}, p95 ${time(result.p95)}, p99 ${time(result.p99)}`)
+      console.log(`  Uptime:          ${(up.share * 100).toFixed(2)}% (~${downtime(up.minutesPerYear)} down/year)`)
+    }
+    console.log(`  Monthly cost:    ${price.known ? costText(price) : 'pick a host on the Canvas page'}`)
+    console.log(`  Build effort:    ~${payload.effortWeeks} weeks`)
+    console.log(`\nRough estimates only, not a load test.`)
     return
   }
 

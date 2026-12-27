@@ -748,3 +748,118 @@ test('every layout lists its npm apps in the root workspace', async () => {
     }
   }
 })
+
+// ---------------------------------------------------------------- desktop planner
+
+test('fromProject keeps preset ids, does not mutate settings, and evaluates cleanly', async () => {
+  const { fromProject } = await import('../src/planner/fromProject')
+  const { evaluate } = await import('../src/planner/engine')
+  for (const preset of STACK_PRESETS) {
+    const apps = instantiatePresetApps(preset, (() => { let n = 0; return () => `p_${++n}` })())
+    const settings: ProjectSettings = {
+      projectName: preset.id, parentDir: '', targetDir: '', proxy: preset.proxy, databases: preset.databases, apps, useUnifiedWorkspace: true
+    }
+    const snapshot = JSON.stringify(settings)
+    const stack = fromProject(settings)
+    assert.equal(JSON.stringify(settings), snapshot, `${preset.id}: settings must not be mutated`)
+    for (const a of apps) assert.ok(stack.nodes.some(node => node.id === a.id && node.ref === a.techId), `${preset.id}: missing app ${a.id}`)
+    const result = evaluate(stack)
+    assert.ok(result.connected, `${preset.id}: should be connected`)
+    assert.ok(Number.isFinite(result.p50) && Number.isFinite(result.p95) && Number.isFinite(result.p99), `${preset.id}: finite latencies`)
+  }
+})
+
+test('applyCanvasChange round-trips adding/removing parts and warns on unsupported changes', async () => {
+  const { fromProject } = await import('../src/planner/fromProject')
+  const { applyCanvasChange } = await import('../src/planner/toProject')
+  const { addPart, withoutNode } = await import('../src/planner/model')
+  const { DESKTOP_MAX_PARTS } = await import('../src/planner/projectPlan')
+
+  const base: ProjectSettings = {
+    projectName: 'rt', parentDir: '', targetDir: '', proxy: { type: 'nginx', httpPort: 80 },
+    databases: [{ id: 'db1', type: 'postgres', enabled: true, port: 5432, assignedAppId: 'global' }],
+    apps: [
+      app({ id: 'a1', folderName: 'api1', port: 3001 }),
+      app({ id: 'a2', folderName: 'api2', port: 3002 }),
+      app({ id: 'a3', folderName: 'api3', port: 3003 })
+    ],
+    useUnifiedWorkspace: true
+  }
+  const before = fromProject(base)
+  const added = addPart(before, { kind: 'db', ref: 'redis' }, undefined, undefined, DESKTOP_MAX_PARTS)
+  assert.ok(added.stack && added.id)
+  const afterAdd = applyCanvasChange(base, before, added.stack!)
+  assert.equal(afterAdd.settings.databases.length, 2)
+  assert.equal(afterAdd.warnings.length, 0)
+
+  const newDb = afterAdd.settings.databases.find(d => d.type === 'redis')!
+  const beforeRemove = fromProject(afterAdd.settings)
+  const afterRemove = applyCanvasChange(afterAdd.settings, beforeRemove, withoutNode(beforeRemove, newDb.id!))
+  assert.equal(afterRemove.settings.databases.length, 1)
+
+  // Adding a second gateway should warn instead of silently replacing
+  const secondProxy = addPart(before, { kind: 'proxy', ref: 'caddy' }, undefined, undefined, DESKTOP_MAX_PARTS)
+  if (secondProxy.stack) {
+    const proxyRes = applyCanvasChange(base, before, secondProxy.stack)
+    assert.ok(proxyRes.warnings.some(w => w.includes('gateway')))
+    assert.equal(proxyRes.settings.proxy.type, 'nginx')
+  }
+
+  // Partial DB assignment (2 of 3 apps) should warn instead of dropping
+  const partialAfter = {
+    ...before,
+    edges: [
+      ...before.edges.filter(e => e.to !== 'db1'),
+      { id: 'e1', from: 'a1', to: 'db1', calls: 1 },
+      { id: 'e2', from: 'a2', to: 'db1', calls: 1 }
+    ]
+  }
+  const partialRes = applyCanvasChange(base, before, partialAfter)
+  assert.ok(partialRes.warnings.some(w => w.includes('only some apps')))
+  assert.equal(partialRes.settings.databases[0].assignedAppId, 'global')
+})
+
+test('share codes carry and validate plan, and omit it when includePlan is false', async () => {
+  const { encodeStack, decodeStack } = await import('../src/utils/shareCode')
+  const { fromProject } = await import('../src/planner/fromProject')
+  const { toProjectPlan } = await import('../src/planner/projectPlan')
+  const base: ProjectSettings = {
+    projectName: 'planned', parentDir: '/tmp', targetDir: '/tmp/planned', proxy: { type: 'nginx', httpPort: 80 },
+    databases: [{ id: 'db1', type: 'postgres', enabled: true, port: 5432, assignedAppId: 'global' }],
+    apps: [app({ id: 'a1', folderName: 'api', port: 3001 })],
+    useUnifiedWorkspace: true
+  }
+  const stack = fromProject(base)
+  const settings: ProjectSettings = { ...base, plan: toProjectPlan({ ...stack, scenario: { ...stack.scenario, host: 'hetzner', goals: { cost: 50, p95: 200 } } }) }
+  const codeWith = await encodeStack(settings)
+  const decodedWith = await decodeStack(codeWith)
+  assert.equal(decodedWith.plan?.scenario.host, 'hetzner')
+  assert.equal(decodedWith.plan?.scenario.goals?.cost, 50)
+  const codeWithout = await encodeStack(settings, { includePlan: false })
+  const decodedWithout = await decodeStack(codeWithout)
+  assert.equal(decodedWithout.plan, undefined)
+})
+
+test('checkPlan allows desktop-scale stacks beyond Pocket limit', async () => {
+  const { checkPlan } = await import('../src/planner/projectPlan')
+  const { emptyStack } = await import('../src/planner/model')
+  const base = emptyStack()
+  const manyNodes = [...base.nodes, ...Array.from({ length: 50 }, (_, i) => ({ id: `n${i}`, kind: 'tech' as const, ref: 'ts-express', x: i * 10, y: 100, copies: 1, cores: 1 }))]
+  const checked = checkPlan({ nodes: manyNodes, edges: [], scenario: base.scenario })
+  assert.ok(checked && checked.nodes.length === 51)
+})
+
+test('plan only changes lazystack.json, no other generated files', async () => {
+  const { fromProject } = await import('../src/planner/fromProject')
+  const { toProjectPlan } = await import('../src/planner/projectPlan')
+  const base = settingsWith([app({ id: 'a1', folderName: 'api', port: 3001 })], [{ id: 'db1', type: 'postgres', enabled: true, port: 5432, assignedAppId: 'global' }])
+  const withPlan: ProjectSettings = { ...base, plan: toProjectPlan(fromProject(base)) }
+  const p1 = planOf(base)
+  const p2 = planOf(withPlan)
+  assert.deepEqual(Object.keys(p2.files).sort(), Object.keys(p1.files).sort())
+  for (const file of Object.keys(p1.files)) {
+    if (path.basename(file) === 'lazystack.json') assert.ok(JSON.parse(fileText(p2, file)).plan)
+    else assert.deepEqual(p2.files[file], p1.files[file], `unexpected change in ${file}`)
+  }
+})
+

@@ -1,6 +1,7 @@
 import { SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CartApp, FolderStructureConfig, ProjectSettings, ProxyConfig, SelectedDatabase } from '../types'
 import { getDefaultStructureConfig, normalizeStructureConfig } from '../data/structurePresets'
+import { checkPlan, ensureDatabaseIds, type ProjectPlan } from '../planner/projectPlan'
 import { joinPaths } from '../utils/pathValidation'
 import { load, save } from './storage'
 
@@ -13,6 +14,7 @@ export interface Stack {
   proxy: ProxyConfig
   structureConfig: FolderStructureConfig
   useUnifiedWorkspace: boolean
+  plan?: ProjectPlan
 }
 
 const HISTORY_LIMIT = 100
@@ -27,14 +29,16 @@ export const emptyStack = (): Stack => ({
 })
 
 export function toStack(settings: Partial<ProjectSettings>, current: Stack = emptyStack()): Stack {
+  const plan = settings.plan !== undefined ? checkPlan(settings.plan) : current.plan
   return {
     projectName: settings.projectName ?? current.projectName,
     parentDir: settings.parentDir || current.parentDir,
     apps: Array.isArray(settings.apps) ? settings.apps : current.apps,
-    databases: Array.isArray(settings.databases) ? settings.databases : current.databases,
+    databases: Array.isArray(settings.databases) ? ensureDatabaseIds(settings.databases) : current.databases,
     proxy: settings.proxy || current.proxy,
     structureConfig: settings.structureConfig ? normalizeStructureConfig(settings.structureConfig) : current.structureConfig,
-    useUnifiedWorkspace: typeof settings.useUnifiedWorkspace === 'boolean' ? settings.useUnifiedWorkspace : current.useUnifiedWorkspace
+    useUnifiedWorkspace: typeof settings.useUnifiedWorkspace === 'boolean' ? settings.useUnifiedWorkspace : current.useUnifiedWorkspace,
+    ...(plan ? { plan } : {})
   }
 }
 
@@ -80,7 +84,8 @@ export function useStack() {
       setDatabases: field('databases', 'databases'),
       setProxy: field('proxy', 'proxy'),
       setStructureConfig: field('structureConfig', 'structureConfig'),
-      setUseUnifiedWorkspace: field('useUnifiedWorkspace')
+      setUseUnifiedWorkspace: field('useUnifiedWorkspace'),
+      setPlan: field('plan', 'plan')
     }
   }, [update])
 

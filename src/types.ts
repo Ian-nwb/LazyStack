@@ -258,4 +258,6 @@ export interface ProjectSettings {
   useUnifiedWorkspace?: boolean
   includeAdminGui?: boolean
   includeSharedPackage?: boolean
+  /** Optional planner overlay (users, hosts, cities, positions, goals). Holds no secrets or variable values. */
+  plan?: import('./planner/projectPlan').ProjectPlan
 }

@@ -26,6 +26,7 @@ import { DiagramScreen, FilesScreen, PortsScreen } from './screens/ReviewScreens
 import { ReadyScreen } from './screens/ReadyScreen'
 import { RunScreen } from './screens/RunScreen'
 import { StartScreen } from './screens/StartScreen'
+import { CanvasScreen } from './screens/CanvasScreen'
 import { useLibrary } from './state/library'
 import { load, save } from './state/storage'
 import { emptyStack, toStack, useStack } from './state/useStack'
@@ -59,6 +60,7 @@ export const App: React.FC = () => {
   const [reminder, setReminder] = useState<string | null>(null)
   const [runDir, setRunDir] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [includePlanInCode, setIncludePlanInCode] = useState(true)
   const blueprintInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -183,8 +185,9 @@ export const App: React.FC = () => {
     { label: 'Import blueprint…', onSelect: () => blueprintInput.current?.click() },
     { label: 'Export blueprint', onSelect: exportBlueprint, disabled: !hasStack },
     { label: 'Save to My stacks', onSelect: () => { library.saveStack(settings.projectName || 'stack', settings); setNotice(tr('Saved to My stacks.')) }, disabled: !hasStack, separated: true },
-    { label: 'Copy stack code', onSelect: () => void copy(encodeStack(settings), 'Stack code copied.'), disabled: !hasStack },
-    { label: 'Copy CLI command', onSelect: () => void copy(encodeStack(settings).then(code => `npx lazystack scaffold --code ${code}`), 'Command copied.'), disabled: !hasStack },
+    { label: includePlanInCode ? 'Share code includes plan: On' : 'Share code includes plan: Off', onSelect: () => { setIncludePlanInCode(v => !v); setNotice(tr(includePlanInCode ? 'Share codes will omit the plan.' : 'Share codes will include the plan.')) }, disabled: !hasStack },
+    { label: 'Copy stack code', onSelect: () => void copy(encodeStack(settings, { includePlan: includePlanInCode }), 'Stack code copied.'), disabled: !hasStack },
+    { label: 'Copy CLI command', onSelect: () => void copy(encodeStack(settings, { includePlan: includePlanInCode }).then(code => `npx lazystack scaffold --code ${code}`), 'Command copied.'), disabled: !hasStack },
     { label: 'Clear stack', onSelect: () => { clearAll(); setNotice(tr('Stack cleared. Undo brings it back.')) }, disabled: !hasStack, separated: true }
   ]
 
@@ -248,6 +251,7 @@ export const App: React.FC = () => {
               <StructureCustomizer settings={settings} onUpdateStructure={stack.setStructureConfig} />
             </Page>
           )}
+          {page === 'canvas' && <CanvasScreen settings={settings} onChange={applySettings} onNotice={setNotice} />}
           {page === 'files' && <FilesScreen settings={settings} />}
           {page === 'diagram' && <DiagramScreen settings={settings} />}
           {page === 'ports' && <PortsScreen settings={settings} />}

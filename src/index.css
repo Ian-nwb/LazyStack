@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./planner/canvas.css";
 
 @font-face {
   font-family: "Archivo";

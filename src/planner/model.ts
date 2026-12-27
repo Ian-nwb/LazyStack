@@ -61,7 +61,7 @@ function checkAround(node: any): Partial<StackNode> {
   return { ...(field && node.value !== undefined ? { value: num(node.value, field.min, field.max, field.value) } : {}), ...(node.cover !== undefined ? { cover: num(node.cover, 0, 100, 0) } : {}) }
 }
 /** Rejects anything that is not a stack this version understands, such as data from a newer one. */
-export function check(value: any): Stack | null {
+export function check(value: any, maxParts = MAX_PARTS): Stack | null {
   if (!value || !Array.isArray(value.nodes) || !Array.isArray(value.edges)) return null
   const known = (node: any) => node?.kind === 'users' || (node?.kind === 'tech' && techById.has(node.ref)) || (node?.kind === 'db' && dbById.has(node.ref)) || (node?.kind === 'proxy' && proxyById.has(node.ref)) || (node?.kind === 'net' && netById.has(node.ref)) || (node?.kind === 'env' && conditionById.has(node.ref)) || (node?.kind === 'svc' && serviceById.has(node.ref))
   const scenario = checkScenario(value.scenario, value.nodes)
@@ -72,7 +72,7 @@ export function check(value: any): Stack | null {
     const host = findHost({ nodes: [], edges: [], scenario }, node.host === OLD_OWN ? 'my-own' : node.host)
     return !host || (host.runs && !host.runs.includes(node.ref)) ? {} : { host: host.id, ...(offers(host, node.place) ? { place: node.place } : {}) }
   }
-  const nodes: StackNode[] = value.nodes.filter(known).slice(0, MAX_PARTS + 1).map((node: any) => ({
+  const nodes: StackNode[] = value.nodes.filter(known).slice(0, maxParts + 1).map((node: any) => ({
     id: String(node.id), kind: node.kind, ref: String((node.kind === 'users' ? groupById.has(node.ref) && node.ref : node.ref) || ''), x: num(node.x, -5000, 5000, 0), y: num(node.y, -5000, 5000, 0), copies: Math.round(num(node.copies, 1, 1024, 1)), cores: Math.round(num(node.cores, 1, 256, 1)),
     ...(node.work !== undefined ? { work: num(node.work, 0, 60000, 1) } : {}), ...(node.hit !== undefined ? { hit: num(node.hit, 0, 0.99, 0.8) } : {}), ...(node.perCore ? { perCore: num(node.perCore, 0.1, 1e7, 5000) } : {}), ...(node.slots ? { slots: num(node.slots, 1, 1e6, 10) } : {}), ...(text(node.name, 40) ? { name: text(node.name, 40) } : {}), ...(['users', 'net', 'env'].includes(node.kind) ? checkAround(node) : where(node))
   }))
@@ -279,8 +279,8 @@ const homeOf = (stack: Stack, part: Part): Partial<StackNode> => { const place =
  * Adds a part. `at` places it by hand; `onto` links it to the part it was dropped on.
  * Gives the new stack and the part's id, only the id when the stack already has it, or why it cannot.
  */
-export function addPart(stack: Stack, part: Part, at?: { x: number; y: number }, onto?: string): { stack?: Stack; id?: string; problem?: string } {
-  if (stack.nodes.length > MAX_PARTS) return { problem: `A stack can have ${MAX_PARTS} parts here.` }
+export function addPart(stack: Stack, part: Part, at?: { x: number; y: number }, onto?: string, maxParts = MAX_PARTS): { stack?: Stack; id?: string; problem?: string } {
+  if (stack.nodes.length > maxParts) return { problem: `A stack can have ${maxParts} parts here.` }
   const same = part.kind === 'env' && stack.nodes.find(node => node.kind === 'env' && node.ref === part.ref)
   if (same) return { id: same.id }
   if (part.kind === 'users' && stack.nodes.filter(node => node.kind === 'users').length >= MAX_GROUPS) return { problem: `${MAX_GROUPS} groups of users is the most.` }

@@ -17,6 +17,11 @@ import { renderHostingMarkdown } from '../src/utils/hostingDoc'
 import { planHosting, resolveGeneratedFiles } from '../src/utils/hostingPlanner'
 import { HOSTING_TYPES } from '../src/data/hosting'
 import { serviceViewColumns, networkViewColumns, serviceNodeLines, networkNodeLines } from '../src/components/diagram/views'
+import { fromProject } from '../src/planner/fromProject'
+import { solve } from '../src/planner/engine'
+import { cost, uptime, effort } from '../src/planner/analysis'
+import { effects } from '../src/planner/outlook'
+import { diagram, markdown, loadTest } from '../src/planner/export'
 import type { CartApp, ProjectSettings } from '../src/types'
 
 const failures: string[] = []
@@ -43,6 +48,17 @@ function exercise(label: string, settings: ProjectSettings) {
     planHosting(settings)
     for (const type of HOSTING_TYPES) resolveGeneratedFiles(type, settings)
     generateDockerCompose(settings)
+    const plannerStack = fromProject(settings)
+    const evalResult = solve(plannerStack)
+    cost(plannerStack, evalResult)
+    uptime(plannerStack, evalResult)
+    effort(plannerStack, evalResult)
+    effects(plannerStack, evalResult)
+    if (settings.apps.length) {
+      diagram(plannerStack, evalResult)
+      markdown(plannerStack, evalResult, settings.projectName)
+      loadTest(plannerStack, evalResult)
+    }
   } catch (error) {
     const e = error as Error
     failures.push(`${label}: ${e.message} (${String(e.stack).split('\n')[1]?.trim()})`)
