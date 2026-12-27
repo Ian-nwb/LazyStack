@@ -5,6 +5,7 @@ import { AppHealthCheck, CartApp, ServiceConnection, CustomTestingTool } from '.
 import { TESTING_CATEGORIES, TESTING_TOOLS } from '../data/testingTools'
 import { TECH_CATALOG } from '../data/frameworks'
 import { getDefaultConnectionEnvVar } from '../utils/serviceConnections'
+import { Select } from './Select'
 
 interface ServiceOptionsPanelProps {
   app: CartApp
@@ -108,10 +109,16 @@ export const ServiceOptionsPanel: React.FC<ServiceOptionsPanelProps> = ({ app, a
       <div className="mt-3 grid grid-cols-1 xl:grid-cols-3 gap-4">
         {app.techId === 'python-fastapi' && <section className="xl:col-span-3 border border-surface-700 bg-surface-950 p-3">
           <label className="block text-xs font-semibold text-zinc-300">{tr('Service starter')}
-            <select value={app.starterProfile || 'minimal'} onChange={event => onUpdate({ starterProfile: event.target.value as CartApp['starterProfile'] })} className="mt-1 block w-full max-w-md rounded border border-surface-700 bg-surface-900 px-2 py-1.5 text-[13px] text-white focus:border-zinc-400">
-              <option value="minimal">{tr("Minimal FastAPI")}</option>
-              <option value="api-service">{tr("API service · CRUD, database, bearer auth, migrations, tests")}</option>
-            </select>
+            <Select
+              value={app.starterProfile || 'minimal'}
+              aria-label={tr('Service starter')}
+              onChange={value => onUpdate({ starterProfile: value as CartApp['starterProfile'] })}
+              className="mt-1 w-full max-w-md rounded border border-surface-700 bg-surface-900 px-2 py-1.5 text-[13px] text-white"
+              options={[
+                { value: 'minimal', label: tr('Minimal FastAPI') },
+                { value: 'api-service', label: tr('API service · CRUD, database, bearer auth, migrations, tests') }
+              ]}
+            />
           </label>
           <p className="mt-1 text-xs text-zinc-500">{tr("The API service profile uses an assigned PostgreSQL/MySQL database, or SQLite when no database is configured.")}</p>
         </section>}
@@ -131,9 +138,18 @@ export const ServiceOptionsPanel: React.FC<ServiceOptionsPanelProps> = ({ app, a
                     <input value={connection.envVar} onChange={event => updateConnection(index, { envVar: event.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, '') })} className="mt-1 w-full rounded border border-surface-700 bg-surface-900 px-2 py-1 text-[13px] font-mono text-white focus:border-zinc-400" />
                   </label>
                   <label className="text-xs text-zinc-500">Protocol
-                    <select value={connection.protocol} onChange={event => updateConnection(index, { protocol: event.target.value as ServiceConnection['protocol'] })} className="mt-1 w-full rounded border border-surface-700 bg-surface-900 px-2 py-1 text-[13px] text-white focus:border-zinc-400">
-                      <option value="http">HTTP</option><option value="https">HTTPS</option><option value="grpc">gRPC</option><option value="custom">{tr("Custom URL")}</option>
-                    </select>
+                    <Select
+                      value={connection.protocol}
+                      aria-label="Protocol"
+                      onChange={value => updateConnection(index, { protocol: value as ServiceConnection['protocol'] })}
+                      className="mt-1 w-full rounded border border-surface-700 bg-surface-900 px-2 py-1 text-[13px] text-white"
+                      options={[
+                        { value: 'http', label: 'HTTP' },
+                        { value: 'https', label: 'HTTPS' },
+                        { value: 'grpc', label: 'gRPC' },
+                        { value: 'custom', label: tr('Custom URL') }
+                      ]}
+                    />
                   </label>
                 </div>
                 {connection.protocol === 'custom' && <input aria-label={tr("Custom service URL")} value={connection.customUrl || ''} onChange={event => updateConnection(index, { customUrl: event.target.value })} placeholder="https://service.example" className="w-full rounded border border-surface-700 bg-surface-900 px-2 py-1 text-[13px] font-mono text-white focus:border-zinc-400" />}
@@ -141,9 +157,16 @@ export const ServiceOptionsPanel: React.FC<ServiceOptionsPanelProps> = ({ app, a
             )
           })}
           {candidateTargets.length > 0 ? <div className="flex gap-2">
-            <select value={connectionTarget} onChange={event => setConnectionTarget(event.target.value)} aria-label="Choose a service to connect" className="min-w-0 flex-1 rounded border border-surface-700 bg-surface-950 px-2 py-1.5 text-[13px] text-white focus:border-zinc-400">
-              <option value="">{tr("Choose a service…")}</option>{candidateTargets.map(target => <option key={target.id} value={target.id}>{target.folderName}</option>)}
-            </select>
+            <Select
+              value={connectionTarget}
+              onChange={setConnectionTarget}
+              aria-label="Choose a service to connect"
+              className="min-w-0 flex-1 rounded border border-surface-700 bg-surface-950 px-2 py-1.5 text-[13px] text-white"
+              options={[
+                { value: '', label: tr('Choose a service…') },
+                ...candidateTargets.map(target => ({ value: target.id, label: target.folderName }))
+              ]}
+            />
             <button type="button" onClick={addConnection} disabled={!connectionTarget} className="rounded border border-surface-700 px-2.5 py-1.5 text-[13px] text-zinc-200 hover:bg-surface-800 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-zinc-400"><Plus className="inline w-3 h-3 mr-1" />{tr('Add')}</button>
           </div> : null}
         </section>
@@ -152,7 +175,16 @@ export const ServiceOptionsPanel: React.FC<ServiceOptionsPanelProps> = ({ app, a
           <h4 className="text-xs font-semibold uppercase tracking-wide text-zinc-300 flex items-center gap-1.5 mb-2"><HeartPulse className="w-3.5 h-3.5" /> {tr("Health check")}</h4>
           <label className="flex items-center gap-2 text-[13px] text-zinc-300 mb-2"><input type="checkbox" checked={healthCheck.enabled} onChange={event => patchHealthCheck({ enabled: event.target.checked })} className="accent-zinc-200" /> {tr('Wait until this service is healthy before dependents start')}</label>
           {healthCheck.enabled && <div className="grid grid-cols-2 gap-2">
-            <label className="text-xs text-zinc-500">{tr('Check type')}<select value={healthCheck.type} onChange={event => patchHealthCheck({ type: event.target.value as AppHealthCheck['type'] })} className="mt-1 w-full rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] text-white"><option value="http">HTTP endpoint</option><option value="command">Command</option></select></label>
+            <label className="text-xs text-zinc-500">{tr('Check type')}<Select
+              value={healthCheck.type}
+              aria-label={tr('Check type')}
+              onChange={value => patchHealthCheck({ type: value as AppHealthCheck['type'] })}
+              className="mt-1 w-full rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] text-white"
+              options={[
+                { value: 'http', label: 'HTTP endpoint' },
+                { value: 'command', label: 'Command' }
+              ]}
+            /></label>
             {healthCheck.type === 'http' ? <label className="text-xs text-zinc-500">{tr('Path')}<input value={healthCheck.path || '/health'} onChange={event => patchHealthCheck({ path: event.target.value })} placeholder="/health" className="mt-1 w-full rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] font-mono text-white" /></label> : <label className="text-xs text-zinc-500">Command<input value={healthCheck.command || ''} onChange={event => patchHealthCheck({ command: event.target.value })} placeholder="curl -f localhost:PORT/health" className="mt-1 w-full rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] font-mono text-white" /></label>}
             <label className="text-xs text-zinc-500">{tr('Interval (seconds)')}<input type="number" min="1" value={healthCheck.intervalSeconds} onChange={event => patchHealthCheck({ intervalSeconds: Number(event.target.value) || 1 })} className="mt-1 w-full rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] text-white" /></label>
             <label className="text-xs text-zinc-500">{tr('Retries')}<input type="number" min="1" value={healthCheck.retries} onChange={event => patchHealthCheck({ retries: Number(event.target.value) || 1 })} className="mt-1 w-full rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] text-white" /></label>
@@ -167,7 +199,16 @@ export const ServiceOptionsPanel: React.FC<ServiceOptionsPanelProps> = ({ app, a
           <p className="text-xs text-zinc-500 mb-2">{tr("Choose any compatible tools. The catalog spans languages and test types.")}</p>
           <div className="flex gap-2 mb-2">
             <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={tr("Search testing tools…")} aria-label={tr("Search testing tools")} className="min-w-0 flex-1 rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] text-white placeholder:text-zinc-500 focus:border-zinc-400" />
-            <select value={category} onChange={event => setCategory(event.target.value)} aria-label={tr("Filter tools by category")} className="max-w-36 rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] text-white focus:border-zinc-400"><option value="all">{tr('All types')}</option>{TESTING_CATEGORIES.map(item => <option key={item.id} value={item.id}>{tr(item.label)}</option>)}</select>
+            <Select
+              value={category}
+              onChange={setCategory}
+              aria-label={tr('Filter tools by category')}
+              className="max-w-36 rounded border border-surface-700 bg-surface-950 px-2 py-1 text-[13px] text-white"
+              options={[
+                { value: 'all', label: tr('All types') },
+                ...TESTING_CATEGORIES.map(item => ({ value: item.id, label: tr(item.label) }))
+              ]}
+            />
           </div>
           <div className="max-h-44 overflow-y-auto rounded-lg border border-surface-700 bg-surface-950 divide-y divide-surface-800">
             {availableTools.map(tool => <label key={tool.id} className="flex gap-2 px-2.5 py-2 cursor-pointer hover:bg-surface-900 focus-within:bg-surface-900">

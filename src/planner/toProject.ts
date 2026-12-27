@@ -87,15 +87,14 @@ export function applyCanvasChange(
       }
     : after
 
-  // 3. Sync app hosting when a host changed on the canvas
+  // 3. Sync app hosting when a node host or the default stack host changed on the canvas
+  const scenarioHostChanged = before.scenario.host !== normalizedAfter.scenario.host
   for (const node of normalizedAfter.nodes) {
     if (node.kind !== 'tech') continue
     const prev = beforeNodes.get(node.id)
-    if (prev?.host !== node.host) {
-      const hosting = resolveHostingType(normalizedAfter, node.host)
-      if (hosting) {
-        apps = apps.map(app => (app.id === node.id ? { ...app, hosting } : app))
-      }
+    if (prev?.host !== node.host || (scenarioHostChanged && !node.host)) {
+      const hosting = resolveHostingType(normalizedAfter, node.host ?? normalizedAfter.scenario.host)
+      apps = apps.map(app => (app.id === node.id ? { ...app, hosting } : app))
     }
   }
 

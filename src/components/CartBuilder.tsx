@@ -11,6 +11,7 @@ import { TechPicker } from './TechPicker'
 import { AppVariables } from './AppVariables'
 import { nextFreePort } from '../utils/addToStack'
 import type { Library } from '../state/library'
+import { Select } from './Select'
 
 interface CartBuilderProps {
   apps: CartApp[]
@@ -331,19 +332,21 @@ export const CartBuilder: React.FC<CartBuilderProps> = ({ apps, setApps, databas
                     {/* Role Picker */}
                     <div className="flex-1">
                       <label className="block text-xs font-semibold text-zinc-400 uppercase mb-1">{t.roleLabel}</label>
-                      <select
+                      <Select
                         value={app.role}
-                        onChange={(e) => handleUpdate(app.id, { role: e.target.value as AppRole })}
-                        className="w-full bg-surface-950 border border-surface-650 rounded px-2 py-1 text-[13px] text-zinc-200 focus:border-zinc-400 font-mono"
-                      >
-                        <option value="frontend">Frontend</option>
-                        <option value="backend">Backend</option>
-                        <option value="fullstack">Fullstack</option>
-                        <option value="worker">Worker</option>
-                        <option value="desktop-mobile">Client</option>
-                        <option value="static-site">Static site</option>
-                        <option value="other">Other</option>
-                      </select>
+                        aria-label={t.roleLabel}
+                        onChange={value => handleUpdate(app.id, { role: value as AppRole })}
+                        className="w-full bg-surface-950 border border-surface-650 rounded px-2 py-1 text-[13px] text-zinc-200 font-mono"
+                        options={[
+                          { value: 'frontend', label: 'Frontend' },
+                          { value: 'backend', label: 'Backend' },
+                          { value: 'fullstack', label: 'Fullstack' },
+                          { value: 'worker', label: 'Worker' },
+                          { value: 'desktop-mobile', label: 'Client' },
+                          { value: 'static-site', label: 'Static site' },
+                          { value: 'other', label: 'Other' }
+                        ]}
+                      />
                     </div>
 
                     {/* Run Mode toggle */}

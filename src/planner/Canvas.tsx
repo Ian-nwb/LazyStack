@@ -54,6 +54,8 @@ export const Canvas = React.forwardRef<CanvasHandle, CanvasProps>(function Canva
   const viewRef = useRef(view)
   viewRef.current = view
   const [lift, setLift] = useState<{ id: string; x: number; y: number } | null>(null)
+  const liftRef = useRef(lift)
+  liftRef.current = lift
   const [draft, setDraft] = useState<{ from: string; x: number; y: number } | null>(null)
   const [over, setOver] = useState<string>()
   const fingers = useRef(new Map<number, { x: number; y: number }>())
@@ -136,7 +138,11 @@ export const Canvas = React.forwardRef<CanvasHandle, CanvasProps>(function Canva
     if (!active) { setView(value => ({ ...value, x: value.x + (now.x - before.x) / fingers.current.size, y: value.y + (now.y - before.y) / fingers.current.size })); return }
     if (!active.moved && Math.hypot(now.x - active.x, now.y - active.y) < 7) return
     active.moved = true
-    if (active.kind === 'node') setLift({ id: active.id, x: active.ox + (now.x - active.x) / viewRef.current.k, y: active.oy + (now.y - active.y) / viewRef.current.k })
+    if (active.kind === 'node') {
+      const nextLift = { id: active.id, x: active.ox + (now.x - active.x) / viewRef.current.k, y: active.oy + (now.y - active.y) / viewRef.current.k }
+      liftRef.current = nextLift
+      setLift(nextLift)
+    }
     else {
       const at = toWorld(now.x, now.y)
       if (at) setDraft({ from: active.id, ...at })
@@ -154,13 +160,15 @@ export const Canvas = React.forwardRef<CanvasHandle, CanvasProps>(function Canva
         else if (linking && linking !== active.id) { if (onLink(linking, active.id)) onLinking(null) }
         else onOpen(active.id)
       } else if (active.kind === 'node') {
-        if (lift) onMove(active.id, Math.round(lift.x), Math.round(lift.y))
+        const currentLift = liftRef.current
+        if (currentLift) onMove(active.id, Math.round(currentLift.x), Math.round(currentLift.y))
       } else {
         const target = nodeAt(event.clientX, event.clientY)
         if (target && target !== active.id) onLink(active.id, target)
         onLinking(null)
       }
     }
+    liftRef.current = null
     setLift(null); setDraft(null); setOver(undefined)
   }
   const dragOver = (event: React.DragEvent) => {

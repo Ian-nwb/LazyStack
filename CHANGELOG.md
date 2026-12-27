@@ -5,6 +5,13 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.2] - 2026-12-27
+
+### Fixed
+- **Dropdowns closing immediately on click**: replaced all native `<select>` elements across the desktop app (Canvas, Apps, Databases, Gateway/Options, Structure, Hosting, Tech Picker, and Run screens) with a custom DOM-based `Select` component (`src/components/Select.tsx`). It avoids Electron/Linux native popup focus bugs, stays above modal `<dialog>` backdrops, flips to fit the viewport, handles `Escape`, `Tab`, arrow keys, `Home`/`End`, and type-ahead, and respects wrapping `<label>` clicks.
+- **Canvas planner host & city filtering**: excluded managed database hosts from `tech`/`proxy` **Runs on** options and **Stack hosting**, excluded serverless hosts from databases/proxies, showed provider-managed databases and native client apps correctly, and fixed the **Stack hosting** city dropdown so it hides on edge hosts (e.g. Cloudflare Workers) and supports custom servers via `ownHost()`.
+- **Canvas planner bugs**: added outside-click and `Escape` dismissal for the **Export** menu, guarded the **Link** inspector against deleted endpoints, clamped invalid/`NaN` numeric inputs (`perCore`, `work`, and goal limits), used a ref for final drag coordinates in `Canvas.tsx`, and synced `app.hosting` in `toProject.ts` when resetting a part to **Project default** or changing **Stack hosting**.
+
 ## [5.3.1] - 2026-12-27
 
 ### Fixed

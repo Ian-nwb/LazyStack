@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react'
 import { CartApp, HostingType, ProjectSettings } from '../types'
 import { BEFORE_YOU_PICK, HOSTING_CREDIT, HOSTING_OPTIONS, VPS_VS_CLOUD_VM_NOTE, isHostingType } from '../data/hosting'
 import { generatedFileLabel, hostingLabel, planHosting, resolveGeneratedFiles } from '../utils/hostingPlanner'
+import { Select } from './Select'
 
 interface HostingPlannerProps {
   settings: ProjectSettings
@@ -55,19 +56,23 @@ export const HostingPlanner: React.FC<HostingPlannerProps> = ({ settings, onUpda
                 ) : (
                   <label className="text-xs text-zinc-400 flex items-center gap-2">
                     {tr('Hosting')}
-                    <select
+                    <Select
                       value={item.override ?? 'local'}
-                      onChange={event => choose(item.app, event.target.value, item.suggestion.type)}
+                      aria-label={tr('Hosting')}
+                      align="end"
+                      onChange={value => choose(item.app, value, item.suggestion.type)}
                       disabled={!onUpdateApp}
-                      className="rounded border border-surface-700 bg-surface-950 px-2 py-1.5 text-[13px] text-white focus:border-zinc-400"
-                    >
-                      {item.suggestion.type && item.suggestion.type !== (item.override ?? 'local') && (
-                        <option value={USE_SUGGESTION}>{tr(`Use suggestion (${hostingLabel(item.suggestion.type)})`)}</option>
-                      )}
-                      {HOSTING_OPTIONS.map(option => (
-                        <option key={option.id} value={option.id}>{tr(option.label)}{option.id === 'local' ? tr(' (default)') : ''}</option>
-                      ))}
-                    </select>
+                      className="rounded border border-surface-700 bg-surface-950 px-2 py-1.5 text-[13px] text-white min-w-[10.5rem]"
+                      options={[
+                        ...(item.suggestion.type && item.suggestion.type !== (item.override ?? 'local')
+                          ? [{ value: USE_SUGGESTION, label: tr(`Use suggestion (${hostingLabel(item.suggestion.type)})`) }]
+                          : []),
+                        ...HOSTING_OPTIONS.map(option => ({
+                          value: option.id,
+                          label: `${tr(option.label)}${option.id === 'local' ? tr(' (default)') : ''}`
+                        }))
+                      ]}
+                    />
                   </label>
                 )}
               </div>

@@ -9,10 +9,12 @@ import { PlannerHostLogo, PlannerLogo } from '../planner/Logo'
 import { advice, cost, costText, downtime, effort, goals as checkGoals, groups, ranges, uptime } from '../planner/analysis'
 import { PROXIES } from '../planner/data/databases'
 import { CONDITIONS, DEVICES, GROUPS, NETS, conditionById, netById } from '../planner/data/environment'
-import { HOSTS, hostById, newServer, offers } from '../planner/data/hosts'
+import { HOSTS, newServer, offers, ownHost } from '../planner/data/hosts'
 import { PLACES, WORLD, cityOf } from '../planner/data/places'
 import { APIS, FORMATS, HTTPS, LIVES } from '../planner/data/protocols'
 import { SERVICES, serviceById } from '../planner/data/services'
+import { nativeApp, serviceOf } from '../planner/data/planning'
+import { Select } from '../components/Select'
 import {
   MAX_RPS, busiestRps, crowds, findHost, hostOf, isServerless,
   nodeName, roleOf, solve, trafficOf,
@@ -110,6 +112,23 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
   const [partQuery, setPartQuery] = useState('')
   const [warnings, setWarnings] = useState<string[]>([])
   const [exportOpen, setExportOpen] = useState(false)
+  const exportRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!exportOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!exportRef.current?.contains(event.target as Node)) setExportOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExportOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [exportOpen])
 
   useEffect(() => {
     const el = stageRef.current
@@ -245,7 +264,12 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
     commitStack({ ...plannerStack, scenario: { ...plannerStack.scenario, mine: [...mine, server], host: server.id, place: undefined } })
   }
 
-  const allHosts = [...HOSTS, ...(plannerStack.scenario.mine ?? []).map(s => ({ id: s.id, name: s.name, kind: 'custom' as const, home: s.home, logo: undefined, regions: [] as string[], hardware: s.hardware }))]
+  const allHosts = [...HOSTS, ...(plannerStack.scenario.mine ?? []).map(ownHost)]
+  const stackHostOptions = allHosts.filter(h => h.kind !== 'managed')
+  const stackHost = findHost(plannerStack, plannerStack.scenario.host)
+  const stackPlaces = stackHost && !stackHost.home && stackHost.at !== 'edge'
+    ? PLACES.filter(p => offers(stackHost, p.id))
+    : []
   const selectedNode = selectedId ? plannerStack.nodes.find(n => n.id === selectedId) : undefined
   const selectedEdge = selectedEdgeId ? plannerStack.edges.find(e => e.id === selectedEdgeId) : undefined
   const bottleneck = result.bottleneck ? plannerStack.nodes.find(n => n.id === result.bottleneck) : undefined
@@ -255,13 +279,19 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
     const info = result.nodes[node.id]
     const role = roleOf(node)
     const outside = node.kind === 'users' || node.kind === 'net' || node.kind === 'env' || node.kind === 'svc'
-    const currentHost = outside ? undefined : findHost(plannerStack, node.host)
-    const hostOptions = allHosts.filter(h => !('runs' in h && h.runs && !h.runs.includes(node.ref)))
-    const effectiveHost = outside ? undefined : hostOf(plannerStack, node)
-    const availablePlaces = node.kind === 'svc'
+    const native = role === 'client' && nativeApp(node.ref)
+    const provided = node.kind === 'db' && serviceOf(node.ref).managed
+    const currentHost = outside || provided || native ? undefined : findHost(plannerStack, node.host)
+    const hostOptions = allHosts.filter(h =>
+      h.runs
+        ? h.runs.includes(node.ref)
+        : h.kind !== 'serverless' || ['server', 'job', 'client'].includes(role)
+    )
+    const effectiveHost = outside || provided || native ? undefined : hostOf(plannerStack, node)
+    const availablePlaces = node.kind === 'svc' || provided
       ? PLACES
-      : effectiveHost && !('home' in effectiveHost && effectiveHost.home)
-        ? PLACES.filter(p => offers(hostById.get(effectiveHost.id) ?? effectiveHost as any, p.id))
+      : effectiveHost && !effectiveHost.home && effectiveHost.at !== 'edge'
+        ? PLACES.filter(p => offers(effectiveHost, p.id))
         : []
 
     return (
@@ -302,32 +332,40 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                 />
               </label>
             )}
-            <label className="block pt-1">
-              <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Runs on')}</span>
-              <select
-                className="field w-full text-xs"
-                value={currentHost?.id ?? ''}
-                onChange={e => {
-                  const hostId = e.target.value || undefined
-                  const place = hostId ? cityFor(plannerStack, hostId, node.place ?? plannerStack.scenario.place, []) : undefined
-                  commitStack(withNode(plannerStack, node.id, { host: hostId, place }))
-                }}
-              >
-                <option value="">{tr('Project default')}{plannerStack.scenario.host ? ` (${allHosts.find(h => h.id === plannerStack.scenario.host)?.name ?? ''})` : ''}</option>
-                {hostOptions.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-              </select>
-            </label>
+            {!native && (provided ? (
+              <p className="text-[11px] leading-relaxed text-zinc-400 pt-1">{tr('Managed by its provider.')}</p>
+            ) : (
+              <label className="block pt-1">
+                <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Runs on')}</span>
+                <Select
+                  className="field w-full text-xs"
+                  aria-label={tr('Runs on')}
+                  value={currentHost?.id ?? ''}
+                  onChange={hostVal => {
+                    const hostId = hostVal || undefined
+                    const place = hostId ? cityFor(plannerStack, hostId, node.place ?? plannerStack.scenario.place, []) : undefined
+                    commitStack(withNode(plannerStack, node.id, { host: hostId, place }))
+                  }}
+                  options={[
+                    { value: '', label: `${tr('Project default')}${plannerStack.scenario.host ? ` (${allHosts.find(h => h.id === plannerStack.scenario.host)?.name ?? ''})` : ''}` },
+                    ...hostOptions.map(h => ({ value: h.id, label: h.name }))
+                  ]}
+                />
+              </label>
+            ))}
             {availablePlaces.length > 0 && (
               <label className="block pt-1">
                 <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('City')}</span>
-                <select
+                <Select
                   className="field w-full text-xs"
+                  aria-label={tr('City')}
                   value={node.place ?? ''}
-                  onChange={e => commitStack(withNode(plannerStack, node.id, { place: e.target.value || undefined }))}
-                >
-                  <option value="">{tr('Default city')}</option>
-                  {availablePlaces.map(p => <option key={p.id} value={p.id}>{p.city}</option>)}
-                </select>
+                  onChange={place => commitStack(withNode(plannerStack, node.id, { place: place || undefined }))}
+                  options={[
+                    { value: '', label: tr('Default city') },
+                    ...availablePlaces.map(p => ({ value: p.id, label: p.city }))
+                  ]}
+                />
               </label>
             )}
             <div className="grid grid-cols-2 gap-2 pt-1">
@@ -337,7 +375,10 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                   type="number" min={0} placeholder={tr('Auto')}
                   className="field w-full text-xs tabular-nums"
                   value={node.perCore ?? ''}
-                  onChange={e => commitStack(withNode(plannerStack, node.id, { perCore: e.target.value ? Math.max(0.1, Number(e.target.value)) : undefined }))}
+                  onChange={e => {
+                    const n = Number(e.target.value)
+                    commitStack(withNode(plannerStack, node.id, { perCore: e.target.value && Number.isFinite(n) ? Math.max(0.1, n) : undefined }))
+                  }}
                 />
               </label>
               <label className="block">
@@ -346,7 +387,10 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                   type="number" min={0} step="0.1" placeholder={tr('Auto')}
                   className="field w-full text-xs tabular-nums"
                   value={node.work ?? ''}
-                  onChange={e => commitStack(withNode(plannerStack, node.id, { work: e.target.value ? Math.max(0, Number(e.target.value)) : undefined }))}
+                  onChange={e => {
+                    const n = Number(e.target.value)
+                    commitStack(withNode(plannerStack, node.id, { work: e.target.value && Number.isFinite(n) ? Math.max(0, n) : undefined }))
+                  }}
                 />
               </label>
             </div>
@@ -368,49 +412,83 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
               </label>
               <label className="block">
                 <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Where')}</span>
-                <select className="field w-full text-xs" value={node.place ?? WORLD} onChange={e => commitStack(withUser(plannerStack, node.id, { place: e.target.value }))}>
-                  <option value={WORLD}>{tr('All over the world')}</option>
-                  {PLACES.map(p => <option key={p.id} value={p.id}>{p.city}</option>)}
-                </select>
+                <Select
+                  className="field w-full text-xs"
+                  aria-label={tr('Where')}
+                  value={node.place ?? WORLD}
+                  onChange={place => commitStack(withUser(plannerStack, node.id, { place }))}
+                  options={[
+                    { value: WORLD, label: tr('All over the world') },
+                    ...PLACES.map(p => ({ value: p.id, label: p.city }))
+                  ]}
+                />
               </label>
               <label className="block">
                 <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Network')}</span>
-                <select className="field w-full text-xs" value={currentNets[0]?.ref ?? ''} onChange={e => commitStack(withNet(plannerStack, node.id, e.target.value || undefined))}>
-                  <option value="">{tr('None')}</option>
-                  {NETS.map(n => <option key={n.id} value={n.id}>{n.name}</option>)}
-                </select>
+                <Select
+                  className="field w-full text-xs"
+                  aria-label={tr('Network')}
+                  value={currentNets[0]?.ref ?? ''}
+                  onChange={net => commitStack(withNet(plannerStack, node.id, net || undefined))}
+                  options={[
+                    { value: '', label: tr('None') },
+                    ...NETS.map(n => ({ value: n.id, label: n.name }))
+                  ]}
+                />
               </label>
               <label className="block">
                 <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Device')}</span>
-                <select className="field w-full text-xs" value={node.device ?? ''} onChange={e => commitStack(withUser(plannerStack, node.id, { device: e.target.value as any || undefined }))}>
-                  <option value="">{tr('Default for network')}</option>
-                  {Object.entries(DEVICES).map(([id, d]) => <option key={id} value={id}>{d.label}</option>)}
-                </select>
+                <Select
+                  className="field w-full text-xs"
+                  aria-label={tr('Device')}
+                  value={node.device ?? ''}
+                  onChange={device => commitStack(withUser(plannerStack, node.id, { device: (device as any) || undefined }))}
+                  options={[
+                    { value: '', label: tr('Default for network') },
+                    ...Object.entries(DEVICES).map(([id, d]) => ({ value: id, label: d.label }))
+                  ]}
+                />
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
                   <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('API')}</span>
-                  <select className="field w-full text-xs" value={node.api ?? 'rest'} onChange={e => commitStack(withUser(plannerStack, node.id, { api: e.target.value as any }))}>
-                    {Object.values(APIS).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                  </select>
+                  <Select
+                    className="field w-full text-xs"
+                    aria-label={tr('API')}
+                    value={node.api ?? 'rest'}
+                    onChange={api => commitStack(withUser(plannerStack, node.id, { api: api as any }))}
+                    options={Object.values(APIS).map(a => ({ value: a.id, label: a.name }))}
+                  />
                 </label>
                 <label className="block">
                   <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('Live')}</span>
-                  <select className="field w-full text-xs" value={node.live ?? 'none'} onChange={e => commitStack(withUser(plannerStack, node.id, { live: e.target.value as any }))}>
-                    {Object.values(LIVES).map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
-                  </select>
+                  <Select
+                    className="field w-full text-xs"
+                    aria-label={tr('Live')}
+                    value={node.live ?? 'none'}
+                    onChange={live => commitStack(withUser(plannerStack, node.id, { live: live as any }))}
+                    options={Object.values(LIVES).map(l => ({ value: l.id, label: l.name }))}
+                  />
                 </label>
                 <label className="block">
                   <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('Format')}</span>
-                  <select className="field w-full text-xs" value={node.format ?? 'json'} onChange={e => commitStack(withUser(plannerStack, node.id, { format: e.target.value as any }))}>
-                    {Object.values(FORMATS).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
-                  </select>
+                  <Select
+                    className="field w-full text-xs"
+                    aria-label={tr('Format')}
+                    value={node.format ?? 'json'}
+                    onChange={format => commitStack(withUser(plannerStack, node.id, { format: format as any }))}
+                    options={Object.values(FORMATS).map(f => ({ value: f.id, label: f.name }))}
+                  />
                 </label>
                 <label className="block">
                   <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('HTTP')}</span>
-                  <select className="field w-full text-xs" value={node.http ?? 'h2'} onChange={e => commitStack(withUser(plannerStack, node.id, { http: e.target.value as any }))}>
-                    {Object.values(HTTPS).map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-                  </select>
+                  <Select
+                    className="field w-full text-xs"
+                    aria-label={tr('HTTP')}
+                    value={node.http ?? 'h2'}
+                    onChange={http => commitStack(withUser(plannerStack, node.id, { http: http as any }))}
+                    options={Object.values(HTTPS).map(h => ({ value: h.id, label: h.name }))}
+                  />
                 </label>
               </div>
             </div>
@@ -421,9 +499,13 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
           <div className="space-y-2 border-t border-surface-750 pt-3">
             <label className="block">
               <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Network type')}</span>
-              <select className="field w-full text-xs" value={node.ref} onChange={e => commitStack(withNode(plannerStack, node.id, { ref: e.target.value, mix: undefined }))}>
-                {NETS.map(n => <option key={n.id} value={n.id}>{n.name}</option>)}
-              </select>
+              <Select
+                className="field w-full text-xs"
+                aria-label={tr('Network type')}
+                value={node.ref}
+                onChange={ref => commitStack(withNode(plannerStack, node.id, { ref, mix: undefined }))}
+                options={NETS.map(n => ({ value: n.id, label: n.name }))}
+              />
             </label>
             {netById.get(node.ref)?.mbps ? <p className="text-xs text-zinc-400">{netById.get(node.ref)!.mbps} Mbps</p> : null}
           </div>
@@ -477,10 +559,16 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
               )}
               <label className="block">
                 <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('City')}</span>
-                <select className="field w-full text-xs" value={node.place ?? ''} onChange={e => commitStack(withNode(plannerStack, node.id, { place: e.target.value || undefined }))}>
-                  <option value="">{tr('Close to users')}</option>
-                  {PLACES.map(p => <option key={p.id} value={p.id}>{p.city}</option>)}
-                </select>
+                <Select
+                  className="field w-full text-xs"
+                  aria-label={tr('City')}
+                  value={node.place ?? ''}
+                  onChange={place => commitStack(withNode(plannerStack, node.id, { place: place || undefined }))}
+                  options={[
+                    { value: '', label: tr('Close to users') },
+                    ...PLACES.map(p => ({ value: p.id, label: p.city }))
+                  ]}
+                />
               </label>
             </div>
           )
@@ -533,7 +621,7 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
           <button type="button" className={`btn text-xs ${panel === 'estimate' ? 'btn-primary' : ''}`} onClick={() => { setSelectedId(null); setSelectedEdgeId(null); setPanel(panel === 'estimate' ? 'none' : 'estimate') }}>
             <Gauge className="w-3.5 h-3.5" /> {tr('Estimate')}
           </button>
-          <div className="relative">
+          <div ref={exportRef} className="relative">
             <button type="button" className="btn text-xs" onClick={() => setExportOpen(o => !o)}>
               <Download className="w-3.5 h-3.5" /> {tr('Export')}
             </button>
@@ -597,7 +685,7 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">{tr('Add part')}</h2>
                 <button type="button" className="p-1 text-zinc-400 hover:text-white" onClick={() => setPanel('none')} aria-label={tr('Close')}><X className="w-3.5 h-3.5" /></button>
               </div>
-              <div className="relative">
+              <div ref={exportRef} className="relative">
                 <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="search"
@@ -638,31 +726,36 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
             </div>
           )}
 
-          {panel === 'edge' && selectedEdge && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">{tr('Link')}</h2>
-                <button type="button" className="p-1 text-zinc-400 hover:text-white" onClick={() => { setSelectedEdgeId(null); setPanel('none') }} aria-label={tr('Close')}><X className="w-3.5 h-3.5" /></button>
+          {panel === 'edge' && selectedEdge && (() => {
+            const fromNode = plannerStack.nodes.find(n => n.id === selectedEdge.from)
+            const toNode = plannerStack.nodes.find(n => n.id === selectedEdge.to)
+            if (!fromNode || !toNode) return null
+            return (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">{tr('Link')}</h2>
+                  <button type="button" className="p-1 text-zinc-400 hover:text-white" onClick={() => { setSelectedEdgeId(null); setPanel('none') }} aria-label={tr('Close')}><X className="w-3.5 h-3.5" /></button>
+                </div>
+                <p className="text-xs text-zinc-300">
+                  {nodeName(fromNode)} → {nodeName(toNode)}
+                </p>
+                <label className="block">
+                  <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Calls per request')}</span>
+                  <input
+                    type="number" min={0} max={100} step="0.1" className="field w-full text-xs tabular-nums"
+                    value={selectedEdge.calls}
+                    onChange={e => commitStack({ ...plannerStack, edges: plannerStack.edges.map(edge => edge.id === selectedEdge.id ? { ...edge, calls: Math.max(0, Math.min(100, Number(e.target.value) || 0)) } : edge) })}
+                  />
+                </label>
+                <button
+                  type="button" className="btn w-full text-xs text-rose-300"
+                  onClick={() => { commitStack({ ...plannerStack, edges: plannerStack.edges.filter(edge => edge.id !== selectedEdge.id) }); setSelectedEdgeId(null); setPanel('none') }}
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> {tr('Remove link')}
+                </button>
               </div>
-              <p className="text-xs text-zinc-300">
-                {nodeName(plannerStack.nodes.find(n => n.id === selectedEdge.from)!)} → {nodeName(plannerStack.nodes.find(n => n.id === selectedEdge.to)!)}
-              </p>
-              <label className="block">
-                <span className="block text-xs font-semibold text-zinc-300 mb-1">{tr('Calls per request')}</span>
-                <input
-                  type="number" min={0} max={100} step="0.1" className="field w-full text-xs tabular-nums"
-                  value={selectedEdge.calls}
-                  onChange={e => commitStack({ ...plannerStack, edges: plannerStack.edges.map(edge => edge.id === selectedEdge.id ? { ...edge, calls: Math.max(0, Math.min(100, Number(e.target.value) || 0)) } : edge) })}
-                />
-              </label>
-              <button
-                type="button" className="btn w-full text-xs text-rose-300"
-                onClick={() => { commitStack({ ...plannerStack, edges: plannerStack.edges.filter(edge => edge.id !== selectedEdge.id) }); setSelectedEdgeId(null); setPanel('none') }}
-              >
-                <Trash2 className="w-3.5 h-3.5" /> {tr('Remove link')}
-              </button>
-            </div>
-          )}
+            )
+          })()}
 
           {panel === 'estimate' && (
             <div className="space-y-4">
@@ -702,15 +795,27 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
 
               <div className="border-t border-surface-750 pt-3 space-y-2">
                 <div className="text-xs font-semibold text-zinc-200">{tr('Stack hosting')}</div>
-                <select className="field w-full text-xs" value={plannerStack.scenario.host ?? ''} onChange={e => setStackHost(e.target.value || undefined)}>
-                  <option value="">{tr('Not chosen')}</option>
-                  {allHosts.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}
-                </select>
-                {plannerStack.scenario.host && hostById.get(plannerStack.scenario.host) && (
-                  <select className="field w-full text-xs" value={plannerStack.scenario.place ?? ''} onChange={e => commitStack({ ...plannerStack, scenario: { ...plannerStack.scenario, place: e.target.value || undefined } })}>
-                    <option value="">{tr('Default city')}</option>
-                    {PLACES.filter(p => offers(hostById.get(plannerStack.scenario.host!)!, p.id)).map(p => <option key={p.id} value={p.id}>{p.city}</option>)}
-                  </select>
+                <Select
+                  className="field w-full text-xs"
+                  aria-label={tr('Stack hosting')}
+                  value={plannerStack.scenario.host ?? ''}
+                  onChange={hostId => setStackHost(hostId || undefined)}
+                  options={[
+                    { value: '', label: tr('Not chosen') },
+                    ...stackHostOptions.map(h => ({ value: h.id, label: h.name }))
+                  ]}
+                />
+                {stackPlaces.length > 0 && (
+                  <Select
+                    className="field w-full text-xs"
+                    aria-label={tr('City')}
+                    value={plannerStack.scenario.place ?? ''}
+                    onChange={place => commitStack({ ...plannerStack, scenario: { ...plannerStack.scenario, place: place || undefined } })}
+                    options={[
+                      { value: '', label: tr('Default city') },
+                      ...stackPlaces.map(p => ({ value: p.id, label: p.city }))
+                    ]}
+                  />
                 )}
                 <button type="button" className="btn w-full text-xs" onClick={addCustomServer}>
                   <Plus className="w-3.5 h-3.5" /> {tr('Add custom server')}
@@ -727,10 +832,24 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                 <div className="text-xs font-semibold text-zinc-200">{tr('Goals')}</div>
                 <div className="grid grid-cols-2 gap-2">
                   <label className="block text-[11px] text-zinc-400">{tr('Max $/mo')}
-                    <input type="number" min={1} className="field w-full text-xs mt-0.5 tabular-nums" value={plannerStack.scenario.goals?.cost ?? ''} onChange={e => commitStack({ ...plannerStack, scenario: { ...plannerStack.scenario, goals: { ...plannerStack.scenario.goals, cost: e.target.value ? Number(e.target.value) : undefined } } })} />
+                    <input
+                      type="number" min={1} className="field w-full text-xs mt-0.5 tabular-nums"
+                      value={plannerStack.scenario.goals?.cost ?? ''}
+                      onChange={e => {
+                        const n = Number(e.target.value)
+                        commitStack({ ...plannerStack, scenario: { ...plannerStack.scenario, goals: { ...plannerStack.scenario.goals, cost: e.target.value && Number.isFinite(n) && n > 0 ? n : undefined } } })
+                      }}
+                    />
                   </label>
                   <label className="block text-[11px] text-zinc-400">{tr('Max p95 (ms)')}
-                    <input type="number" min={1} className="field w-full text-xs mt-0.5 tabular-nums" value={plannerStack.scenario.goals?.p95 ?? ''} onChange={e => commitStack({ ...plannerStack, scenario: { ...plannerStack.scenario, goals: { ...plannerStack.scenario.goals, p95: e.target.value ? Number(e.target.value) : undefined } } })} />
+                    <input
+                      type="number" min={1} className="field w-full text-xs mt-0.5 tabular-nums"
+                      value={plannerStack.scenario.goals?.p95 ?? ''}
+                      onChange={e => {
+                        const n = Number(e.target.value)
+                        commitStack({ ...plannerStack, scenario: { ...plannerStack.scenario, goals: { ...plannerStack.scenario.goals, p95: e.target.value && Number.isFinite(n) && n > 0 ? n : undefined } } })
+                      }}
+                    />
                   </label>
                 </div>
                 {goalChecks.map(g => (

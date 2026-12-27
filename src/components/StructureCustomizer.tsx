@@ -6,6 +6,7 @@ import { validateFolderName, validateRelativeProjectPath } from '../utils/pathVa
 import { PlanTree } from './PlanTree'
 import { ArchitectureIcon } from './ArchitectureIcon'
 import { useI18n, ARCH_PRESET_ZH, useTr } from '../i18n'
+import { Select } from './Select'
 
 const APP_ROLES: AppRole[] = ['frontend', 'backend', 'fullstack', 'worker', 'desktop-mobile', 'static-site', 'other']
 
@@ -303,15 +304,17 @@ export const StructureCustomizer: React.FC<StructureCustomizerProps> = ({ settin
               <label className="block text-xs font-semibold text-zinc-300 mb-1">
                 Database Isolation Pattern:
               </label>
-              <select
+              <Select
                 value={currentConfig.databaseIsolation}
-                onChange={(e) => handleUpdateField('databaseIsolation', e.target.value as any)}
-                className="w-full bg-surface-950 border border-surface-700 focus:border-zinc-400 rounded-lg px-2.5 py-1.5 text-[13px] text-white font-mono"
-              >
-                <option value="service-isolated">{tr("Database-per-Service (Isolated db/ folders)")}</option>
-                <option value="centralized">{tr("Centralized (All in infra/docker-compose)")}</option>
-                <option value="hybrid">{tr("Hybrid (Per-service data stores, shared caches and brokers)")}</option>
-              </select>
+                aria-label="Database Isolation Pattern"
+                onChange={value => handleUpdateField('databaseIsolation', value as any)}
+                className="w-full bg-surface-950 border border-surface-700 rounded-lg px-2.5 py-1.5 text-[13px] text-white font-mono"
+                options={[
+                  { value: 'service-isolated', label: tr('Database-per-Service (Isolated db/ folders)') },
+                  { value: 'centralized', label: tr('Centralized (All in infra/docker-compose)') },
+                  { value: 'hybrid', label: tr('Hybrid (Per-service data stores, shared caches and brokers)') }
+                ]}
+              />
             </div>
           </div>
 

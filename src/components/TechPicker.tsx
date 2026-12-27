@@ -10,6 +10,7 @@ import { createApps } from '../utils/addToStack'
 import { useI18n, useTr } from '../i18n'
 import { Dialog } from './ui'
 import { FileBrowser } from './FileBrowser'
+import { Select } from './Select'
 
 const CATALOG = TECH_CATALOG.filter((tech, index) => TECH_CATALOG.findIndex(item => item.id === tech.id) === index)
 
@@ -107,20 +108,36 @@ export const TechPicker: React.FC<{
               placeholder={t.searchTechPlaceholder} aria-label={t.searchTechPlaceholder} className="field w-full pl-9"
             />
           </label>
-          <select value={kind} onChange={event => setKind(event.target.value)} aria-label={tr('Type')} className="field">
-            {KINDS.map(item => <option key={item.id} value={item.id}>{tr(item.label)} ({byLanguage.filter(item.test).length})</option>)}
-          </select>
-          <select value={language} onChange={event => setLanguage(event.target.value)} aria-label={tr('Language')} className="field">
-            <option value="all">{tr('All languages')} ({byKind.length})</option>
-            {LANGUAGES.map(name => <option key={name} value={name}>{name} ({byKind.filter(tech => tech.language === name).length})</option>)}
-          </select>
+          <Select
+            value={kind}
+            onChange={setKind}
+            aria-label={tr('Type')}
+            className="field"
+            options={KINDS.map(item => ({ value: item.id, label: `${tr(item.label)} (${byLanguage.filter(item.test).length})` }))}
+          />
+          <Select
+            value={language}
+            onChange={setLanguage}
+            aria-label={tr('Language')}
+            className="field"
+            options={[
+              { value: 'all', label: `${tr('All languages')} (${byKind.length})` },
+              ...LANGUAGES.map(name => ({ value: name, label: `${name} (${byKind.filter(tech => tech.language === name).length})` }))
+            ]}
+          />
           <button type="button" aria-pressed={onlyFavourites} onClick={() => setOnlyFavourites(value => !value)} className={`btn ${onlyFavourites ? 'btn-primary' : ''}`}>
             <Star className={`w-4 h-4 ${onlyFavourites ? 'fill-current' : ''}`} /> {tr('Favourites')} ({favourites.length})
           </button>
-          <select value={flavor} onChange={event => setFlavor(event.target.value as LanguageFlavor)} aria-label={t.dialectLabel} className="field">
-            <option value="typescript">TypeScript</option>
-            <option value="javascript">JavaScript</option>
-          </select>
+          <Select
+            value={flavor}
+            onChange={value => setFlavor(value as LanguageFlavor)}
+            aria-label={t.dialectLabel}
+            className="field"
+            options={[
+              { value: 'typescript', label: 'TypeScript' },
+              { value: 'javascript', label: 'JavaScript' }
+            ]}
+          />
         </div>
 
         {shown.length === 0 ? (

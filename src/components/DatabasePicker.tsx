@@ -4,6 +4,7 @@ import { SelectedDatabase, DatabaseType, CartApp, DatabaseAdminUi } from '../typ
 import { DATABASE_CATALOG, MESSAGING_CATEGORIES, isPostgresFamily } from '../data/databases'
 import { getDatabaseAdminUiCommandName, getDatabaseAdminUiOption, getDatabaseAdminUiOptions } from '../data/databaseAdminUis'
 import { useI18n, DB_CATEGORY_ZH, DB_DESC_ZH, useTr } from '../i18n'
+import { Select } from './Select'
 
 interface DatabasePickerProps {
   databases: SelectedDatabase[]
@@ -351,18 +352,16 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                           <div className="flex items-center gap-1.5 text-xs">
                             <Box className="w-3 h-3 text-zinc-400 shrink-0" />
                             <span className="text-xs text-zinc-400 font-mono shrink-0">{tr("Scope:")}</span>
-                            <select
+                            <Select
                               value={inst.assignedAppId || 'global'}
-                              onChange={(e) => updateInstance(instKey, { assignedAppId: e.target.value })}
-                              className="bg-surface-900 border border-surface-700 rounded px-1.5 py-0.5 text-xs text-zinc-300 font-mono focus:border-zinc-400 flex-1 min-w-0 truncate"
-                            >
-                              <option value="global">{tr("Shared Infrastructure")}</option>
-                              {apps.map(app => (
-                                <option key={app.id} value={app.id}>
-                                  {app.folderName} ({app.techId})
-                                </option>
-                              ))}
-                            </select>
+                              aria-label={tr('Scope:')}
+                              onChange={value => updateInstance(instKey, { assignedAppId: value })}
+                              className="bg-surface-900 border border-surface-700 rounded px-1.5 py-0.5 text-xs text-zinc-300 font-mono flex-1 min-w-0"
+                              options={[
+                                { value: 'global', label: tr('Shared Infrastructure') },
+                                ...apps.map(app => ({ value: app.id, label: `${app.folderName} (${app.techId})` }))
+                              ]}
+                            />
                           </div>
 
                           {/* Host Port (if applicable) */}
@@ -399,21 +398,23 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                           {getDatabaseAdminUiOptions(inst.type).length > 0 && (
                             <div className="grid grid-cols-[1fr_auto] items-end gap-2 pt-1">
                               <label className="text-xs text-zinc-400">Database web UI
-                                <select
+                                <Select
                                   value={inst.adminUi || ''}
-                                  onChange={(e) => {
-                                    const adminUi = (e.target.value || undefined) as DatabaseAdminUi | undefined
+                                  aria-label="Database web UI"
+                                  onChange={value => {
+                                    const adminUi = (value || undefined) as DatabaseAdminUi | undefined
                                     const option = getDatabaseAdminUiOption(inst.type, adminUi)
                                     updateInstance(instKey, {
                                       adminUi,
                                       adminUiPort: option ? getNextFreePort(option.defaultPort) : undefined
                                     })
                                   }}
-                                  className="mt-1 w-full bg-surface-900 border border-surface-700 rounded px-2 py-1 text-xs text-white focus:border-zinc-400"
-                                >
-                                  <option value="">{tr("No admin UI")}</option>
-                                  {getDatabaseAdminUiOptions(inst.type).map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-                                </select>
+                                  className="mt-1 w-full bg-surface-900 border border-surface-700 rounded px-2 py-1 text-xs text-white"
+                                  options={[
+                                    { value: '', label: tr('No admin UI') },
+                                    ...getDatabaseAdminUiOptions(inst.type).map(option => ({ value: option.id, label: option.name }))
+                                  ]}
+                                />
                               </label>
                               {inst.adminUi && <label className="text-xs text-zinc-400">UI port
                                 <input
@@ -436,15 +437,17 @@ export const DatabasePicker: React.FC<DatabasePickerProps> = ({ databases, setDa
                               <label className="block text-xs font-semibold text-zinc-400 uppercase mb-1 flex items-center gap-1">
                                 <HardDrive className="w-3 h-3 text-zinc-400" /> Storage
                               </label>
-                              <select
+                              <Select
                                 value={inst.sqliteStorage || 'shared-volume'}
-                                onChange={(e) => updateInstance(instKey, { sqliteStorage: e.target.value as any })}
+                                aria-label="Storage"
+                                onChange={value => updateInstance(instKey, { sqliteStorage: value as any })}
                                 className="w-full bg-surface-900 border border-surface-650 rounded px-1.5 py-0.5 text-[13px] text-zinc-200 font-mono"
-                              >
-                                <option value="shared-volume">{tr("Shared volume (/infra/sqlite/data.db)")}</option>
-                                <option value="app-local">{tr("Local file within assigned service")}</option>
-                                <option value="litestream">{tr("Litestream continuous S3 backup")}</option>
-                              </select>
+                                options={[
+                                  { value: 'shared-volume', label: tr('Shared volume (/infra/sqlite/data.db)') },
+                                  { value: 'app-local', label: tr('Local file within assigned service') },
+                                  { value: 'litestream', label: tr('Litestream continuous S3 backup') }
+                                ]}
+                              />
                             </div>
                           )}
                         </div>

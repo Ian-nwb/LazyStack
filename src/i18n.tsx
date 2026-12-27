@@ -747,6 +747,7 @@ export const UI_ZH: Record<string, string> = {
   'Overview': '概览', 'Parts': '组件数', 'In this stack': '当前技术栈',
   'Click a part to inspect or edit it. Press Delete to remove, arrows to move, L to link, +/- to zoom.': '点击组件可查看或编辑。Delete 删除，方向键移动，L 连线，+/- 缩放。',
   'Copies': '副本数', 'Cores': '核心数', 'Cache hit rate': '缓存命中率', 'Runs on': '运行位置',
+  'Managed by its provider.': '由服务提供商托管运行。',
   'Project default': '项目默认', 'City': '城市', 'Default city': '默认城市',
   'req/s per core': '单核 req/s', 'Work (ms)': '耗时（ms）',
   'People per day': '日活用户', 'Where': '位置', 'All over the world': '全球',
