@@ -3,8 +3,8 @@
  * and are rough estimates, not measurements. The app says so wherever it shows them. Hosts are in hosts.ts, cities in
  * places.ts, and people, networks and conditions in environment.ts.
  */
-import { DATABASE_CATALOG } from '../../../src/data/databases'
-import { TECH_CATALOG } from '../../../src/data/frameworks'
+import { DATABASE_CATALOG } from '../../data/databases'
+import { TECH_CATALOG } from '../../data/frameworks'
 
 export const OS_MB = 300
 export const RAM_HEADROOM = 1.2

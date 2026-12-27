@@ -2,7 +2,7 @@
 
 LazyStack Pocket has a **Build** page. It shows your stack as parts and links on a canvas, lets you change it there, and tells you how much it can carry, how quickly it answers and what it costs. This is the plan to bring that page to the desktop app.
 
-**Status:** not started. The roadmap for everything else is [docs/ROADMAP.md](docs/ROADMAP.md).
+**Status:** Phase 1 done. Phases 2 to 6 not started. The roadmap for everything else is [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## The result
 
@@ -52,9 +52,9 @@ The **Diagram** page stays. It shows ports, networks and how Docker connects thi
 
 ## Phase 1: one engine
 
-- [ ] Move `engine`, `spread`, `journey`, `analysis`, `outlook` and `format` to `src/planner/`, with the data they read: `bench.json`, `databases`, `environment`, `frameworks`, `hosts`, `places`, `planning`, `protocols`, `runtimes` and `services`. Histories, guides and starters stay in Pocket.
-- [ ] Split `mobile/src/builder/store.ts`. What takes a stack and gives one back (`check`, `autoLink`, `arrange`, adding a part, networks, numbers of users) becomes `src/planner/model.ts`. The current stack, undo, notices and saving stay in Pocket.
-- [ ] Point Pocket's imports and `mobile/scripts/bench.mjs` to the new folder.
+- [x] Move `engine`, `spread`, `journey`, `analysis`, `outlook` and `format` to `src/planner/`, with the data they read: `bench.json`, `databases`, `environment`, `frameworks`, `hosts`, `places`, `planning`, `protocols`, `runtimes` and `services`. Histories, guides and starters stay in Pocket.
+- [x] Split `mobile/src/builder/store.ts`. What takes a stack and gives one back (`check`, `autoLink`, `arrange`, adding a part, networks, numbers of users) becomes `src/planner/model.ts`. The current stack, undo, notices and saving stay in Pocket.
+- [x] Point Pocket's imports and `mobile/scripts/bench.mjs` to the new folder.
 
 **Done when** Pocket looks and works as before, and `npm run mobile:test` passes with only its imports changed.
 

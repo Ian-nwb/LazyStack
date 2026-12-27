@@ -6,7 +6,7 @@
  * estimates for a small site, and so are some cities that no list covered. Providers change all of this often, so the app
  * calls every price rough. Uptime promises are the ones providers publish; read the conditions before you rely on one.
  */
-import { DATABASE_CATALOG } from '../../../src/data/databases'
+import { DATABASE_CATALOG } from '../../data/databases'
 import { PLACES, delay, placeById } from './places'
 
 export type HostKind = 'custom' | 'vps' | 'paas' | 'serverless' | 'containers' | 'metal' | 'self' | 'managed'

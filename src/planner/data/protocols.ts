@@ -3,7 +3,7 @@
  * data and a version of HTTP. The figures compare each with one plain REST request. They are rules of thumb; where
  * somebody measured one, `why` says who.
  */
-import { TECH_CATALOG } from '../../../src/data/frameworks'
+import { TECH_CATALOG } from '../../data/frameworks'
 
 export type ApiId = 'rest' | 'graphql' | 'grpc' | 'link'
 export type LiveId = 'none' | 'websocket' | 'socketio' | 'signalr' | 'sse' | 'subscriptions' | 'longpoll' | 'poll' | 'mqtt' | 'nats' | 'webrtc'

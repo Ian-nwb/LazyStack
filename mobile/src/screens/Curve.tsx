@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { BenchRow } from '../engine'
+import type { BenchRow } from '../../../src/planner/engine'
 import { nf, short } from '../ui'
 
 export interface Line { name: string; row: BenchRow }

@@ -1,11 +1,11 @@
 /** The library as numbered entries: what each is like in numbers, how it ranks, and what it is related to. Pure functions, no UI. */
 import { DB_KIND, ENTRIES, type Entry } from './catalog'
-import { DATABASE_NOTES } from './data/databases'
+import { DATABASE_NOTES } from '../../src/planner/data/databases'
 import { STORIES, type Story } from './data/dex'
-import { effortOf, nativeApp, pageWeight, serviceOf } from './data/planning'
+import { effortOf, nativeApp, pageWeight, serviceOf } from '../../src/planner/data/planning'
 import releases from './data/releases.json'
-import { BENCH, dbById, proxyById, roleOf, runtimeOf, techById, techSpeed, type Basis } from './engine'
-import { short } from './format'
+import { BENCH, dbById, proxyById, roleOf, runtimeOf, techById, techSpeed, type Basis } from '../../src/planner/engine'
+import { short } from '../../src/planner/format'
 
 /** `of` says what the version belongs to when that is not the entry itself, such as Kotlin. */
 export interface Release { v: string; at: string; licence?: string; of?: string }

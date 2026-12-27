@@ -7,8 +7,8 @@
  * them counts too, and so does the network the users are on. Each group of users has its own way to talk, so a request
  * can be one row over REST or a whole screen over GraphQL. p50, p95 and p99 come from every way a request can go.
  */
-import { TECH_CATALOG } from '../../src/data/frameworks'
-import { DATABASE_CATALOG } from '../../src/data/databases'
+import { TECH_CATALOG } from '../data/frameworks'
+import { DATABASE_CATALOG } from '../data/databases'
 import bench from './data/bench.json'
 import { DATABASE_NOTES, PROXIES } from './data/databases'
 import { FRAMEWORK_NOTES } from './data/frameworks'

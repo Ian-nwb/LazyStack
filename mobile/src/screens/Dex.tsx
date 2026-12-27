@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Minus } from 'lucide-react'
 import type { Entry } from '../catalog'
 import { age, family, month, numberOf, ordinal, rank, releaseOf, stats, storyOf, turn, types } from '../dex'
-import { BENCH } from '../engine'
+import { BENCH } from '../../../src/planner/engine'
 import { BasisTag, Logo, short } from '../ui'
 
 export type DexTab = 'about' | 'stats' | 'tips' | 'start'

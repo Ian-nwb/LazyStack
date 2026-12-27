@@ -2,8 +2,8 @@ import { ARCHITECTURE_PRESETS } from '../../src/data/structurePresets'
 import { DATABASE_CATALOG } from '../../src/data/databases'
 import { TECH_CATALOG } from '../../src/data/frameworks'
 import { TESTING_TOOLS } from '../../src/data/testingTools'
-import { PROXIES } from './data/databases'
-import { BENCH } from './engine'
+import { PROXIES } from '../../src/planner/data/databases'
+import { BENCH } from '../../src/planner/engine'
 
 export type Shelf = 'backend' | 'fullstack' | 'frontend' | 'device' | 'worker' | 'database' | 'cache' | 'service' | 'proxy' | 'layout' | 'test'
 export interface Entry { id: string; kind: 'tech' | 'db' | 'proxy' | 'layout' | 'test'; shelf: Shelf; name: string; sub: string; text: string; href: string; rps?: number }

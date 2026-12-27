@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Check, ChevronRight, Plus, Rocket, Trash2 } from 'lucide-react'
-import { dollars, groups } from '../analysis'
+import { dollars, groups } from '../../../src/planner/analysis'
 import { addServer, cityFor, commit, endMerge, patchHardware, patchNode, patchScenario, patchServer, removeServer, setHost, setPlace } from '../builder/store'
-import { CPU_GENERATIONS, EDGE_MS, HOSTS, HOST_KINDS, hostById, ownHost, placesFor, priceAt, away, type Audience, type Hardware, type Host, type HostKind } from '../data/hosts'
-import { PLACES, WORLD, cityOf, countryOf } from '../data/places'
-import { audienceOf, evaluate, findHost, hardwareOf, nodeName, placeOf, roleOf, runsSomewhere, type Result, type Stack, type StackNode } from '../engine'
-import { offers } from '../outlook'
+import { CPU_GENERATIONS, EDGE_MS, HOSTS, HOST_KINDS, hostById, ownHost, placesFor, priceAt, away, type Audience, type Hardware, type Host, type HostKind } from '../../../src/planner/data/hosts'
+import { PLACES, WORLD, cityOf, countryOf } from '../../../src/planner/data/places'
+import { audienceOf, evaluate, findHost, hardwareOf, nodeName, placeOf, roleOf, runsSomewhere, type Result, type Stack, type StackNode } from '../../../src/planner/engine'
+import { offers } from '../../../src/planner/outlook'
 import { Bar, Field, H, HostLogo, NumberField, Sheet, SizeField, Stepper, time } from '../ui'
 
 const CORES = [1, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512]

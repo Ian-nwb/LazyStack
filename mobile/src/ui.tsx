@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Activity, Bot, Box, Boxes, Brain, Building2, Cable, Check, CircleAlert, Clock, Cloud, CloudLightning, CloudOff, Coffee, Coins, Copy, CreditCard, Database, FlaskConical, Globe, GraduationCap, HardDrive, HardHat, House, KeyRound, Layers, Lock, Megaphone, MessageSquare, Minus, Moon, Network, Plug, Plus, Radio, RadioTower, Rocket, SatelliteDish, Search, Server, ServerCog, Shield, ShieldAlert, Shuffle, Signal, SignalLow, Smartphone, Split, Sprout, TrendingUp, TriangleAlert, Unplug, UserCog, Users, Waypoints, Wifi, Wrench, X, Zap, ZapOff, type LucideIcon } from 'lucide-react'
 import logos from './data/logos.json'
-import type { Basis, NodeKind } from './engine'
-import { dbById } from './engine'
-import { conditionById, groupById, netById, type Icon } from './data/environment'
-import type { Host } from './data/hosts'
-import { serviceById, type ServiceGroup } from './data/services'
+import type { Basis, NodeKind } from '../../src/planner/engine'
+import { dbById } from '../../src/planner/engine'
+import { conditionById, groupById, netById, type Icon } from '../../src/planner/data/environment'
+import type { Host } from '../../src/planner/data/hosts'
+import { serviceById, type ServiceGroup } from '../../src/planner/data/services'
 
-export { brief, nf, percent, rate, short, time } from './format'
-import { nf } from './format'
+export { brief, nf, percent, rate, short, time } from '../../src/planner/format'
+import { nf } from '../../src/planner/format'
 
 const LOGOS = logos as Record<string, string>
 const DB_ICON: Record<string, LucideIcon> = { cache: Zap, 'message-broker': Waypoints, search: Search, storage: HardDrive, vector: Brain, ai: Brain, auth: Shield, devtools: Wrench, observability: Layers, workflow: Split, baas: Cloud, 'cloud-db': Cloud }

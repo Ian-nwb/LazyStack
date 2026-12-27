@@ -1,5 +1,5 @@
 /**
- * Rebuilds mobile/src/data/bench.json from TechEmpower's published results.
+ * Rebuilds src/planner/data/bench.json from TechEmpower's published results.
  *   node mobile/scripts/bench.mjs [path-to-ph.json]
  * Only measured values are written. A framework that failed or was not entered gets no row.
  */
@@ -53,6 +53,6 @@ for (const [name, label] of [['postgres', 'Postgres'], ['mysql', 'MySQL'], ['mon
   databases[name] = { label, entries: entries.length, reads: top('db'), page: top('fortune'), updates20: last('update') }
 }
 const out = { round: 23, date: new Date(run.startTime).toISOString().slice(0, 10), cores: 56, source: 'https://www.techempower.com/benchmarks/#section=data-r23', rows, databases }
-await writeFile(new URL('../src/data/bench.json', import.meta.url), JSON.stringify(out) + '\n')
+await writeFile(new URL('../../src/planner/data/bench.json', import.meta.url), JSON.stringify(out) + '\n')
 console.log(`${Object.keys(rows).length} frameworks`, JSON.stringify(databases, null, 1))
 for (const [id, r] of Object.entries(rows)) console.log(id, r.json, r.db, r.html, r.queries, r.updates, r.dbName, r.curve.map(p => `${p.c}:${p.rps}@${p.ms}${p.bad ? '!' + p.bad : ''}`).join(' '))

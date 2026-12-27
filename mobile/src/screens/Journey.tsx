@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { crowds, habitsOf, nodeName, type Percentiles, type Result, type Stack } from '../engine'
-import { PHASES, journey, sumOf, type Phase, type Step } from '../journey'
+import { crowds, habitsOf, nodeName, type Percentiles, type Result, type Stack } from '../../../src/planner/engine'
+import { PHASES, journey, sumOf, type Phase, type Step } from '../../../src/planner/journey'
 import { Segments, time } from '../ui'
 
 /** p50, p95 and p99 of one or more things, side by side. */
