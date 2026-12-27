@@ -1,5 +1,5 @@
 /* Shared canvas styles for both Pocket and the desktop app. */
-.canvas { position: relative; overflow: hidden; touch-action: none; background-color: var(--surface-950); background-image: radial-gradient(var(--surface-750) 1px, transparent 1px); user-select: none; -webkit-user-select: none; }
+.canvas { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; background-color: var(--surface-950); background-image: radial-gradient(var(--surface-750) 1px, transparent 1px); user-select: none; -webkit-user-select: none; }
 .node { position: absolute; display: flex; align-items: center; gap: 0.5rem; width: 9.25rem; height: 3.5rem; padding: 0 0.625rem; border: 1px solid var(--surface-650); border-radius: 0.75rem; background: var(--surface-850); color: var(--text-primary); text-align: left; touch-action: none; cursor: grab; }
 .node[data-selected="true"] { border-color: var(--color-white); box-shadow: 0 0 0 1px var(--color-white); }
 .node[data-hot="warm"] { border-color: var(--color-amber-400); }
