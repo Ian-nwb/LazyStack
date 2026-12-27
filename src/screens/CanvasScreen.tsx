@@ -54,6 +54,46 @@ function downloadFile(filename: string, content: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+async function svgToPngBlob(svg: string): Promise<Blob> {
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }))
+  try {
+    const img = new Image()
+    img.decoding = 'async'
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve()
+      img.onerror = () => reject(new Error('Could not render SVG'))
+      img.src = url
+    })
+    const width = Math.max(1, img.naturalWidth || Number(svg.match(/\bwidth="([\d.]+)"/)?.[1]) || 800)
+    const height = Math.max(1, img.naturalHeight || Number(svg.match(/\bheight="([\d.]+)"/)?.[1]) || 600)
+    const scale = Math.max(1, Math.min(2, 4096 / Math.max(width, height)))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(width * scale)
+    canvas.height = Math.round(height * scale)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Could not create canvas')
+    ctx.fillStyle = '#fafafa'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.scale(scale, scale)
+    ctx.drawImage(img, 0, 0, width, height)
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Could not encode PNG'))), 'image/png')
+    })
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+async function downloadPng(filename: string, svg: string) {
+  const blob = await svgToPngBlob(svg)
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 function stepUp(value: number, max: number) {
   return Math.min(max, value < 4 ? value + 1 : value + 2 ** Math.floor(Math.log2(value) - 1))
 }
@@ -645,6 +685,22 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
               <div className="absolute right-0 top-full mt-1 z-30 w-48 rounded-lg border border-surface-650 bg-surface-900 py-1 shadow-xl">
                 <button type="button" className="w-full px-3 py-1.5 text-left text-xs hover:bg-surface-800" onClick={() => { setExportOpen(false); downloadFile(`${projectTitle}-report.md`, markdown(plannerStack, result, projectTitle), 'text/markdown') }}>
                   {tr('Report (Markdown)')}
+                </button>
+                <button type="button" className="w-full px-3 py-1.5 text-left text-xs hover:bg-surface-800" onClick={() => { setExportOpen(false); void downloadPng(`${projectTitle}-canvas.png`, diagram(plannerStack, result)).catch(() => onNotice?.(tr('Could not export PNG.'))) }}>
+                  {tr('Picture (PNG)')}
+                </button>
+                <button type="button" className="w-full px-3 py-1.5 text-left text-xs hover:bg-surface-800" onClick={() => {
+                  setExportOpen(false)
+                  if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+                    onNotice?.(tr('Could not copy image.'))
+                    return
+                  }
+                  const png = svgToPngBlob(diagram(plannerStack, result))
+                  void navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+                    .then(() => onNotice?.(tr('Image copied.')))
+                    .catch(() => onNotice?.(tr('Could not copy image.')))
+                }}>
+                  {tr('Copy image (PNG)')}
                 </button>
                 <button type="button" className="w-full px-3 py-1.5 text-left text-xs hover:bg-surface-800" onClick={() => { setExportOpen(false); downloadFile(`${projectTitle}-canvas.svg`, diagram(plannerStack, result), 'image/svg+xml') }}>
                   {tr('Picture (SVG)')}

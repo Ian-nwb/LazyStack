@@ -52,6 +52,9 @@ const escape = (text: string) => text.replace(/[&<>"']/g, char => `&#${char.char
 const cut = (text: string, length: number) => (text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text)
 /** The picture on the canvas as a file of its own, in light colours for documents. */
 export function diagram(stack: Stack, result: Result): string {
+  if (!stack.nodes.length) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" width="400" height="120" font-family="system-ui, sans-serif"><rect width="100%" height="100%" fill="#fafafa"/></svg>\n`
+  }
   const pad = 28
   const [w, h] = [NODE_W + 20, NODE_H]
   const [xs, ys] = [stack.nodes.map(node => node.x * 1.14), stack.nodes.map(node => node.y)]
