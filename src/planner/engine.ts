@@ -253,6 +253,7 @@ function hop(stack: Stack, from: StackNode, to: StackNode): number {
 /** What a part runs on, and the company behind it. */
 function homeOf(stack: Stack, node: StackNode): { id?: string; by?: string } {
   if (node.kind === 'svc') { const service = serviceById.get(node.ref); return { id: node.ref, by: service?.by ?? node.ref } }
+  if (node.kind === 'db' && serviceOf(node.ref).managed) return { id: node.ref, by: node.ref }
   const host = hostOf(stack, node)
   return { id: host?.id, by: host?.by ?? host?.id }
 }

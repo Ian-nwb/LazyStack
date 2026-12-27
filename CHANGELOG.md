@@ -5,6 +5,17 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.3.3] - 2026-12-27
+
+### Added
+- **Canvas Add part category filter**: added category filter chips with counts (`All`, `Apps`, `Databases`, `Gateways`, `Services`, `Users`, `Networks`, `Conditions`) alongside search, removed the 80-item cap so non-framework parts are always discoverable, and added an empty state with a `Clear filter` button.
+- **Canvas Estimate breakdown**: added per-group `p50 / p95 / p99` timings and a **First visit** vs **Repeat request** breakdown in **Step by step** so first-visit DNS/TCP/TLS overhead is clearly visible.
+
+### Fixed
+- **Managed database network hop latency**: updated `homeOf()` in `src/planner/engine.ts` so provider-managed catalog databases (`neon`, `supabase`, `firebase`, `convex`, `planetscale`, `turso`, `upstash`) are treated as external providers — adding `OTHER_HOST_MS` (24 ms) when their city is unset and `OTHER_PROVIDER_MS` (1.5 ms) when sharing a city with another host instead of pretending calls stay on the same machine (`0.5 ms`).
+- **Canvas client app inspector**: hid server-only `Copies`, `Cores`, `req/s per core`, and `Work (ms)` controls for browser/client apps (such as React/Vite) and showed a clear note that they run on the user's device.
+- **Canvas Export menu ref**: removed a duplicate `ref={exportRef}` accidentally placed on the **Add part** search wrapper so outside-click dismissal always targets the **Export** menu.
+
 ## [5.3.2] - 2026-12-27
 
 ### Fixed

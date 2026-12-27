@@ -86,17 +86,20 @@ const BasisBadge: React.FC<{ basis?: Basis; tr: (s: string) => string }> = ({ ba
   )
 }
 
-interface CatalogEntry { id: string; kind: NodeKind; ref: string; name: string; group: string }
+const PART_GROUPS = ['all', 'Apps', 'Databases', 'Gateways', 'Services', 'Users', 'Networks', 'Conditions'] as const
+type PartGroup = typeof PART_GROUPS[number]
+
+interface CatalogEntry { id: string; kind: NodeKind; ref: string; name: string; group: Exclude<PartGroup, 'all'> }
 
 function buildCatalog(): CatalogEntry[] {
   return [
-    ...TECH_CATALOG.map(t => ({ id: `tech:${t.id}`, kind: 'tech' as const, ref: t.id, name: t.name, group: 'Apps' })),
-    ...DATABASE_CATALOG.map(d => ({ id: `db:${d.id}`, kind: 'db' as const, ref: d.id, name: d.name, group: 'Databases' })),
-    ...PROXIES.map(p => ({ id: `proxy:${p.id}`, kind: 'proxy' as const, ref: p.id, name: p.name, group: 'Gateways' })),
-    ...SERVICES.map(s => ({ id: `svc:${s.id}`, kind: 'svc' as const, ref: s.id, name: s.name, group: 'Services' })),
-    ...GROUPS.map(g => ({ id: `users:${g.id}`, kind: 'users' as const, ref: g.id, name: g.name, group: 'Users' })),
-    ...NETS.map(n => ({ id: `net:${n.id}`, kind: 'net' as const, ref: n.id, name: n.name, group: 'Networks' })),
-    ...CONDITIONS.map(c => ({ id: `env:${c.id}`, kind: 'env' as const, ref: c.id, name: c.name, group: 'Conditions' }))
+    ...TECH_CATALOG.map(t => ({ id: `tech:${t.id}`, kind: 'tech' as const, ref: t.id, name: t.name, group: 'Apps' as const })),
+    ...DATABASE_CATALOG.map(d => ({ id: `db:${d.id}`, kind: 'db' as const, ref: d.id, name: d.name, group: 'Databases' as const })),
+    ...PROXIES.map(p => ({ id: `proxy:${p.id}`, kind: 'proxy' as const, ref: p.id, name: p.name, group: 'Gateways' as const })),
+    ...SERVICES.map(s => ({ id: `svc:${s.id}`, kind: 'svc' as const, ref: s.id, name: s.name, group: 'Services' as const })),
+    ...GROUPS.map(g => ({ id: `users:${g.id}`, kind: 'users' as const, ref: g.id, name: g.name, group: 'Users' as const })),
+    ...NETS.map(n => ({ id: `net:${n.id}`, kind: 'net' as const, ref: n.id, name: n.name, group: 'Networks' as const })),
+    ...CONDITIONS.map(c => ({ id: `env:${c.id}`, kind: 'env' as const, ref: c.id, name: c.name, group: 'Conditions' as const }))
   ]
 }
 
@@ -110,6 +113,7 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
   const [panel, setPanel] = useState<PanelMode>('none')
   const [partQuery, setPartQuery] = useState('')
+  const [partGroup, setPartGroup] = useState<PartGroup>('all')
   const [warnings, setWarnings] = useState<string[]>([])
   const [exportOpen, setExportOpen] = useState(false)
   const exportRef = useRef<HTMLDivElement>(null)
@@ -157,11 +161,19 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
   const journeyFirst = useMemo(() => (panel === 'estimate' && result.connected ? journey(plannerStack, result, undefined, true) : []), [panel, plannerStack, result])
 
   const catalog = useMemo(buildCatalog, [])
+  const partCounts = useMemo(() => {
+    const counts: Record<PartGroup, number> = { all: catalog.length, Apps: 0, Databases: 0, Gateways: 0, Services: 0, Users: 0, Networks: 0, Conditions: 0 }
+    for (const item of catalog) counts[item.group]++
+    return counts
+  }, [catalog])
   const filteredParts = useMemo(() => {
     const q = partQuery.trim().toLowerCase()
-    if (!q) return catalog
-    return catalog.filter(item => item.name.toLowerCase().includes(q) || item.group.toLowerCase().includes(q) || item.ref.toLowerCase().includes(q))
-  }, [catalog, partQuery])
+    return catalog.filter(item => {
+      if (partGroup !== 'all' && item.group !== partGroup) return false
+      if (!q) return true
+      return item.name.toLowerCase().includes(q) || item.group.toLowerCase().includes(q) || item.ref.toLowerCase().includes(q)
+    })
+  }, [catalog, partGroup, partQuery])
 
   const commitStack = (nextRaw: Stack, nextSelected?: string | null) => {
     const next = settle(nextRaw)
@@ -313,7 +325,9 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
 
         {!outside && (
           <div className="space-y-2 border-t border-surface-750 pt-3">
-            {!isServerless(plannerStack, node) && (
+            {role === 'client' ? (
+              <p className="text-[11px] leading-relaxed text-zinc-400">{tr("Runs on the user's device; adds no server load.")}</p>
+            ) : !isServerless(plannerStack, node) && (
               <>
                 <StepperRow label={tr('Copies')} value={node.copies} onChange={copies => commitStack(withNode(plannerStack, node.id, { copies }))} />
                 <StepperRow label={tr('Cores')} value={node.cores} max={256} onChange={cores => commitStack(withNode(plannerStack, node.id, { cores }))} />
@@ -368,32 +382,34 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                 />
               </label>
             )}
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <label className="block">
-                <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('req/s per core')}</span>
-                <input
-                  type="number" min={0} placeholder={tr('Auto')}
-                  className="field w-full text-xs tabular-nums"
-                  value={node.perCore ?? ''}
-                  onChange={e => {
-                    const n = Number(e.target.value)
-                    commitStack(withNode(plannerStack, node.id, { perCore: e.target.value && Number.isFinite(n) ? Math.max(0.1, n) : undefined }))
-                  }}
-                />
-              </label>
-              <label className="block">
-                <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('Work (ms)')}</span>
-                <input
-                  type="number" min={0} step="0.1" placeholder={tr('Auto')}
-                  className="field w-full text-xs tabular-nums"
-                  value={node.work ?? ''}
-                  onChange={e => {
-                    const n = Number(e.target.value)
-                    commitStack(withNode(plannerStack, node.id, { work: e.target.value && Number.isFinite(n) ? Math.max(0, n) : undefined }))
-                  }}
-                />
-              </label>
-            </div>
+            {role !== 'client' && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <label className="block">
+                  <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('req/s per core')}</span>
+                  <input
+                    type="number" min={0} placeholder={tr('Auto')}
+                    className="field w-full text-xs tabular-nums"
+                    value={node.perCore ?? ''}
+                    onChange={e => {
+                      const n = Number(e.target.value)
+                      commitStack(withNode(plannerStack, node.id, { perCore: e.target.value && Number.isFinite(n) ? Math.max(0.1, n) : undefined }))
+                    }}
+                  />
+                </label>
+                <label className="block">
+                  <span className="block text-[11px] font-semibold text-zinc-400 mb-1">{tr('Work (ms)')}</span>
+                  <input
+                    type="number" min={0} step="0.1" placeholder={tr('Auto')}
+                    className="field w-full text-xs tabular-nums"
+                    value={node.work ?? ''}
+                    onChange={e => {
+                      const n = Number(e.target.value)
+                      commitStack(withNode(plannerStack, node.id, { work: e.target.value && Number.isFinite(n) ? Math.max(0, n) : undefined }))
+                    }}
+                  />
+                </label>
+              </div>
+            )}
           </div>
         )}
 
@@ -685,7 +701,7 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                 <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">{tr('Add part')}</h2>
                 <button type="button" className="p-1 text-zinc-400 hover:text-white" onClick={() => setPanel('none')} aria-label={tr('Close')}><X className="w-3.5 h-3.5" /></button>
               </div>
-              <div ref={exportRef} className="relative">
+              <div className="relative">
                 <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
                 <input
                   type="search"
@@ -696,9 +712,29 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                   onChange={e => setPartQuery(e.target.value)}
                 />
               </div>
+              <div className="flex flex-wrap gap-1" role="group" aria-label={tr('Filter parts')}>
+                {PART_GROUPS.map(group => {
+                  const active = partGroup === group
+                  return (
+                    <button
+                      key={group}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setPartGroup(group)}
+                      className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition ${
+                        active
+                          ? 'border-zinc-100 bg-zinc-100 text-surface-950 font-semibold'
+                          : 'border-surface-650 bg-surface-950 text-zinc-300 hover:border-surface-600 hover:text-white'
+                      }`}
+                    >
+                      {tr(group === 'all' ? 'All' : group)} <span className={active ? 'opacity-70' : 'text-zinc-500'}>{partCounts[group]}</span>
+                    </button>
+                  )
+                })}
+              </div>
               <p className="text-[11px] text-zinc-400">{tr('Click a part to add it, or drag it onto the canvas.')}</p>
               <div className="space-y-1 max-h-[55vh] overflow-y-auto pr-1">
-                {filteredParts.slice(0, 80).map(item => (
+                {filteredParts.map(item => (
                   <button
                     key={item.id}
                     type="button"
@@ -712,6 +748,14 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                     <span className="text-[10px] text-zinc-500 shrink-0">{tr(item.group)}</span>
                   </button>
                 ))}
+                {filteredParts.length === 0 && (
+                  <div className="py-6 text-center text-xs text-zinc-400 space-y-2">
+                    <p>{tr('No matching parts.')}</p>
+                    <button type="button" className="btn text-xs" onClick={() => { setPartQuery(''); setPartGroup('all') }}>
+                      {tr('Clear filter')}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -860,15 +904,43 @@ export const CanvasScreen: React.FC<Props> = ({ settings, onChange, onNotice }) 
                 ))}
               </div>
 
+              {Object.keys(result.people).length > 1 && (
+                <div className="border-t border-surface-750 pt-3 space-y-1 text-xs">
+                  <div className="font-semibold text-zinc-200">{tr('Per group')}</div>
+                  {Object.entries(result.people).map(([id, timing]) => {
+                    const userNode = plannerStack.nodes.find(n => n.id === id)
+                    return (
+                      <div key={id} className="flex justify-between gap-2 text-[11px] text-zinc-400">
+                        <span className="truncate">{userNode ? nodeName(userNode) : id}</span>
+                        <span className="tabular-nums text-zinc-200 shrink-0">{time(timing.p50)} / {time(timing.p95)} / {time(timing.p99)}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+
               {journeyLater.some(s => s.ms > 0) && (
                 <div className="border-t border-surface-750 pt-3 space-y-1">
-                  <div className="text-xs font-semibold text-zinc-200">{tr('Step by step')}</div>
-                  {journeyLater.map((step, i) => (step.ms || journeyFirst[i]?.ms) ? (
-                    <div key={step.id} className="flex justify-between text-[11px] text-zinc-400">
-                      <span className="truncate">{step.name}</span>
-                      <span className="tabular-nums text-zinc-200">{step.ms ? time(step.ms) : '—'}</span>
-                    </div>
-                  ) : null)}
+                  <div className="flex items-center justify-between text-xs font-semibold text-zinc-200">
+                    <span>{tr('Step by step')}</span>
+                    <span className="text-[10px] font-normal text-zinc-400 tabular-nums">{tr('Repeat request')}</span>
+                  </div>
+                  {journeyLater.map((step, i) => {
+                    const firstMs = journeyFirst[i]?.ms ?? 0
+                    if (!step.ms && !firstMs) return null
+                    return (
+                      <div key={step.id} className="flex justify-between gap-2 text-[11px] text-zinc-400">
+                        <span className="truncate">{step.name}</span>
+                        <span className="tabular-nums text-zinc-200 shrink-0">
+                          {step.ms ? time(step.ms) : `${tr('First visit')}: ${time(firstMs)}`}
+                        </span>
+                      </div>
+                    )
+                  })}
+                  <div className="flex justify-between text-[11px] pt-1 border-t border-surface-800 text-zinc-300 font-semibold">
+                    <span>{tr('First visit')}</span>
+                    <span className="tabular-nums">{time(journeyFirst.reduce((sum, s) => sum + s.ms, 0))}</span>
+                  </div>
                 </div>
               )}
 
