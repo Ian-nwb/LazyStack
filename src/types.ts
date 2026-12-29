@@ -246,6 +246,25 @@ export interface ProxyConfig {
   httpPort: number
 }
 
+export interface ScaffoldExtras {
+  /** Terraform / OpenTofu AWS ECS configs (infra/terraform/) */
+  terraform?: boolean
+  /** Kubernetes manifests and Helm chart (infra/k8s/, infra/helm/) */
+  kubernetes?: boolean
+  /** Fly.io (fly.toml) and Render (render.yaml) configs */
+  paas?: boolean
+  /** GitHub Actions (.github/workflows/) and GitLab CI (.gitlab-ci.yml) */
+  ci?: boolean
+  /** Devcontainer, mise.toml, lefthook.yml, renovate.json, .editorconfig */
+  devTooling?: boolean
+  /** VS Code workspace settings, launch configs, and extension recommendations (.vscode/) */
+  vscode?: boolean
+  /** Root healthcheck script (tests/healthcheck.sh) */
+  healthcheck?: boolean
+  /** Generated architecture and hosting docs (docs/architecture.md, docs/hosting.md) */
+  docs?: boolean
+}
+
 export interface ProjectSettings {
   projectName: string
   parentDir: string
@@ -256,6 +275,8 @@ export interface ProjectSettings {
   structureConfig?: FolderStructureConfig
   /** Whether to generate optional root JS workspace integration files. Defaults on for older blueprints. */
   useUnifiedWorkspace?: boolean
+  /** Optional extra files to include (Terraform, K8s/Helm, PaaS, CI/CD, dev tooling, VS Code, healthcheck, docs). Omitted keys default to true. */
+  extras?: ScaffoldExtras
   includeAdminGui?: boolean
   includeSharedPackage?: boolean
   /** Optional planner overlay (users, hosts, cities, positions, goals). Holds no secrets or variable values. */

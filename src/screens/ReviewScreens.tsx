@@ -1,11 +1,12 @@
 import React, { useDeferredValue, useMemo, useState } from 'react'
-import type { ProjectSettings } from '../types'
+import type { ProjectSettings, ScaffoldExtras } from '../types'
 import { planScaffold } from '../../electron/scaffolding/plan'
 import { createDatabaseCredentials } from '../../electron/scaffolding/templates/meta'
 import { DATABASE_CATALOG } from '../data/databases'
 import { resolveStructurePaths } from '../data/structurePresets'
 import { BlueprintMarkdownExport, NetworkTopologyDiagram, ServiceDiagram } from '../components/BlueprintDiagrams'
 import { FileBrowser } from '../components/FileBrowser'
+import { ScaffoldExtrasBar } from '../components/ScaffoldExtrasPanel'
 import { Notice, Page } from '../components/ui'
 import { useTr } from '../i18n'
 
@@ -15,7 +16,7 @@ const NothingYet: React.FC = () => {
 }
 
 /** Every file the generator will write, computed by the generator's own planner. */
-export const FilesScreen: React.FC<{ settings: ProjectSettings }> = ({ settings }) => {
+export const FilesScreen: React.FC<{ settings: ProjectSettings; onChangeExtras?: (extras: ScaffoldExtras | undefined) => void }> = ({ settings, onChangeExtras }) => {
   const tr = useTr()
   const stack = useDeferredValue(settings)
   const plan = useMemo(() => {
@@ -40,6 +41,7 @@ export const FilesScreen: React.FC<{ settings: ProjectSettings }> = ({ settings 
   ]
   return (
     <Page fill title={tr('Files')} lead={plan && !plan.error ? tr(`All ${Object.keys(plan.files).length} files as they will be written. Passwords shown here are examples; real ones are made when you generate.`) : undefined}>
+      {onChangeExtras && plan && !plan.error && <ScaffoldExtrasBar extras={settings.extras} onChange={onChangeExtras} />}
       {!plan ? <NothingYet /> : plan.error ? <Notice tone="error">{tr('The files cannot be shown until the stack is valid.')} {plan.error}</Notice> : <FileBrowser files={plan.files} shortcuts={shortcuts} />}
     </Page>
   )

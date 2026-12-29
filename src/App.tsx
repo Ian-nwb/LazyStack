@@ -12,6 +12,7 @@ import { EnvironmentAuditor } from './components/EnvironmentAuditor'
 import { HostingPlanner } from './components/HostingPlanner'
 import { ProxyConfigurator } from './components/ProxyConfigurator'
 import { ReadmeReminderModal, shouldShowReadmeReminder } from './components/ReadmeReminder'
+import { ScaffoldExtrasPanel } from './components/ScaffoldExtrasPanel'
 import { Sidebar } from './components/Sidebar'
 import { StructureCustomizer } from './components/StructureCustomizer'
 import { MenuAction, TopBar } from './components/TopBar'
@@ -248,11 +249,12 @@ export const App: React.FC = () => {
                 <input type="checkbox" role="switch" checked={settings.useUnifiedWorkspace !== false} onChange={event => stack.setUseUnifiedWorkspace(event.target.checked)} className="mt-1 w-4 h-4 accent-zinc-100" />
                 <span><span className="block text-sm font-semibold">{t.unifiedWorkspace}</span><span className="block text-[13px] text-zinc-400">{settings.useUnifiedWorkspace !== false ? t.unifiedOnDesc : t.unifiedOffDesc}</span></span>
               </label>
+              <ScaffoldExtrasPanel extras={settings.extras} onChange={stack.setExtras} />
               <StructureCustomizer settings={settings} onUpdateStructure={stack.setStructureConfig} />
             </Page>
           )}
           {page === 'canvas' && <CanvasScreen settings={settings} onChange={applySettings} onNotice={setNotice} />}
-          {page === 'files' && <FilesScreen settings={settings} />}
+          {page === 'files' && <FilesScreen settings={settings} onChangeExtras={stack.setExtras} />}
           {page === 'diagram' && <DiagramScreen settings={settings} />}
           {page === 'ports' && <PortsScreen settings={settings} />}
           {page === 'hosting' && <Page title={tr('Hosting')}><HostingPlanner settings={settings} onUpdateApp={(id, updates) => stack.setApps(current => current.map(app => app.id === id ? { ...app, ...updates } : app))} /></Page>}

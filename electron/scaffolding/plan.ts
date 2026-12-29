@@ -19,6 +19,7 @@ import { supabaseLocalEnv } from './templates/supabaseLocal'
 import { isHostOnlyTech } from '../../src/data/frameworks'
 import { getAppDatabases, getServiceOwnedDatabases } from '../../src/utils/databaseScope'
 import { formatEnvValue, withoutVariableValues } from '../../src/utils/appVariables'
+import { resolveScaffoldExtras } from '../../src/utils/scaffoldExtras'
 
 /** Version of the embedded `lazystack.json` blueprint format. */
 export const BLUEPRINT_VERSION = 1
@@ -91,17 +92,18 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
   const presetDirs = settings.structureConfig ? resolvePresetScaffoldDirs(settings.structureConfig) : []
   const extraDirs = presetDirs.map(dir => dir.path)
 
+  const extras = resolveScaffoldExtras(settings.extras)
   const directories = [
-    '.github/workflows',
-    '.vscode',
+    ...(extras.ci ? ['.github/workflows'] : []),
+    ...(extras.vscode ? ['.vscode'] : []),
     ...appRootDirectories,
     ...extraDirs,
-    paths.docsDir,
+    ...(extras.docs ? [paths.docsDir] : []),
     paths.infraDir,
     paths.scriptsDir,
     ...(settings.useUnifiedWorkspace !== false ? [paths.packagesDir] : []),
     ...(settings.structureConfig?.customFolders || []),
-    'tests'
+    ...(extras.healthcheck ? ['tests'] : [])
   ]
 
   for (const dir of directories) {
@@ -498,8 +500,10 @@ export function planScaffold(settings: ProjectSettings, databaseCredentials: Rec
   }
 
   // 8. Documentation: diagrams come from the same topology model as Compose and the Blueprint tabs.
-  out.write(path.join(targetDir, paths.docsDir, 'architecture.md'), renderArchitectureMarkdown(settings), 'utf8')
-  out.write(path.join(targetDir, paths.docsDir, 'hosting.md'), renderHostingMarkdown(settings), 'utf8')
+  if (extras.docs) {
+    out.write(path.join(targetDir, paths.docsDir, 'architecture.md'), renderArchitectureMarkdown(settings), 'utf8')
+    out.write(path.join(targetDir, paths.docsDir, 'hosting.md'), renderHostingMarkdown(settings), 'utf8')
+  }
 
   // 9. Embedded blueprint: lets LazyStack reopen, visualize and extend this project later.
   //    Machine-specific locations are omitted; secrets live only in .env.

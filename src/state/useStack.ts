@@ -1,8 +1,9 @@
 import { SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CartApp, FolderStructureConfig, ProjectSettings, ProxyConfig, SelectedDatabase } from '../types'
+import type { CartApp, FolderStructureConfig, ProjectSettings, ProxyConfig, ScaffoldExtras, SelectedDatabase } from '../types'
 import { getDefaultStructureConfig, normalizeStructureConfig } from '../data/structurePresets'
 import { checkPlan, ensureDatabaseIds, type ProjectPlan } from '../planner/projectPlan'
 import { joinPaths } from '../utils/pathValidation'
+import { sanitizeScaffoldExtras } from '../utils/scaffoldExtras'
 import { load, save } from './storage'
 
 /** Everything the user edits: autosaved, and covered by undo and redo. */
@@ -14,6 +15,7 @@ export interface Stack {
   proxy: ProxyConfig
   structureConfig: FolderStructureConfig
   useUnifiedWorkspace: boolean
+  extras?: ScaffoldExtras
   plan?: ProjectPlan
 }
 
@@ -30,6 +32,7 @@ export const emptyStack = (): Stack => ({
 
 export function toStack(settings: Partial<ProjectSettings>, current: Stack = emptyStack()): Stack {
   const plan = settings.plan !== undefined ? checkPlan(settings.plan) : current.plan
+  const extras = settings.extras !== undefined ? sanitizeScaffoldExtras(settings.extras) : current.extras
   return {
     projectName: settings.projectName ?? current.projectName,
     parentDir: settings.parentDir || current.parentDir,
@@ -38,6 +41,7 @@ export function toStack(settings: Partial<ProjectSettings>, current: Stack = emp
     proxy: settings.proxy || current.proxy,
     structureConfig: settings.structureConfig ? normalizeStructureConfig(settings.structureConfig) : current.structureConfig,
     useUnifiedWorkspace: typeof settings.useUnifiedWorkspace === 'boolean' ? settings.useUnifiedWorkspace : current.useUnifiedWorkspace,
+    ...(extras ? { extras } : {}),
     ...(plan ? { plan } : {})
   }
 }
@@ -85,6 +89,7 @@ export function useStack() {
       setProxy: field('proxy', 'proxy'),
       setStructureConfig: field('structureConfig', 'structureConfig'),
       setUseUnifiedWorkspace: field('useUnifiedWorkspace'),
+      setExtras: field('extras'),
       setPlan: field('plan', 'plan')
     }
   }, [update])

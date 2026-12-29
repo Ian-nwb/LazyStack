@@ -7,6 +7,7 @@ import type { CartApp, ProjectSettings } from '../../../src/types'
 import { TECH_CATALOG, isHostOnlyTech } from '../../../src/data/frameworks'
 import { isPostgresFamily } from '../../../src/data/databases'
 import { resolveStructurePaths } from '../../../src/data/structurePresets'
+import { resolveScaffoldExtras } from '../../../src/utils/scaffoldExtras'
 
 /** Binary from a catalog `requires` entry -> mise tool and version. */
 const MISE_TOOLS: Record<string, [string, string][]> = {
@@ -246,17 +247,24 @@ ${jobs ? `\n${jobs}\n` : ''}`
 export function generateProjectTooling(settings: ProjectSettings): Record<string, string> {
   const files: Record<string, string> = {}
   const paths = resolveStructurePaths(settings)
-  const mise = generateMiseToml(settings)
-  if (mise) files['mise.toml'] = mise
-  files['.devcontainer/devcontainer.json'] = generateDevcontainer(settings, Boolean(mise))
-  files['.editorconfig'] = EDITORCONFIG
-  files['lefthook.yml'] = generateLefthook(settings)
-  files['renovate.json'] = RENOVATE_JSON
-  files['.gitlab-ci.yml'] = generateGitlabCi(settings)
-  const render = generateRenderYaml(settings)
-  if (render) files['render.yaml'] = render
-  for (const app of settings.apps.filter(item => !isHostOnlyTech(item.techId) && item.port > 0)) {
-    files[`${paths.getAppRelativePath(app.folderName, app.id, app.role)}/fly.toml`] = generateFlyToml(settings, app)
+  const extras = resolveScaffoldExtras(settings.extras)
+  if (extras.devTooling) {
+    const mise = generateMiseToml(settings)
+    if (mise) files['mise.toml'] = mise
+    files['.devcontainer/devcontainer.json'] = generateDevcontainer(settings, Boolean(mise))
+    files['.editorconfig'] = EDITORCONFIG
+    files['lefthook.yml'] = generateLefthook(settings)
+    files['renovate.json'] = RENOVATE_JSON
+  }
+  if (extras.ci) {
+    files['.gitlab-ci.yml'] = generateGitlabCi(settings)
+  }
+  if (extras.paas) {
+    const render = generateRenderYaml(settings)
+    if (render) files['render.yaml'] = render
+    for (const app of settings.apps.filter(item => !isHostOnlyTech(item.techId) && item.port > 0)) {
+      files[`${paths.getAppRelativePath(app.folderName, app.id, app.role)}/fly.toml`] = generateFlyToml(settings, app)
+    }
   }
   return files
 }

@@ -779,7 +779,29 @@ export const UI_ZH: Record<string, string> = {
   'Share code includes plan: On': '分享码包含规划：开',
   'Share code includes plan: Off': '分享码包含规划：关',
   'Share codes will omit the plan.': '分享码将不包含规划数据。',
-  'Share codes will include the plan.': '分享码将包含规划数据。'
+  'Share codes will include the plan.': '分享码将包含规划数据。',
+  'Optional files': '可选文件',
+  'Pick which deployment, CI and tooling files to include, or switch to Minimal for a clean student/starter folder.': '按需勾选要生成的部署、CI 与开发工具文件，或切换到精简模式生成干净的学习/入门目录。',
+  'Optional files preset': '可选文件预设',
+  'Minimal (no fluff)': '精简（无多余文件）',
+  'Minimal': '精简',
+  'Include:': '包含：',
+  'Terraform': 'Terraform',
+  'AWS ECS Fargate infrastructure templates': 'AWS ECS Fargate 基础设施模板',
+  'Kubernetes & Helm': 'Kubernetes 与 Helm',
+  'Cluster manifests, ConfigMap, Ingress and Helm chart': '集群清单、ConfigMap、Ingress 与 Helm Chart',
+  'Fly.io & Render': 'Fly.io 与 Render',
+  'One-file PaaS deployment configs': '单文件 PaaS 部署配置',
+  'CI/CD pipelines': 'CI/CD 流水线',
+  'GitHub Actions and GitLab CI build/deploy workflows': 'GitHub Actions 与 GitLab CI 构建/部署工作流',
+  'Dev tooling': '开发工具配置',
+  'Devcontainer, toolchain versions, git hooks and dependency bot': 'Devcontainer、工具链版本、Git 钩子与依赖更新配置',
+  'VS Code settings': 'VS Code 配置',
+  'Workspace settings, launch configs and recommended extensions': '工作区设置、调试启动配置与推荐扩展',
+  'Healthcheck script': '健康检查脚本',
+  'Shell script that probes every service health endpoint': '探测各服务健康检查端点的 Shell 脚本',
+  'Architecture & hosting docs': '架构与托管文档',
+  'Generated topology diagrams and hosting recommendations': '生成的拓扑图与托管建议文档'
 }
 
 const UI_ZH_PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [

@@ -863,3 +863,59 @@ test('plan only changes lazystack.json, no other generated files', async () => {
   }
 })
 
+test('extras: Minimal mode omits Terraform, K8s, PaaS, CI, devTooling, VS Code, healthcheck and docs', async () => {
+  const { MINIMAL_SCAFFOLD_EXTRAS } = await import('../src/utils/scaffoldExtras')
+  const base = settingsWith([app({ id: 'a1', folderName: 'api', port: 3001 })], [{ id: 'db1', type: 'postgres', enabled: true, port: 5432, assignedAppId: 'global' }])
+  const full = planOf(base)
+  const minimal = planOf({ ...base, extras: MINIMAL_SCAFFOLD_EXTRAS })
+  const minFiles = Object.keys(minimal.files)
+
+  assert.ok(Object.keys(full.files).length > minFiles.length)
+  assert.ok(minFiles.some(f => f.endsWith('docker-compose.yml')))
+  assert.ok(minFiles.includes('.env'))
+  assert.ok(minFiles.includes('README.md'))
+  assert.ok(minFiles.includes('lazystack.json'))
+
+  for (const forbidden of [
+    /\/terraform\//,
+    /\/k8s\//,
+    /\/helm\//,
+    /fly\.toml$/,
+    /^render\.yaml$/,
+    /^\.github\/workflows\//,
+    /^\.gitlab-ci\.yml$/,
+    /^\.devcontainer\//,
+    /^lefthook\.yml$/,
+    /^renovate\.json$/,
+    /^\.editorconfig$/,
+    /^\.vscode\//,
+    /^tests\/healthcheck\.sh$/,
+    /^docs\/(architecture|hosting)\.md$/
+  ]) {
+    assert.ok(!minFiles.some(f => forbidden.test(f)), `minimal mode should omit ${forbidden}`)
+  }
+})
+
+test('extras: individual toggles include only selected extras and survive share codes', async () => {
+  const { MINIMAL_SCAFFOLD_EXTRAS } = await import('../src/utils/scaffoldExtras')
+  const { encodeStack, decodeStack } = await import('../src/utils/shareCode')
+  const selective = { ...MINIMAL_SCAFFOLD_EXTRAS, ci: true, vscode: true }
+  const base = settingsWith([app({ id: 'a1', folderName: 'api', port: 3001 })], [])
+  const planned = planOf({ ...base, extras: selective })
+  const files = Object.keys(planned.files)
+
+  assert.ok(files.includes('.github/workflows/ci.yml'))
+  assert.ok(files.includes('.gitlab-ci.yml'))
+  assert.ok(files.includes('.vscode/settings.json'))
+  assert.ok(!files.some(f => /\/terraform\//.test(f)))
+  assert.ok(!files.some(f => /\/k8s\//.test(f)))
+  assert.ok(!files.some(f => /fly\.toml$/.test(f)))
+  assert.ok(!files.includes('lefthook.yml'))
+  assert.ok(!files.includes('tests/healthcheck.sh'))
+
+  const code = await encodeStack({ ...base, extras: selective })
+  const decoded = await decodeStack(code)
+  assert.deepEqual(decoded.extras, selective)
+})
+
+

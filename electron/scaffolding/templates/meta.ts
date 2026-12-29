@@ -15,6 +15,7 @@ import { getDatabaseAdminUiOption } from '../../../src/data/databaseAdminUis'
 import { TECH_CATALOG, isHostOnlyTech } from '../../../src/data/frameworks'
 import { getHostPlatform } from '../../../src/utils/hostPlatform'
 import { getAppManualSetup, getDatabaseManualSetup } from '../../../src/data/manualSetup'
+import { resolveScaffoldExtras } from '../../../src/utils/scaffoldExtras'
 
 /** Replaced by the planner with the real directory tree once every path is known. */
 export const README_TREE_PLACEHOLDER = '{{LAZYSTACK_PROJECT_TREE}}'
@@ -46,6 +47,7 @@ export function generateMetaFiles(settings: ProjectSettings, credentials: Record
   const activeDbs = settings.databases.filter(d => d.enabled)
   const paths = resolveStructurePaths(settings)
   const useUnifiedWorkspace = settings.useUnifiedWorkspace !== false
+  const extras = resolveScaffoldExtras(settings.extras)
   const nativeRunCommand = (app: ProjectSettings['apps'][number]) => localRunCommand(app.techId, app.port, app.starterProfile, app.folderName)
   const jsApps = settings.apps.filter(app => {
     const language = TECH_CATALOG.find(tech => tech.id === app.techId)?.language || ''
@@ -370,7 +372,8 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
 `
 
   // 7. tests/healthcheck.sh
-  files['tests/healthcheck.sh'] = `#!/usr/bin/env bash
+  if (extras.healthcheck) {
+    files['tests/healthcheck.sh'] = `#!/usr/bin/env bash
 set -e
 echo "Running health checks for ${settings.projectName}..."
 
@@ -379,6 +382,7 @@ curl -s -f "http://localhost:${a.port}/" || echo "Warning: ${a.folderName} did n
 `).join('\n')}
 echo "All automated healthchecks completed."
 `
+  }
 
   // 8. Root package.json (Monorepo Workspaces)
   if (useUnifiedWorkspace) files['package.json'] = JSON.stringify({
@@ -772,39 +776,40 @@ func main() {
     }
   }, null, 2) + '\n'
 
-  // 10. .vscode/settings.json
-  files['.vscode/settings.json'] = JSON.stringify({
-    'editor.formatOnSave': true,
-    'files.autoSave': 'onFocusChange',
-    'docker.compose.showComposeFile': true,
-    'explorer.autoReveal': true
-  }, null, 2) + '\n'
+  // 10-12. .vscode/ workspace files
+  if (extras.vscode) {
+    files['.vscode/settings.json'] = JSON.stringify({
+      'editor.formatOnSave': true,
+      'files.autoSave': 'onFocusChange',
+      'docker.compose.showComposeFile': true,
+      'explorer.autoReveal': true
+    }, null, 2) + '\n'
 
-  // 11. .vscode/launch.json
-  files['.vscode/launch.json'] = JSON.stringify({
-    version: '0.2.0',
-    configurations: jsApps.filter(a => a.port > 0).map(a => ({
-      name: `Debug: ${a.folderName} (${a.techId})`,
-      type: 'node',
-      request: 'launch',
-    cwd: `\${workspaceFolder}/${paths.getAppRelativePath(a.folderName, a.id, a.role)}`,
-      runtimeExecutable: 'npm',
-      runtimeArgs: ['run', 'dev'],
-      port: a.port
-    }))
-  }, null, 2) + '\n'
+    files['.vscode/launch.json'] = JSON.stringify({
+      version: '0.2.0',
+      configurations: jsApps.filter(a => a.port > 0).map(a => ({
+        name: `Debug: ${a.folderName} (${a.techId})`,
+        type: 'node',
+        request: 'launch',
+      cwd: `\${workspaceFolder}/${paths.getAppRelativePath(a.folderName, a.id, a.role)}`,
+        runtimeExecutable: 'npm',
+        runtimeArgs: ['run', 'dev'],
+        port: a.port
+      }))
+    }, null, 2) + '\n'
 
-  // 12. .vscode/extensions.json
-  files['.vscode/extensions.json'] = JSON.stringify({
-    recommendations: [
-      "ms-azuretools.vscode-docker",
-      "redhat.vscode-yaml",
-      "dotenv.dotenv-vscode",
-      "editorconfig.editorconfig"
-    ]
-  }, null, 2) + '\n'
+    files['.vscode/extensions.json'] = JSON.stringify({
+      recommendations: [
+        "ms-azuretools.vscode-docker",
+        "redhat.vscode-yaml",
+        "dotenv.dotenv-vscode",
+        "editorconfig.editorconfig"
+      ]
+    }, null, 2) + '\n'
+  }
 
-  // 8. .github/workflows/ci.yml
+  // 8. .github/workflows/ci.yml & deploy.yml
+  if (extras.ci) {
   files['.github/workflows/ci.yml'] = `name: CI
 
 on:
@@ -893,8 +898,10 @@ ${registryApps.map(a => `          - name: ${a.folderName}\n            context:
           ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \\
             "cd $DEPLOY_PATH && git pull --ff-only && docker compose --env-file .env -f ${paths.infraDir}/docker-compose.yml up -d --build --remove-orphans"
 `
+  }
 
   // 8c. Terraform / OpenTofu modules
+  if (extras.terraform) {
   const tfApps = settings.apps.filter(a => !isHostOnlyTech(a.techId))
   const tfInfraDir = `${paths.infraDir}/terraform`
 
@@ -1054,9 +1061,11 @@ variable "subnet_ids" { description = "List of subnet IDs"; type = list(string) 
   value = [${tfApps.map(a => `aws_ecs_service.${a.folderName.replace(/[^a-z0-9-]/gi, '-').toLowerCase()}.name`).join(', ')}]
 }
 `
+  }
 
   // 8d. Kubernetes / Helm manifests
   // Host-only desktop/mobile/hosted apps never run in a cluster.
+  if (extras.kubernetes) {
   const containerApps = settings.apps.filter(a => !isHostOnlyTech(a.techId))
   const k8sDir = `${paths.infraDir}/k8s`
   const helmDir = `${paths.infraDir}/helm/${settings.projectName.toLowerCase()}`
@@ -1222,6 +1231,7 @@ ${containerApps.map(a => `          - path: ${a.routePrefix || '/'}
                 port:
                   number: ${a.port}`).join('\n')}
 `
+  }
   }
 
   // 9. README.md

@@ -3,6 +3,7 @@ import { TECH_CATALOG } from '../data/frameworks'
 import { DATABASE_CATALOG } from '../data/databases'
 import { checkPlan, toProjectPlan } from '../planner/projectPlan'
 import { withoutVariableValues } from './appVariables'
+import { sanitizeScaffoldExtras } from './scaffoldExtras'
 
 /**
  * A stack as one line of text: `lazy1.` + base64url(deflate(JSON)). It holds no folder paths and
@@ -74,11 +75,13 @@ export async function decodeStack(text: string): Promise<SharedStack> {
   }
   if (!raw.proxy || !['nginx', 'apache', 'caddy', 'traefik', 'none'].includes(raw.proxy.type)) raw.proxy = { type: 'none', httpPort: 80 }
   const plan = raw.plan !== undefined ? checkPlan(raw.plan) : undefined
+  const extras = sanitizeScaffoldExtras(raw.extras)
   return {
     projectName: typeof raw.projectName === 'string' ? raw.projectName : '',
     apps: raw.apps, databases: raw.databases, proxy: raw.proxy,
     ...(raw.structureConfig && typeof raw.structureConfig === 'object' ? { structureConfig: raw.structureConfig } : {}),
     useUnifiedWorkspace: raw.useUnifiedWorkspace !== false,
+    ...(extras ? { extras } : {}),
     ...(plan ? { plan } : {})
   }
 }
