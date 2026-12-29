@@ -2880,6 +2880,50 @@ export const TECH_CATALOG: TechItem[] = [
     requires: [
       { binary: 'python3', label: 'Python 3.10-3.12', installHint: 'https://www.python.org/downloads/' }
     ]
+  },
+  {
+    id: 'blood-app',
+    name: 'Blood',
+    language: 'Blood',
+    category: 'systems',
+    role: 'worker',
+    defaultPort: 0,
+    hostOnly: true,
+    experimental: true,
+    description: 'Anomaly systems programming language (package.blood) with compile-time ownership checks, no garbage collector, incremental blood check/test, and native or WebAssembly builds.',
+    badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+    requires: [
+      { binary: 'blood', label: 'Blood Compiler (0.0.26+)', installHint: 'curl -fsSL https://blood-lang.org/install.sh | sh' }
+    ]
+  },
+  {
+    id: 'rattle-app',
+    name: 'Rattle',
+    language: 'Rattle',
+    category: 'systems',
+    role: 'worker',
+    defaultPort: 0,
+    hostOnly: true,
+    experimental: true,
+    description: 'Anthropic research systems language with Rust-like syntax and formal verification: requires/ensures contracts proved in AnTT down to x86-64 Linux machine code via Bazel.',
+    badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+    requires: [
+      { binary: 'bazel', label: 'Bazel (Rattle toolchain)', installHint: 'https://github.com/anthropics/rattle' }
+    ]
+  },
+  {
+    id: 'node-sails',
+    name: 'Sails.js',
+    language: 'JS / TS',
+    category: 'backend',
+    role: 'backend',
+    defaultPort: 1337,
+    description: 'Rails-style realtime MVC framework for Node.js built on Express, Socket.io and Waterline ORM with convention-driven routes and controllers.',
+    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js Runtime', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
   }
 ]
 

@@ -10,7 +10,7 @@ import { TECH_CATALOG } from '../../src/data/frameworks'
 import { getTechIconUrl } from '../../src/utils/techIcons'
 
 const root = path.resolve('mobile')
-const SOURCE = /\.(ts|tsx|js|jsx|mjs|vue|svelte|astro|py|rb|php|go|rs|java|kt|scala|clj|ex|erl|hs|ml|jl|lua|R|r|nim|cr|gleam|v|dart|goose|zig|c|cpp|cs|fs|vb|pas|cj|mbt|swift|pl|sh|sql|asm|groovy|elm|gs|html|md|ets|rune)$/
+const SOURCE = /\.(ts|tsx|js|jsx|mjs|vue|svelte|astro|py|rb|php|go|rs|java|kt|scala|clj|ex|erl|hs|ml|jl|lua|R|r|nim|cr|gleam|v|dart|goose|zig|c|cpp|cs|fs|vb|pas|cj|mbt|swift|pl|sh|sql|asm|groovy|elm|gs|html|md|ets|rune|blood|rt)$/
 const ENTRY = [/(^|\/)(main|server|index|app|App|application|Program|router|Main|MainActivity|ContentView|page|plumber|worker|Application|HomeController|hello_controller|home_controller|DemoApplication|core|handler|Index)\.[a-z]+$/i]
 const SKIP = /(test|spec|config|\.d\.ts|\.gradle|manifest|settings|layout|README|webpack|babel|metro|Dockerfile|vite-env)/i
 
@@ -23,14 +23,14 @@ const MAIN: Record<string, string> = {
   'groovy-grails': 'grails-app/controllers/com/lazystack/myapp/StatusController.groovy', 'java-micronaut': 'src/main/java/com/lazystack/myapp/HealthController.java', 'elixir-phoenix': 'lib/my_app_web/controllers/status_controller.ex', blitz: 'src/pages/index.tsx',
   'tanstack-start': 'src/routes/index.tsx', 'ts-adonis': 'start/routes.ts', 'node-payload': 'src/collections/Posts.ts', 'go-goravel': 'app/http/controllers/api_controller.go', 'laravel-go': 'routes/api.go', 'laravel-rust': 'src/routes/web.rs', 'rust-loco': 'src/controllers/home.rs',
   'ts-loopback': 'src/controllers/status.controller.ts', assemblyscript: 'assembly/index.ts', redwoodjs: 'web/src/pages/HomePage/HomePage.jsx', 'elm-app': 'src/Main.elm', 'erlang-cowboy': 'src/my_app_status_handler.erl', 'dart-jaspr': 'lib/components/counter.dart',
-  'go-buffalo': 'actions/app.go', 'ts-nestjs': 'src/app.controller.ts', 'nextjs-trpc': 'src/server/routers/_app.ts', 'swift-vapor': 'Sources/App/routes.swift', 'angular-cli': 'src/app/app.component.ts', 'solid-start': 'src/routes/index.tsx'
+  'go-buffalo': 'actions/app.go', 'ts-nestjs': 'src/app.controller.ts', 'nextjs-trpc': 'src/server/routers/_app.ts', 'swift-vapor': 'Sources/App/routes.swift', 'angular-cli': 'src/app/app.component.ts', 'solid-start': 'src/routes/index.tsx', 'node-sails': 'api/controllers/StatusController.js'
 }
 /** Files that hold no code worth showing. */
 const NO_CODE = new Set(['python-anvil', 'node-directus', 'mkdocs-material'])
 const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons'
 /** Not in Devicon: from Simple Icons (CC0), coloured and committed under public/logos. The goose is LazyStack's own file, in black. */
 const LOCAL_LOGOS: Record<string, string> = {
-  'goose-app': 'goose-original', 'goose-http': 'goose-original', 'gleam-wisp': 'gleam-simple', 'v-vweb': 'v-simple', 'groovy-springboot': 'apachegroovy-simple', 'groovy-micronaut': 'apachegroovy-simple', 'groovy-grails': 'apachegroovy-simple',
+  'goose-app': 'goose-original', 'goose-http': 'goose-original', 'blood-app': 'blood-original', 'rattle-app': 'rattle-original', 'node-sails': 'sails-original', 'gleam-wisp': 'gleam-simple', 'v-vweb': 'v-simple', 'groovy-springboot': 'apachegroovy-simple', 'groovy-micronaut': 'apachegroovy-simple', 'groovy-grails': 'apachegroovy-simple',
   clickhouse: 'clickhouse-simple', surrealdb: 'surrealdb-simple', meilisearch: 'meilisearch-simple', minio: 'minio-simple', scylladb: 'scylladb-simple', mosquitto: 'eclipsemosquitto-simple', cockroachdb: 'cockroachlabs-simple', opensearch: 'opensearch-simple', nats: 'natsdotio-simple',
   keycloak: 'keycloak-simple', ollama: 'ollama-simple', temporal: 'temporal-simple', planetscale: 'planetscale-simple', turso: 'turso-simple', upstash: 'upstash-simple', pocketbase: 'pocketbase-simple'
 }

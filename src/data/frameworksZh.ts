@@ -202,5 +202,8 @@ export const TECH_DESC_ZH: Record<string, string> = {
   'cangjie-cjoy': 'CJoy：轻量、高性能的仓颉 Web 框架，支持 REST 与宏路由、中间件、JSON、参数校验与 MCP。',
   'cangjie-spire': 'Spire（天擎）：ASP.NET Core 风格的仓颉 Web 框架，提供 WebHost、极简 API 路由、中间件、依赖注入、认证与 OpenAPI 模块。',
   'moonbit-app': 'MoonBit 模块（moon.mod.json），包含库包、内联测试与主包；可编译为 WebAssembly、JS 或原生代码。',
-  'python-taichi': 'Python 的 Taichi GPU/CPU 并行计算：@ti.kernel 函数即时编译到 CUDA、Vulkan、Metal 或 CPU，附 pytest 测试。'
+  'python-taichi': 'Python 的 Taichi GPU/CPU 并行计算：@ti.kernel 函数即时编译到 CUDA、Vulkan、Metal 或 CPU，附 pytest 测试。',
+  'blood-app': 'Anomaly 推出的系统编程语言（package.blood），编译期所有权检查、无垃圾回收、支持增量 blood check/test，可编译为原生代码或 WebAssembly。',
+  'rattle-app': 'Anthropic 推出的形式化验证系统编程语言，类 Rust 语法，使用 AnTT 证明助手将 requires/ensures 契约一直验证到 x86-64 Linux 机器码（基于 Bazel）。',
+  'node-sails': 'Rails 风格的 Node.js 实时 MVC 框架，基于 Express、Socket.io 与 Waterline ORM，提供约定式路由与控制器。'
 }

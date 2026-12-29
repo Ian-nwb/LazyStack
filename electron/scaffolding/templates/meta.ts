@@ -218,9 +218,12 @@ mongo_data/
     if (app.techId === 'goose-http') return 'goose build -o build/server src/main.goose && ./build/server'
     if (app.techId === 'bun-native') return 'bun run dev'
 
-    // 10. Haskell
+    // 10. Haskell, Zig, Blood, Rattle, Sails
     if (app.techId === 'haskell-scotty' || app.techId === 'haskell-servant') return 'cabal run server'
     if (app.techId === 'zig-jetzig') return `zig build run -- --bind 0.0.0.0 --port ${app.port}`
+    if (app.techId === 'blood-app') return 'blood run'
+    if (app.techId === 'rattle-app') return 'bazel build //...'
+    if (app.techId === 'node-sails') return 'npm run dev'
 
     // 11. Deno & Bun
     if (app.techId === 'deno-fresh') return 'deno task dev'

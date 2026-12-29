@@ -84,6 +84,7 @@ const NPM_RULES: Rule[] = [
   [/"nitropack"/, 'node-nitro'],
   [/"@hapi\/hapi"/, 'node-hapi'],
   [/"@feathersjs\/feathers"/, 'node-feathers'],
+  [/"sails"/, 'node-sails'],
   [/"ember-source"/, 'ember-app'],
   [/"@nestjs\/core"/, 'ts-nestjs'],
   [/"elysia"/, 'ts-elysia'],
@@ -338,6 +339,8 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   }
   if (has('build.zig.zon') && /\.jetzig\b/.test(await file('build.zig.zon'))) return { techId: 'zig-jetzig', confidence: 'high', evidence: 'build.zig.zon depends on Jetzig' }
   if (has('build.zig')) return { techId: 'zig-http', confidence: 'low', evidence: 'build.zig' }
+  if (has('package.blood')) return { techId: 'blood-app', confidence: 'high', evidence: 'package.blood' }
+  if (has('BUILD.bazel') && /rattle_(library|binary)\b/.test(await file('BUILD.bazel'))) return { techId: 'rattle-app', confidence: 'high', evidence: 'BUILD.bazel defines a Rattle target' }
   if (has('CMakeLists.txt')) {
     const cmake = await file('CMakeLists.txt')
     if (/Drogon/.test(cmake)) return { techId: 'cpp-drogon', confidence: 'high', evidence: 'CMake finds Drogon' }
@@ -357,7 +360,7 @@ async function detectApp(dir: string, entries: string[]): Promise<{ techId: stri
   return null
 }
 
-const MANIFESTS = /^(encore\.app\.json|oh-package\.json5|package\.json|Cargo\.toml|go\.mod|manage\.py|rxconfig\.py|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle(\.kts)?|Main\.java|build\.sbt|deps\.edn|project\.clj|composer\.json|Gemfile|mix\.exs|.+\.csproj|deno\.jsonc?|pubspec\.yaml|Package\.swift|dune-project|Project\.toml|rebar\.config|shard\.yml|.+\.nimble|main\.nim|.+\.cabal|build\.zig|CMakeLists\.txt|plumber\.R|appsscript\.json|redwood\.toml|setup\.sh|gleam\.toml|v\.mod|hugo\.(toml|ya?ml|json)|\.meteor|app\.R|cpanfile|.+\.fsproj|mkdocs\.yml|wp-content)$/
+const MANIFESTS = /^(encore\.app\.json|oh-package\.json5|package\.json|package\.blood|BUILD\.bazel|Cargo\.toml|go\.mod|manage\.py|rxconfig\.py|requirements\.txt|pyproject\.toml|pom\.xml|build\.gradle(\.kts)?|Main\.java|build\.sbt|deps\.edn|project\.clj|composer\.json|Gemfile|mix\.exs|.+\.csproj|deno\.jsonc?|pubspec\.yaml|Package\.swift|dune-project|Project\.toml|rebar\.config|shard\.yml|.+\.nimble|main\.nim|.+\.cabal|build\.zig|CMakeLists\.txt|plumber\.R|appsscript\.json|redwood\.toml|setup\.sh|gleam\.toml|v\.mod|hugo\.(toml|ya?ml|json)|\.meteor|app\.R|cpanfile|.+\.fsproj|mkdocs\.yml|wp-content)$/
 
 async function containsInTree(dir: string, pattern: RegExp, depth: number): Promise<boolean> {
   if (depth < 0 || !(await fs.pathExists(dir))) return false

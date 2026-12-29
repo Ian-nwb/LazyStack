@@ -219,6 +219,18 @@ export function getAppManualSetup(app: Pick<CartApp, 'techId' | 'folderName' | '
         steps: ['Linux/macOS: `curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash`. Windows (PowerShell): `irm https://cli.moonbitlang.com/install/powershell.ps1 | iex`.', 'Make sure `~/.moon/bin` is on PATH, then run `moon test` and `moon run src/main` in the app folder.'],
         docs: 'https://www.moonbitlang.com/download/'
       }
+    case 'blood-app':
+      return {
+        reason: 'Blood is an early pre-alpha systems language installed with its own installer script.',
+        steps: ['Install Blood: `curl -fsSL https://blood-lang.org/install.sh | sh` and add `$HOME/.blood/bin` to your `PATH`.', 'Linux needs glibc 2.27+ and Clang 16+; macOS needs macOS 15+ on Apple Silicon with Xcode Command Line Tools.', 'In the app folder run `blood test` and `blood run`.'],
+        docs: 'https://github.com/anomalyco/blood'
+      }
+    case 'rattle-app':
+      return {
+        reason: 'Rattle is a formally verified research language built with Bazel on x86-64 Linux (AVX2, 16+ GiB RAM).',
+        steps: ['Clone `https://github.com/anthropics/rattle` and follow `rattle/README.md` to build the Rattle compiler and AnTT proof assistant with Bazel.', 'Place this crate inside your Rattle Bazel workspace (or wire `//bazel:rules.bzl` and `//library/std`).', 'Run `bazel build //...` to compile and verify the contracts.'],
+        docs: 'https://github.com/anthropics/rattle'
+      }
     case 'python-taichi':
       return {
         reason: 'Taichi ships prebuilt wheels only for some Python versions, and its GPU backends need the matching drivers.',

@@ -5,6 +5,14 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.7.0] - 2026-12-29
+
+### Added
+- **Blood** (`blood-app`): Anomaly's memory-safe systems programming language (`package.blood`, `src/main.blood`, inline tests, `blood check`/`blood test`/`blood run`, manual setup guide, importer detection, planner notes, and Pocket story/release metadata).
+- **Rattle** (`rattle-app`): Anthropic's formally verified Rust-like systems language (`BUILD.bazel`, `src/lib.rt` with `requires`/`ensures` contracts, `specs/` and `proofs/` AnTT folders, manual setup guide, importer detection, planner notes, and Pocket story/release metadata).
+- **Sails.js** (`node-sails`): Rails-style realtime MVC framework for Node.js (`app.js`, `.sailsrc`, `config/routes.js`, `api/controllers/StatusController.js`, `node:test` test, Dockerfile, importer detection, planner notes with built-in Socket.io, and Pocket story/release metadata).
+- **Catalog & Showcase**: updated desktop app, LazyStack Pocket mobile app, and showcase site to **206 frameworks** across **43 languages** with custom offline SVG icons for Blood, Rattle, and Sails.js.
+
 ## [5.6.0] - 2026-12-27
 
 ### Added

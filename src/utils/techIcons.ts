@@ -7,6 +7,9 @@
  */
 
 import gooseIconUrl from './gooseIcon.svg?url'
+import bloodIconUrl from './bloodIcon.svg?url'
+import rattleIconUrl from './rattleIcon.svg?url'
+import sailsIconUrl from './sailsIcon.svg?url'
 
 const DEVICON_BASE = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons'
 
@@ -21,8 +24,10 @@ const ICON_MAP: Record<string, string> = {
   'f#':           `${DEVICON_BASE}/fsharp/fsharp-original.svg`,
   'elm':          `${DEVICON_BASE}/elm/elm-original.svg`,
   'perl':         `${DEVICON_BASE}/perl/perl-original.svg`,
-  // Goose has no Devicon; local trace of the Goose logo
+  // Goose, Blood, and Rattle have no Devicon; local SVG icons
   'goose':        gooseIconUrl,
+  'blood':        bloodIconUrl,
+  'rattle':       rattleIconUrl,
   'rust':         `${DEVICON_BASE}/rust/rust-original.svg`,
 
   // Runtimes
@@ -151,6 +156,7 @@ const FRAMEWORK_ICON_OVERRIDES: Record<string, string> = {
   'astro-starlight':    `${DEVICON_BASE}/astro/astro-original.svg`,
   'cloudflare-workers': `${DEVICON_BASE}/cloudflareworkers/cloudflareworkers-original.svg`,
   'wxt-extension':      `${DEVICON_BASE}/chrome/chrome-original.svg`,
+  'node-sails':         sailsIconUrl,
 }
 
 /**
