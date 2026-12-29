@@ -5,6 +5,11 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.7.1] - 2026-12-29
+
+### Added
+- **Android APK release workflow**: added a `Build Android APK` job to `.github/workflows/release.yml` that builds and attaches `LazyStack-Pocket-<version>.apk` (including Blood, Rattle, and Sails.js) to every tagged GitHub release, and updated showcase and README download links to `5.7.1`.
+
 ## [5.7.0] - 2026-12-29
 
 ### Added

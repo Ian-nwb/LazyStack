@@ -59,9 +59,50 @@ jobs:
           path: ${{ matrix.files }}
           if-no-files-found: error
 
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - name: Ensure Android SDK 35+
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          export ANDROID_HOME="$sdk"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          has_bt=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d -name '3[5-9]*' 2>/dev/null | head -1)
+          has_pl=$(find "$sdk/platforms" -mindepth 1 -maxdepth 1 -type d -name 'android-3[5-9]*' 2>/dev/null | head -1)
+          if [ -z "$has_bt" ] || [ -z "$has_pl" ]; then
+            yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$sdk" "build-tools;35.0.0" "platforms;android-35" >/dev/null
+          fi
+      - name: Build APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/release.keystore
+            export KEYSTORE=/tmp/release.keystore
+          fi
+          npm run mobile:apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: mobile/android/build/LazyStack-Pocket-*.apk
+          if-no-files-found: error
+
   github-release:
     name: GitHub release
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
