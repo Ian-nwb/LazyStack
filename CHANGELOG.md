@@ -5,6 +5,13 @@ All notable changes to LazyStack will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.8.0] - 2026-12-30
+
+### Added
+- **Goose (Plod)** (`goose-plod`): REST framework for Goose (`kaitk/plod@v0.7.1`) on `goose-http` (`v0.10.0`), with native starter (`src/main.goose`), Dockerfile, run/dev commands, planner notes with WebSocket support, and Pocket story/release metadata.
+- **React (Create React App)** (`react-cra`): classic Webpack / `react-scripts@5.0.1` React SPA (without Vite) with TypeScript and JavaScript flavors, Jest + React Testing Library test, Nginx multi-stage Dockerfile, `react-scripts` importer detection, planner notes, and Pocket story/release metadata.
+- **Catalog & Showcase**: updated desktop app, CLI, LazyStack Pocket mobile app, and showcase site to **208 frameworks** across **43 languages** (promoting Goose to its own 3-framework row in the showcase catalog).
+
 ## [5.7.1] - 2026-12-29
 
 ### Added

@@ -108,7 +108,7 @@ const FRAMEWORKS: Array<[RegExp, Tools]> = [
   [/^ts-fastify/, { graphql: 'Mercurius', websocket: '@fastify/websocket', subscriptions: 'Mercurius' }],
   [/^ts-nestjs/, { graphql: '@nestjs/graphql', grpc: '@nestjs/microservices', websocket: '@nestjs/websockets', socketio: '@nestjs/platform-socket.io', sse: IN, subscriptions: '@nestjs/graphql', mqtt: '@nestjs/microservices', nats: '@nestjs/microservices' }],
   [/^ts-hono/, { graphql: '@hono/graphql-server', websocket: IN, sse: IN }], [/^ts-elysia/, { graphql: '@elysiajs/graphql-yoga', websocket: IN }], [/^ts-adonis/, { sse: '@adonisjs/transmit' }], [/^(bun-native|deno-native|deno-fresh)/, { websocket: IN }],
-  [/^node-hapi/, { websocket: '@hapi/nes' }], [/^node-feathers/, { socketio: '@feathersjs/socketio' }], [/^node-sails/, { socketio: IN }], [/^ts-midway/, { websocket: '@midwayjs/ws' }], [/^(node-nitro|fullstack-nuxt)/, { websocket: 'crossws' }],
+  [/^node-hapi/, { websocket: '@hapi/nes' }], [/^node-feathers/, { socketio: '@feathersjs/socketio' }], [/^node-sails/, { socketio: IN }], [/^goose-plod/, { websocket: IN }], [/^ts-midway/, { websocket: '@midwayjs/ws' }], [/^(node-nitro|fullstack-nuxt)/, { websocket: 'crossws' }],
   [/^(fullstack-nextjs|nextjs-trpc|blitz|node-payload)/, { websocket: 'a small server of its own, because route handlers cannot take over a connection' }],
   [/^(python-fastapi|python-starlette|python-litestar|python-sanic|python-quart|python-aiohttp|python-tornado|python-falcon|python-robyn)/, { websocket: IN }],
   [/^python-django/, { graphql: 'Strawberry or Graphene', websocket: 'Django Channels', sse: 'django-eventstream', subscriptions: 'Strawberry with Django Channels' }], [/^python-flask/, { websocket: 'Flask-Sock', socketio: 'Flask-SocketIO' }],

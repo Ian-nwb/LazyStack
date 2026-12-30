@@ -21,6 +21,8 @@ const LOCAL: Record<string, (port: number) => string> = {
   'blood-app': () => 'blood run',
   'rattle-app': () => 'bazel build //...',
   'node-sails': () => 'npm install\nnpm run dev',
+  'goose-plod': () => 'goose build -o build/server src/main.goose\n./build/server',
+  'react-cra': () => 'npm install\nnpm start',
   'vanilla-html-css-js': () => 'npm install\nnpm run dev',
   'html-htmx': () => 'npm install\nnpm run dev',
   'vanilla-java': () => 'javac Main.java\njava Main',

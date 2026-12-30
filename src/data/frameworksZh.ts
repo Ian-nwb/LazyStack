@@ -205,5 +205,7 @@ export const TECH_DESC_ZH: Record<string, string> = {
   'python-taichi': 'Python 的 Taichi GPU/CPU 并行计算：@ti.kernel 函数即时编译到 CUDA、Vulkan、Metal 或 CPU，附 pytest 测试。',
   'blood-app': 'Anomaly 推出的系统编程语言（package.blood），编译期所有权检查、无垃圾回收、支持增量 blood check/test，可编译为原生代码或 WebAssembly。',
   'rattle-app': 'Anthropic 推出的形式化验证系统编程语言，类 Rust 语法，使用 AnTT 证明助手将 requires/ensures 契约一直验证到 x86-64 Linux 机器码（基于 Bazel）。',
-  'node-sails': 'Rails 风格的 Node.js 实时 MVC 框架，基于 Express、Socket.io 与 Waterline ORM，提供约定式路由与控制器。'
+  'node-sails': 'Rails 风格的 Node.js 实时 MVC 框架，基于 Express、Socket.io 与 Waterline ORM，提供约定式路由与控制器。',
+  'goose-plod': '基于 goose-http 的 Goose REST 框架 Plod：Actix 风格作用域与类型提取器、中间件、半同步/半异步工作通道与 OpenAPI 3.1 代码生成。',
+  'react-cra': '经典的 Create React App（CRA），基于 react-scripts 与 Webpack（非 Vite），包含 public/index.html、Jest 与 React Testing Library。'
 }

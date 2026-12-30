@@ -98,6 +98,7 @@ const NPM_RULES: Rule[] = [
   [/"svelte"/, 'svelte-vite'],
   [/"preact"/, 'preact-vite'],
   [/"vue"/, 'vue-vite'],
+  [/"react-scripts"/, 'react-cra'],
   [/"react"/, 'react-vite'],
   [/"htmx\.org"/, 'html-htmx'],
   [/"assemblyscript"/, 'assemblyscript'],

@@ -157,6 +157,7 @@ const FRAMEWORK_ICON_OVERRIDES: Record<string, string> = {
   'cloudflare-workers': `${DEVICON_BASE}/cloudflareworkers/cloudflareworkers-original.svg`,
   'wxt-extension':      `${DEVICON_BASE}/chrome/chrome-original.svg`,
   'node-sails':         sailsIconUrl,
+  'react-cra':          `${DEVICON_BASE}/react/react-original.svg`,
 }
 
 /**

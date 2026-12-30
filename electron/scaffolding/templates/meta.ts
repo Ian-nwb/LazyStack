@@ -224,6 +224,8 @@ mongo_data/
     if (app.techId === 'blood-app') return 'blood run'
     if (app.techId === 'rattle-app') return 'bazel build //...'
     if (app.techId === 'node-sails') return 'npm run dev'
+    if (app.techId === 'goose-plod') return 'goose build -o build/server src/main.goose && ./build/server'
+    if (app.techId === 'react-cra') return 'npm start'
 
     // 11. Deno & Bun
     if (app.techId === 'deno-fresh') return 'deno task dev'

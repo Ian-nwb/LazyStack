@@ -30,7 +30,7 @@ const NO_CODE = new Set(['python-anvil', 'node-directus', 'mkdocs-material'])
 const DEVICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons'
 /** Not in Devicon: from Simple Icons (CC0), coloured and committed under public/logos. The goose is LazyStack's own file, in black. */
 const LOCAL_LOGOS: Record<string, string> = {
-  'goose-app': 'goose-original', 'goose-http': 'goose-original', 'blood-app': 'blood-original', 'rattle-app': 'rattle-original', 'node-sails': 'sails-original', 'gleam-wisp': 'gleam-simple', 'v-vweb': 'v-simple', 'groovy-springboot': 'apachegroovy-simple', 'groovy-micronaut': 'apachegroovy-simple', 'groovy-grails': 'apachegroovy-simple',
+  'goose-app': 'goose-original', 'goose-http': 'goose-original', 'goose-plod': 'goose-original', 'blood-app': 'blood-original', 'rattle-app': 'rattle-original', 'node-sails': 'sails-original', 'gleam-wisp': 'gleam-simple', 'v-vweb': 'v-simple', 'groovy-springboot': 'apachegroovy-simple', 'groovy-micronaut': 'apachegroovy-simple', 'groovy-grails': 'apachegroovy-simple',
   clickhouse: 'clickhouse-simple', surrealdb: 'surrealdb-simple', meilisearch: 'meilisearch-simple', minio: 'minio-simple', scylladb: 'scylladb-simple', mosquitto: 'eclipsemosquitto-simple', cockroachdb: 'cockroachlabs-simple', opensearch: 'opensearch-simple', nats: 'natsdotio-simple',
   keycloak: 'keycloak-simple', ollama: 'ollama-simple', temporal: 'temporal-simple', planetscale: 'planetscale-simple', turso: 'turso-simple', upstash: 'upstash-simple', pocketbase: 'pocketbase-simple'
 }

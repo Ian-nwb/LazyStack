@@ -3,6 +3,8 @@
   "blood-app": {"v":"0.0.26","at":"2026-12-28","licence":"MIT"},
   "rattle-app": {"v":"0.1.0-preview","at":"2026-12-17","licence":"Apache-2.0"},
   "node-sails": {"v":"1.5.18","at":"2026-05-27","licence":"MIT"},
+  "goose-plod": {"v":"0.7.1","at":"2026-12-28","licence":"Apache-2.0"},
+  "react-cra": {"v":"5.0.1","at":"2022-04-12","licence":"MIT","of":"react-scripts"},
   "haskell-servant": {"v":"0.20.3.0","at":"2025-05-20","licence":"BSD-3-Clause"},
   "c-microhttpd": {"v":"1.0.11","at":"2026-11-19","licence":"LGPL-2.1"},
   "cpp-drogon": {"v":"1.9.14","at":"2026-10-12","licence":"MIT"},

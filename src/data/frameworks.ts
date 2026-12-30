@@ -2924,6 +2924,37 @@ export const TECH_CATALOG: TechItem[] = [
       { binary: 'node', label: 'Node.js Runtime', installHint: 'https://nodejs.org or nvm install --lts' },
       { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
     ]
+  },
+  {
+    id: 'goose-plod',
+    name: 'Goose (Plod)',
+    language: 'Goose',
+    category: 'systems',
+    role: 'backend',
+    defaultPort: 8080,
+    experimental: true,
+    description: 'Plod REST framework for Goose on goose-http: Actix-style scopes, typed extractors, middleware, half-sync/half-async lanes and OpenAPI 3.1 generator.',
+    badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+    requires: [
+      { binary: 'goose', label: 'Goose Compiler (v2026.6+)', installHint: 'https://github.com/aardappel/goose/releases' },
+      { binary: 'gcc', label: 'GCC / Clang C Compiler', installHint: 'apt install build-essential / xcode-select --install' }
+    ]
+  },
+  {
+    id: 'react-cra',
+    name: 'React (Create React App)',
+    language: 'JS / TS',
+    category: 'frontend',
+    role: 'frontend',
+    defaultPort: 3000,
+    staticOutput: true,
+    supportsFlavor: true,
+    description: 'Classic Create React App (CRA) powered by react-scripts and Webpack (without Vite), with public/index.html, Jest and React Testing Library.',
+    badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+    requires: [
+      { binary: 'node', label: 'Node.js Runtime', installHint: 'https://nodejs.org or nvm install --lts' },
+      { binary: 'npm', label: 'npm (Node PM)', installHint: 'Installed with Node.js' }
+    ]
   }
 ]
 
